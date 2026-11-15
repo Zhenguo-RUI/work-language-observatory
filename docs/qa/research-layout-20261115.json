@@ -1,0 +1,105 @@
+{
+  "cause": "Third grid child details auto-placed in the 28px label column.",
+  "checks": [
+    {
+      "lang": "zh-CN",
+      "rows": [
+        {
+          "definition": 570,
+          "id": "H1",
+          "open": true,
+          "row": 570
+        },
+        {
+          "definition": 570,
+          "id": "H2",
+          "open": true,
+          "row": 570
+        },
+        {
+          "definition": 570,
+          "id": "H3",
+          "open": true,
+          "row": 570
+        }
+      ],
+      "scroll": 1217,
+      "width": 1217
+    },
+    {
+      "lang": "zh-CN",
+      "rows": [
+        {
+          "definition": 335,
+          "id": "H1",
+          "open": true,
+          "row": 335
+        },
+        {
+          "definition": 335,
+          "id": "H2",
+          "open": true,
+          "row": 335
+        },
+        {
+          "definition": 335,
+          "id": "H3",
+          "open": true,
+          "row": 335
+        }
+      ],
+      "scroll": 375,
+      "width": 375
+    },
+    {
+      "lang": "en",
+      "rows": [
+        {
+          "definition": 335,
+          "id": "H1",
+          "open": true,
+          "row": 335
+        },
+        {
+          "definition": 335,
+          "id": "H2",
+          "open": true,
+          "row": 335
+        },
+        {
+          "definition": 335,
+          "id": "H3",
+          "open": true,
+          "row": 335
+        }
+      ],
+      "scroll": 375,
+      "width": 375
+    },
+    {
+      "lang": "en",
+      "rows": [
+        {
+          "definition": 570,
+          "id": "H1",
+          "open": true,
+          "row": 570
+        },
+        {
+          "definition": 570,
+          "id": "H2",
+          "open": true,
+          "row": 570
+        },
+        {
+          "definition": 570,
+          "id": "H3",
+          "open": true,
+          "row": 570
+        }
+      ],
+      "scroll": 1217,
+      "width": 1217
+    }
+  ]
+}

@@ -222,6 +222,10 @@
 .public-reader .wlo-research .research-plan-link{display:inline-flex;align-items:center;gap:6px;font-size:12px;line-height:1.7;color:var(--slate);overflow-wrap:anywhere}
 .public-reader .wlo-research .research-hypotheses{margin-top:20px}
 .public-reader .wlo-research .research-hypotheses>div{display:grid;grid-template-columns:28px minmax(0,1fr);gap:12px;border-top:1px solid var(--hairline);padding:14px 0}
+/* The definition is a full-width second row, never a cell in the H1/H2 label column. */
+.public-reader .wlo-research .research-hypotheses>div>details{grid-column:1/-1;min-width:0}
+.public-reader .wlo-research .research-hypotheses>div>details>summary{font-size:14px;line-height:1.8;min-height:44px;align-content:center;cursor:pointer;color:var(--slate)}
+.public-reader .wlo-research .research-hypotheses>div>details>p{margin:8px 0 0;white-space:normal;word-break:normal;overflow-wrap:break-word}
 .public-reader .wlo-research .research-hypotheses strong{font:500 12px/1.8 var(--f-mono);color:var(--slate)}
 .public-reader .wlo-research .research-hypotheses p{margin:0;font-size:14px;line-height:1.85}
 .public-reader .wlo-research .research-hypothesis{position:relative}

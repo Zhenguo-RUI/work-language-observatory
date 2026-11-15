@@ -1,7 +1,7 @@
 {
-  "release": "reading-and-research-20261114-r3",
-  "baseCommit": "613419e9b43a8d33430a44889fd8e99b4f16a07d",
-  "scope": "groups-3-4-and-numbered-duty-scope",
+  "release": "research-layout-20261115",
+  "baseCommit": "045212760f57d3ad9dd97b7317ea683ab8e66c29",
+  "scope": "full-width-expanded-hypothesis-definitions",
   "analysisContractRevision": "numbered-duty-scope-v2",
-  "preparedDate": "2026-11-14"
+  "preparedDate": "2026-11-15"
 }

@@ -18,3 +18,12 @@ console.log(JSON.stringify({passed:true,archive_examples:2,bilingual:true,source
 const {HomeResearchNote}=local('components/home-research-note.tsx'),{SiteFooter}=local('components/site-footer.tsx');const {fillStats}=local('lib/research-stats.ts'),{issueInfo}=local('lib/communication-issue.ts'),{homeResearchCopy}=local('lib/home-research-copy.ts');
 for(const lang of ['zh','en']){const html=renderToStaticMarkup(React.createElement(HomeResearchNote,{lang}));assert(html.includes(fillStats(homeResearchCopy.size[lang],lang)));assert(html.includes(issueInfo[lang].question));assert(html.includes('page=research'));for(const admin of [false,true]){const footer=renderToStaticMarkup(React.createElement(SiteFooter,{lang,admin}));assert(!footer.includes('/ops'));assert(footer.includes('#research-methods'));assert(footer.includes('/issues'));assert(footer.includes(lang==='zh'?'联系与反馈':'Contact and feedback'));}}
 console.log(JSON.stringify({home_summary_uses_live_stats:true,footer_links:true,passed:true}));
+
+for (const lang of ['zh','en']) {
+  const localFooter = renderToStaticMarkup(React.createElement(SiteFooter, {lang, currentIssue:true}));
+  assert(localFooter.includes('href="#'+lang+'-1"'));
+  assert(localFooter.includes('href="#'+lang+'-3"'));
+  assert(!localFooter.includes('page=research'), "In-article footer links should stay in the same document.");
+  const otherFooter = renderToStaticMarkup(React.createElement(SiteFooter, {lang}));
+  assert(otherFooter.includes('href="/?page=research&amp;lang='+lang+'#research-methods"'));
+}

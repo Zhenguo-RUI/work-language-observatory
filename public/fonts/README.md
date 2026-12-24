@@ -11,3 +11,7 @@ Noto Sans SC Regular is bundled for on-device PDF generation. It is loaded only 
 
 The font is distributed unchanged. Its SHA-256 is recorded below.
 450625c8d46ab3df97b7904ded955ec2746d17ec76740cb1e91d1ba63a0f89af  public/fonts/NotoSansSC-Regular.ttf
+
+## December 2026 research article
+
+The two `communication-202612-*.woff2` subsets contain the Chinese glyphs used in the article, navigation and footer. They derive from the bundled Source Han Sans SC and Source Han Serif SC files and use the family names WLONotesSans and WLONotesSerif. The original [sans](OFL-SourceHan-sans.txt) and [serif](OFL-SourceHan-serif.txt) licences apply.

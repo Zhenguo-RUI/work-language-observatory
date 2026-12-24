@@ -50,7 +50,9 @@ The public tool works without visitor login. Results are saved automatically in 
 
 ## Keyword atlas and research note / 关键词与研究报告
 
-The public atlas ranks 20 expressions within a disclosed 33-item vocabulary and offers 60 bilingual, deidentified contextual paraphrases from 60 distinct advertisements. The research note combines document-level cross-tabs, contrasting cases and the earlier 120-ad semantic pilot. These descriptive archive results are not market estimates or independent human accuracy scores. See [methods](docs/research-top20-method.md).
+The current issue, [当「沟通」成为任职要求](https://work-language-observatory.org/?page=research&lang=zh) / [When Communication Becomes a Job Requirement](https://work-language-observatory.org/?page=research&lang=en), compares descriptions of interaction in job duties with references to individual skills in selection criteria. [Reproduction instructions](research/communication-2026-12/README.md) cover the article and its aggregate data.
+
+The [November issue](https://work-language-observatory.org/?page=research&issue=2026-11&lang=en) remains available alongside the dictionary. The atlas contains 21 terms, including the self-direction entry, and 63 bilingual contextual paraphrases. See the [original dictionary method](docs/research-top20-method.md) and [extension record](research/logs/self-drive-extension.json).
 
 ## Checks / 检查
 

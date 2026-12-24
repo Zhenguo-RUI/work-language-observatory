@@ -1,7 +1,7 @@
 {
-  "release": "research-layout-20261115",
-  "baseCommit": "045212760f57d3ad9dd97b7317ea683ab8e66c29",
-  "scope": "full-width-expanded-hypothesis-definitions",
+  "release": "communication-study-20261225",
+  "baseCommit": "784a63baae7409139e2feb21a4c6def00dbeba4b",
+  "scope": "bilingual-communication-study-downloads-and-replication",
   "analysisContractRevision": "numbered-duty-scope-v2",
-  "preparedDate": "2026-11-15"
+  "preparedDate": "2026-12-25"
 }

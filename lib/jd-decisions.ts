@@ -161,12 +161,19 @@ function checksFor(raw:string){
  return checks;
 }
 
-type Force="required"|"preferred";
+type Force="required"|"preferred"|"waived";
 const toolNames=/\b(?:SQL|Excel|Microsoft Excel|Power BI|Python|R|SPSS|Tableau|PostGIS|JavaScript|Java|TypeScript|Photoshop|CAD|Figma)\b|电子表格|[Ss]preadsheet(?:s)?/giu;
-const optional=/加分|优先|更佳|为佳|更好|非必|不(?:是|做|作)?(?:硬性|必需|必备|必要|要求|强制)|可选|没有.{0,6}也(?:可|行|能)|prefer(?:red|able)|desirable|optional|helpful|nice to have|welcome|not (?:essential|required|necessary|mandatory)|a plus/i;
+// "Not required" does not by itself express a hiring preference.
+const preference=/加分|优先|更佳|为佳|更好|者佳|有优势|欢迎具备|\b(?:prefer(?:red|able)|desirable|helpful|nice[- ]to[- ]have|welcome|a plus|an advantage)\b/i;
+const waiver=/非必|不(?:是|做|作)?(?:硬性|必需|必备|必要|要求|强制|需要|必)|免于|无[须需]|可选|没有.{0,9}也(?:可|行|能)|\b(?:optional|unnecessary|not (?:a |an )?(?:essential|required|necessary|mandatory|prerequisite|requirement)|(?:do(?:es)? not|don['’]t|doesn['’]t) (?:require|need)|no\b[^,;.]{0,54}\b(?:required|needed|necessary)|need not (?:know|have)|(?:isn|aren)['’]t (?:essential|required|necessary|mandatory))\b/i;
 const required=/必须|需要熟练|必备|要求具备|硬性|硬门槛|必需|须会|不能申请|不能投|不可缺|(?<!not )\b(?:must|required|mandatory|essential|compulsory|prerequisite)\b/i;
+function toolForce(s:string):Force|null{
+ if(preference.test(s))return "preferred";
+ if(waiver.test(s))return "waived";
+ return required.test(s)?"required":null;
+}
 function toolClauses(text:string){
- const qualified=(s:string)=>termsOf(s).length>0&&(optional.test(s)||required.test(s));
+ const qualified=(s:string)=>termsOf(s).length>0&&toolForce(s)!==null;
  return text.split(/[,，。；;\n]|(?<=[a-zA-Z])\.\s+/u).flatMap(sentence=>{
    // "SQL and Python are required" shares a qualifier. "SQL is required
    // and Python is preferred" assigns a separate level to each tool.
@@ -179,7 +186,7 @@ function toolForces(raw:string){
  for(const sentence of toolClauses(raw)){
   const tools=[...sentence.matchAll(toolNames)].map(m=>m[0].toLowerCase());
   if(!tools.length||/或|任选|至少一|\bor\b/i.test(sentence)||taskOnlyQuote(raw,sentence.trim()))continue;
-  const level=optional.test(sentence)?"preferred":required.test(sentence)?"required":null;
+  const level=toolForce(sentence);
   if(!level)continue;
   for(const tool of tools){
    const set=forces.get(tool)??new Set<Force>();set.add(level);forces.set(tool,set);
@@ -225,7 +232,7 @@ export function decisionErrors(result:AnalysisResult,raw:string){
      errors.add(`${path}: a duty alone does not establish an entry qualification. Cite an explicit applicant requirement or keep this under duties or suggested practice.`);
    const names=termsOf(item.skill.en+" "+item.skill.zh);
    for(const {tool,force} of forces){
-    if(names.includes(tool)&&(item.level==="required"||item.level==="preferred")&&item.level!==force)
+    if((names.includes(tool)||termsOf(item.quote).length===1&&termsOf(item.quote)[0]===tool)&&(item.level==="required"||item.level==="preferred")&&item.level!==force)
       errors.add(`${path}: preserve ${force} status for ${tool}.`);
    }
    if(item.level==="clarify"&&/(需|须|必须)自行开发/.test(source)&&/自行开发|自主获客/.test(item.skill.zh)&&!/方式|渠道|如何|范围|从哪|资源|来源|预算|方法|权限/.test(item.skill.zh))
@@ -237,6 +244,7 @@ export function decisionErrors(result:AnalysisResult,raw:string){
  // unambiguous, explicitly qualified terms and preserve alternative lists.
  if(result.depth?.basis==="model"&&result.depth.preparation&&!onlyConditions(raw)){
    for(const {tool,force} of forces){
+    if(force==="waived")continue;
     if(!/(?:^|\s)(?:sql|postgis|excel|spreadsheet|python|tableau|power bi|figma|cad|javascript|typescript)$/i.test(tool))continue;
     if(!skills.some(item=>item.level===force&&termsOf(item.quote).includes(tool)))
       errors.add(`depth.preparation.competencies: include the explicit ${force} qualification for ${tool}, with the exact clause.`);
@@ -257,9 +265,9 @@ export function decisionErrors(result:AnalysisResult,raw:string){
     if(tools.length!==1||clause.length>115||/[?？]|如果|要是|假如|若|误以为|并非|别把|不要把|\b(?:if|whether|suppose|mistake)\b/i.test(clause))continue;
     for(const {tool,force} of forces){
      if(!tools.includes(tool))continue;
-     const soft=optional.test(clause);
-     const hard=required.test(clause)&&!soft;
-     if((force==="required"&&soft)||(force==="preferred"&&hard))
+     const stated=toolForce(clause);
+     // A preferred skill can correctly be described as non-mandatory.
+     if(stated&&stated!==force&&!(force==="preferred"&&stated==="waived"))
       errors.add(`${path}: preserve ${force} status for ${tool}.`);
     }
    }

@@ -133,6 +133,8 @@ export async function runModelReading(options:ReadingRequest):Promise<{result:An
    previousFinalJson=text.slice(0,100000);continue;
   }
   const result=parsed.data;
+  // Only the flat reader supplies two independently validated lens fields.
+  if(!flat&&result.depth)delete result.depth.sociologyOpenPointAt;
   repair=[...new Set([...evidenceErrors(result,options.raw),...deepEvidenceErrors(result,options.raw,true,true,true),...currentReadingErrors(result,options.raw)])];
   const allowed=new Set(options.comparators.map(c=>c.id));
   if(result.comparisons.some(c=>!allowed.has(c.id)))repair.push("Only supplied comparator IDs are allowed; if none were supplied, comparisons must be empty.");

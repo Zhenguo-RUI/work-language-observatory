@@ -8,7 +8,17 @@ const marker=/(?:^|\n|[；;。][ \t]*)(?:[ \t]*)(?:\d{1,3}(?:[、)）]|[.．](?!
 const qualification=/在校|在读|毕业|年(?:以上)?(?:工作|相关|从业)?经验|经历|学历|专业不限|不限专业|应届|大专|本科|硕士|博士|证书|优先|熟练|具备|掌握|加分|会用|会写|需会|须有|能用|能够|不限经验|经验不限|任职|能适应|\b(?:required|mandatory|preferred|essential|experience|proficien\w*|skills?|qualifications?|degree|student|fluent|must have|a plus|nice[- ]to[- ]have)\b/i;
 const timeOrPay=/排班|轮班|倒班|出勤|到岗|到场|早班|白班|晚班|夜班|班车|调休|轮休|工作地|兼职|现场(?:实习|办公)|远程办公|工时|薪资|薪酬|月薪|年薪|时薪|底薪|日薪|提成|奖金|餐补|补贴|福利|报酬|课酬|交通自理|实习时长|周[一二三四五六日末天]|工作日|(?:每周|一周|一星期|每星期|实习|合作|每月).{0,12}(?:天|个?月|小时|晚|日|周|元)|(?:每天|每月|每小时|每日|每晚|每年|每班)\s*\d+(?:[.,]\d+)?\s*元|\d+\s*元\s*[/／]\s*[天日月年周时]|(?:\d{1,2}[:：]\d\d)\s*[-–至到]|\b(?:salary|paid|benefits|office days|location|hybrid|in[- ]office|shift|weekend|hours? per|days? (?:each|a|per) week|placement|remote|per hour|on[- ]site)\b/i;
 const decision=/未经|不得|不能|不允许|不自行|不负责|不承担|不要求|无需|才(?:可|能|[^\s]{0,3}单)|签字|复核|审批|批准|部署|确认后|可直接|上报|报[给请]?[^，。；]{0,8}(?:经理|主管|负责人)|由.{0,18}(?:决定|提供|确认)|(?:仅|只|自行)(?:限|能|可|开发|决定)|名单|超过|低于|累计|连续|不满|\b(?:only|approval|approve\w*|prior to|must not|do not|may not|will not|without|consecutive\w*|at most|less than|at least|no more than)\b/i;
-const activity=/核对|复核|核算|查验|扫码|发放|发给|给.{0,10}发|交回|填写|编写|维护|拍摄|登记|记录|统计|汇总|清点|盘点|称量|清洗|配料|送餐|标记|上传|回访|拜访|跟进|整理|归档|安排|收集|分析|协助.{1,18}(?:项目|活动|客户|业务)|开展|编制|解答|接听|联系客户|处理|巡检|抽检|测量|提交|制作|操作|授课|陪伴|接待|搬运|培训客户|服务客户|售票|带班|布展|翻译|分拣|配送|\b(?:review|check|record|deliver|prepare|send|submit|process|contact|help|assist|file|schedule|maintain|support|write|design|collect|call|clean|serve|log|report)\b/i;
+const authorizedAction=/(?:未经|需经|须经|获得|得到|待|只有|由).{0,20}(?:签字|批准|复核|授权|审核|确认|同意|允许).{0,15}(?:才|方|后|才能|放行|可以|禁止|不得)|\b(?:only after|must obtain|requires? (?:the )?(?:manager.s )?approval|with (?:prior )?approval|pending approval)\b/i;
+const activity=/发布|刊发|推送|放行|放款|放货|撰写|更新|审阅|排版|签收|交接|检验|回收|备货|装卸|上架|配货|核对|复核|核算|查验|扫码|发放|发给|给.{0,10}发|交回|填写|编写|维护|拍摄|登记|记录|统计|汇总|清点|盘点|称量|清洗|配料|送餐|标记|上传|回访|拜访|跟进|整理|归档|安排|收集|分析|协助.{1,18}(?:项目|活动|客户|业务)|开展|编制|解答|接听|联系客户|处理|巡检|抽检|测量|提交|制作|操作|授课|陪伴|接待|搬运|培训客户|服务客户|售票|带班|布展|翻译|分拣|配送|\b(?:publish|post|release|receive|inspect|update|review|check|record|deliver|prepare|send|submit|process|contact|help|assist|file|schedule|maintain|support|write|design|collect|call|clean|serve|log|report)\b/i;
+// A noun such as "requirements" in "gather customer requirements" is
+// still part of a task. Only a section heading ends the list of duties.
+function sectionEnd(section:string){
+  const headings=new RegExp(nextHeading.source,"giu");
+  for(const m of section.matchAll(headings)){
+    if(/[:：]$/.test(m[0])||/^\s*$|(?:\n|[。；;]|\.\s+)[ \t]*$/.test(section.slice(0,m.index)))return m.index;
+  }
+  return -1;
+}
 const statement=(text:string)=>text.replace(/^[ \t]*(?:[（(]?\d+[.)）．、]|[①②③④⑤⑥⑦⑧⑨⑩]|[一二三四五六七八九十]+、)\s*/u,"").trim();
 
 export function sourceClauses(raw:string){
@@ -21,19 +31,27 @@ export function sourceClauses(raw:string){
 export function numberedDuties(raw:string):string[]{
   const head=dutyHeading.exec(raw);
   let section=head ? raw.slice(head.index+head[0].length) : raw;
-  const end=nextHeading.exec(section);
-  if(end)section=section.slice(0,end.index);
+  const end=sectionEnd(section);
+  if(end>=0)section=section.slice(0,end);
   const marks=Array.from(section.matchAll(marker));
   if(!marks.length||marks.length>30)return [];
   const items:string[]=[];
   for(const [i,m] of marks.entries()){
     let quote=section.slice(m.index!+m[0].length,marks[i+1]?.index??section.length).trim();
-    // An unnumbered eligibility / shift paragraph sometimes follows the last item.
-    const boundary=quote.search(/\n\s*(?:有.{0,12}培训|有.{0,12}经验|接受.{0,8}班|岗位写明|薪资|排班|工作地|学历|需要求职者|周末|上班时间|实习时间|福利|工作时间|要求|待遇|任职|资格|Schedule:|Pay:)/i);
-    if(boundary>0)quote=quote.slice(0,boundary).trim();
+    // Only the last item can have an unnumbered block of conditions
+    // after it. Keep continuation lines with a task or approval condition.
+    if(i===marks.length-1){
+      const suffix=/\n[ \t]*(?:有.{0,12}培训|有.{0,12}经验|接受.{0,8}班|岗位写明|薪资|排班|工作地|学历|需要求职者|周末|上班时间|实习时间|福利|工作时间|要求|待遇|任职|资格|Schedule:|Pay:)/gi;
+      for(const line of quote.matchAll(suffix)){
+        const tail=quote.slice(line.index).trim();
+        const hasAction=sourceClauses(tail).some(s=>activity.test(s)&&!(/^(?:会用|能用|有|具备|熟悉|掌握|熟练|要求具备)/.test(s)&&qualification.test(s)));
+        if(authorizedAction.test(tail)||hasAction)continue;
+        quote=quote.slice(0,line.index).trim();
+        break;
+      }
+    }
     if(!quote||quote.length>1500)return [];
     items.push(quote);
-    if(boundary>0)break;
   }
   if(!head&&(items.length<2||!items.every(s=>activity.test(s)&&!/^熟练|^具备|^能(?:够|独立)|^熟悉|^有.+经验/.test(s))))return [];
   return items;
@@ -72,7 +90,7 @@ export function incidentalUse(quote:string,term:string){
 }
 
 const explicitlyDeferred=/(?:工作(?:职责|内容|任务|安排)?|日常分工|具体(?:分工|工作|事务|职责|任务|项目|安排)|岗位职责|负责的.{1,15}|项目职责|任务内容|职责范围|所做工作|岗位内容).{0,38}(?:另议|面谈|另行(?:安排|商定|沟通|通知)|面议|面试|待定|到岗后|未定|详谈)|(?:面谈|面议|面试|另行).{0,15}(?:工作内容|具体工作|日常分工|职责)|\b(?:duties|tasks|responsibilities).{0,27}(?:to be (?:agreed|confirmed|discussed)|at (?:the )?interview|tbd|not specified)/i;
-const specificTask=/核对|复核|查验|发放|登记|清点|交回|编写|制作|接待|服务顾客|照看|布展|计时|分发|回访|发号牌|整理|巡检|\b(?:check|assist|register|record|handle|clean|serve|organise|hand out)\b/i;
+const specificTask=/发布|刊发|推送|放行|排版|签收|核对|复核|查验|发放|登记|清点|交回|编写|制作|接待|服务顾客|照看|布展|计时|分发|回访|发号牌|整理|巡检|\b(?:check|assist|register|record|handle|clean|serve|organise|hand out)\b/i;
 // The title may be auto-filled from line one. Keep eligibility or
 // attendance statements even when they happen to end with a job noun.
 export function plainRoleTitle(s:string){
@@ -89,6 +107,7 @@ export function onlyConditions(raw:string){
     if(!s)continue;
     // Skip a standalone job title, never a one-line description of a task.
     if(!i&&pieces.length>1&&plainRoleTitle(s))continue;
+    if(authorizedAction.test(s))return false;
     if(explicitlyDeferred.test(s)&&!specificTask.test(s)){hasCondition=true;continue;}
     if(/^(?:不限|无需|无须|欢迎|只接受|仅接受|接受|有.{0,16}(?:经验|经历)|需要在校|专业不限|希望你|对.{1,12}有兴趣|资格|学历)/.test(s)&&!specificTask.test(s)){hasCondition=true;continue;}
     if(activity.test(s)||/负责.{1,24}|协助|管理|看护|打扫|修理|销售|培训|为.{1,20}提供|运送|对接|独立完成|前台值班|招募|拍照|讲解|录入|配送|打包|收银|发货|收货/.test(s))return false;
@@ -105,7 +124,7 @@ export function onlyConditions(raw:string){
 export function taskOnlyQuote(raw:string,quote:string){
   const start=raw.search(dutyHeading);
   if(start<0||!quote.trim())return false;
-  const end=raw.slice(start).search(nextHeading);
+  const end=sectionEnd(raw.slice(start));
   if(end<0)return false;
   const tasks=raw.slice(start,start+end);
   const elsewhere=raw.slice(0,start)+"\n"+raw.slice(start+end);

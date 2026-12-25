@@ -159,6 +159,28 @@ assert.equal(payIssues(attendance,fixed,bi("按天算不代表当天发钱。"))
 
 const duplicate=bi("报名时请完整说明每周能到岗的日期。出勤时间已经写明，后面重复的这一整段不应在每个备选答案中反复出现。");
 assert(currentReadingErrors({competenceWords:[],depth:{questionTests:[{answerA:duplicate,answerB:duplicate}],dutyCoverage:[]}},"工作时间周一到周五").some(s=>s.includes("repeated wording")));
+{
+ const onDuty="招聘编辑实习生\n每周四发布校园公告，未经主任批准不得发布。\n每周到岗三天。";
+ assert.equal(onlyConditions(onDuty),false);
+ const reception="工作内容：\n1. 登记访客。\n周末进门须经保安批准后才可放行。\n2. 收回证件。\n周末将余下证件交接给晚班。\n薪资按日结算。";
+ assert.deepEqual(numberedDuties(reception),["登记访客。\n周末进门须经保安批准后才可放行。","收回证件。\n周末将余下证件交接给晚班。"]);
+ assert.deepEqual(numberedDuties("Responsibilities:\n1. Gather customer requirements.\n2. Prepare a report.\nRequirements: Degree."),["Gather customer requirements.","Prepare a report."]);
+ assert.deepEqual(numberedDuties("1. 记录发货数量。\n2. 清点物品。\n排班另议。会用扫码工具者优先。"),["记录发货数量。","清点物品。"]);
+ const item=(quote,level)=>({depth:{basis:"model",preparation:{competencies:level?[{quote,level,skill:bi("会用 SQL","SQL skills")}]:[]}}});
+ for(const quote of ["不要求会 SQL。","No SQL experience required.","SQL is not required.","SQL is optional.","We don't require SQL."]){
+   const text="核对仓库收货单。\n"+quote;
+   assert.deepEqual(decisionErrors(item(quote),text),[]);
+   assert(decisionErrors(item(quote,"required"),text).length,quote);
+   assert(decisionErrors(item(quote,"preferred"),text).length,quote);
+   assert.deepEqual(decisionErrors({role:bi("没有使用过 SQL 也可报名。","SQL experience is not required.")},text),[]);
+   assert(decisionErrors({role:bi("用过 SQL 优先。","SQL experience is preferred.")},text).length);
+ }
+ for(const quote of ["有 SQL 使用经验者优先，非必需。","SQL is preferred but not required.","Prior SQL use is helpful, not essential."]){
+   const text="核对仓库收货单。\n"+quote;
+   assert.deepEqual(decisionErrors(item(quote,"preferred"),text),[]);
+   assert(decisionErrors(item(quote,"required"),text).length);
+ }
+}
 const ad="职位职责：\n（1）拍摄两件样品。\n（2）整理底片。\n任职资格：\n1. 会使用电脑。";
 const duties=numberedDuties(ad);
 assert.deepEqual(duties,["拍摄两件样品。","整理底片。"]);

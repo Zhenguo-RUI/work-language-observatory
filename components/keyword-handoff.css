@@ -228,3 +228,29 @@
  .public-reader .keyword-atlas .atlas-example.card-index { transform:none; --tilt:0deg!important }
  .public-reader .keyword-atlas .atlas-example.card-index:hover { transform:none }
 }
+
+/* Keep the active row and the drawing on the same scrolling surface.
+   Opening the mobile directory must leave search and close within reach. */
+.public-reader .keyword-atlas .atlas-search { margin-bottom:12px }
+@media(max-width:900px){
+ .public-reader .keyword-atlas .atlas-index.is-open {
+  display:grid; grid-template-columns:minmax(0,1fr) 44px;
+  grid-template-rows:auto auto auto minmax(0,1fr) auto;
+  height:min(68dvh,670px); max-height:calc(100dvh - 94px - env(safe-area-inset-bottom));
+  padding:16px 18px 12px; column-gap:10px; overscroll-behavior:contain;
+ }
+ .public-reader .keyword-atlas .atlas-directory-close { grid-column:2; grid-row:1; margin:0; width:44px; height:44px; align-self:center }
+ .public-reader .keyword-atlas .atlas-search { grid-column:1; grid-row:1; padding:5px 10px; margin:0; min-width:0 }
+ .public-reader .keyword-atlas .atlas-group-filter { grid-column:1/-1; grid-template-columns:auto minmax(0,1fr); align-items:center; gap:16px; margin:10px 0 7px }
+ .public-reader .keyword-atlas .atlas-group-filter select { font-size:16px }
+ .public-reader .keyword-atlas .atlas-list-label { grid-column:1/-1; padding-block:5px 8px }
+ .public-reader .keyword-atlas .atlas-index-track,.public-reader .keyword-atlas .atlas-empty { grid-column:1/-1; grid-row:4; min-height:0 }
+ .public-reader .keyword-atlas .atlas-empty { overflow:auto; align-self:start; max-height:100%; margin:0; position:relative }
+ .public-reader .keyword-atlas .atlas-index-track .atlas-list { height:100%; overflow-y:auto; overscroll-behavior:contain }
+ .public-reader .keyword-atlas .atlas-index-note { grid-column:1/-1; grid-row:5; padding-top:8px }
+}
+@media(max-width:900px) and (max-height:480px){
+ .public-reader .keyword-atlas .atlas-index.is-open { height:auto; min-height:calc(100dvh - 105px - env(safe-area-inset-bottom)); padding-block:9px }
+ .public-reader .keyword-atlas .atlas-index-note,.public-reader .keyword-atlas .atlas-list-label { display:none }
+ .public-reader .keyword-atlas .atlas-index-track { height:max(66px,calc(100dvh - 225px - env(safe-area-inset-bottom))) }
+}

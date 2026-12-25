@@ -38,6 +38,7 @@ export function KeywordAtlas({data,lang,initialTerm="",onResearch,onSelectTerm,o
   const [localTerm, setLocalTerm] = useState(initialTerm);
   const term = onSelectTerm ? initialTerm : localTerm;
   const menu = useRef<HTMLButtonElement>(null);
+  const closeMenu = useRef<HTMLButtonElement>(null);
   const search = useRef<HTMLInputElement>(null);
   const detail = useRef<HTMLElement>(null);
   const indexTrack = useRef<HTMLDivElement>(null);
@@ -78,17 +79,34 @@ export function KeywordAtlas({data,lang,initialTerm="",onResearch,onSelectTerm,o
   useEffect(()=>{
     const track=indexTrack.current,scroll=indexScroll.current,figure=clerk.current;
     if(!track||!scroll||!figure)return;
-    let frame=0,cancelled=false;
+    let frame=0,cancelled=false,reveal=true,previousHeight=0;
     const measure=()=>{
       frame=0;
       const active=track.querySelector<HTMLElement>(".atlas-term.selected");
       const ring=active?.querySelector<SVGElement>(".atlas-pencil-oval");
       const rank=active?.querySelector<HTMLElement>(".atlas-rank");
+      const mobile=window.matchMedia("(max-width: 900px)").matches;
+      // On desktop the top of the list moves until the index becomes sticky.
+      // A row can be inside its list yet still be below the browser window.
+      const top=scroll.getBoundingClientRect().top;
+      const room=mobile?"":Math.min(624,Math.max(186,Math.floor(window.innerHeight-Math.max(0,top)-44)))+"px";
+      if(scroll.style.maxHeight!==room)scroll.style.maxHeight=room;
       const box=track.getBoundingClientRect(),list=scroll.getBoundingClientRect();
-      if(!active||!ring||!rank||!box.width||!box.height){setPointerLine(null);return;}
+      if(!box.width||!box.height){reveal=true;setPointerLine(null);return;}
+      const resized=previousHeight!==list.height;
+      previousHeight=list.height;
+      // Reveal a selection on open/reset/resize only. Wheel and touch scrolling
+      // remain independent of the selection. Never scroll the document here.
+      if(reveal||resized){
+        if(active&&!query.trim()){
+          const rect=active.getBoundingClientRect();
+          if(rect.top<list.top||rect.bottom>list.bottom)scroll.scrollTop+=rect.top-list.top-(list.height-rect.height)*.4;
+        }else if(reveal)scroll.scrollTop=0;
+        reveal=false;
+      }
+      if(!active||!ring||!rank){setPointerLine(null);return;}
       const target=ring.getBoundingClientRect(),image=figure.getBoundingClientRect();
       const row=active.getBoundingClientRect(),number=rank.getBoundingClientRect();
-      const mobile=window.matchMedia("(max-width: 900px)").matches;
       // Feet follow the selected row, including when the index itself scrolls.
       const clerkTop=row.bottom-box.top-image.height;
       // The reference has a short marginal gesture below the numeral, not a
@@ -120,12 +138,6 @@ export function KeywordAtlas({data,lang,initialTerm="",onResearch,onSelectTerm,o
       setPointerLine(previous=>JSON.stringify(previous)===JSON.stringify(next)?previous:next);
     };
     const schedule=()=>{if(!cancelled&&!frame)frame=requestAnimationFrame(measure)};
-    // Only scroll the directory. A direct link to the last entry must not jump down the page.
-    const current=track.querySelector<HTMLElement>(".atlas-term.selected");
-    if (current && !query.trim()) {
-      const rect=current.getBoundingClientRect(),clip=scroll.getBoundingClientRect();
-      if(rect.top<clip.top||rect.bottom>clip.bottom)scroll.scrollTop+=rect.top-clip.top-(clip.height-rect.height)*.4;
-    } else if(query.trim())scroll.scrollTop=0;
     const observer=new ResizeObserver(schedule);
     observer.observe(track);observer.observe(scroll);observer.observe(figure);
     const ring=track.querySelector<SVGElement>(".atlas-term.selected .atlas-pencil-oval");if(ring)observer.observe(ring);
@@ -146,9 +158,9 @@ export function KeywordAtlas({data,lang,initialTerm="",onResearch,onSelectTerm,o
       <span>{stat("corpus.n")} {t("份去重广告", "unique ads")}</span>
       <span>{stat("corpus.dictionary_terms")} {t("个词条 · 按工作语境读", "terms · read in context")}</span>
     </div>
-    <button ref={menu} className="text-button atlas-directory-toggle" aria-expanded={directoryOpen} aria-controls="keyword-directory" onClick={()=>{setDirectoryOpen(!directoryOpen);if(!directoryOpen)requestAnimationFrame(()=>search.current?.focus({preventScroll:true}));}}><Menu size={18}/>{t("词条目录","Term directory")}<WloIllustration name="hand" width={44} className="atlas-directory-hand"/></button><div className="atlas-layout">
+    <button ref={menu} className="text-button atlas-directory-toggle" aria-expanded={directoryOpen} aria-controls="keyword-directory" onClick={()=>{setDirectoryOpen(!directoryOpen);if(!directoryOpen)requestAnimationFrame(()=>closeMenu.current?.focus({preventScroll:true}));}}><Menu size={18}/>{t("词条目录","Term directory")}<WloIllustration name="hand" width={44} className="atlas-directory-hand"/></button><div className="atlas-layout">
       <aside id="keyword-directory" className={`atlas-index ${directoryOpen?"is-open":""}`} aria-label={t("关键词排名与检索", "Keyword ranking and search")}>
-        <button className="icon-button atlas-directory-close" aria-label={t("关闭目录","Close directory")} onClick={closeDirectory}><X size={18}/></button>
+        <button ref={closeMenu} className="icon-button atlas-directory-close" aria-label={t("关闭目录","Close directory")} onClick={closeDirectory}><X size={18}/></button>
         <label className="atlas-search"><Search size={17}/><span className="sr-only">{t("搜索词语或岗位", "Search terms or roles")}</span>
           <input ref={search} type="search" value={query} onChange={e=>setQuery(e.target.value)}
             onKeyDown={event=>{if(event.key==="Enter"&&!event.nativeEvent.isComposing&&filtered[0])choose(filtered[0].term);}}

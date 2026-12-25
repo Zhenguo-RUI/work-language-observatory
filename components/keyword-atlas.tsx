@@ -1,10 +1,11 @@
 "use client";
 
 import {useEffect, useRef, useState} from "react";
-import {ArrowUpRight, Search, X, Menu} from "lucide-react";
+import {ArrowUpRight, ArrowLeft, ChevronDown, ChevronRight, Copy, Check, Search, X, Menu} from "lucide-react";
 import {WloIllustration} from "./design-symbols";
 import {trackUsage} from "@/lib/usage-client";
-import type {PublicStudy} from "@/lib/public-study-types";
+import type {PublicStudy, KeywordEntry} from "@/lib/public-study-types";
+import {comparisonQuestion, lookupEntry, matchesEntry, searchKey} from "@/lib/keyword-directory";
 import {keywordContexts, keywordGroups, type KeywordGroup} from "@/lib/keyword-contexts";
 import {fillStats} from "@/lib/research-stats";
 import "./research-pages.css";
@@ -26,13 +27,18 @@ function PaperFold(){
   return <svg className="atlas-paper-fold" viewBox="0 0 24 24" aria-hidden="true"><path d="M1 23L23 1L23 24H1Z" fill="var(--paper)"/><path d="M1 23L2 5Q2 2 6 2L23 1L1 23" fill="var(--paper)" stroke="var(--ink)" strokeWidth="1.2" strokeLinejoin="round"/></svg>;
 }
 
-type KeywordAtlasProps={data:PublicStudy;lang:Lang;initialTerm?:string;onResearch?:()=>void};
-export function KeywordAtlas(props:KeywordAtlasProps){return <KeywordAtlasContent key={props.initialTerm||""} {...props}/>;}
-function KeywordAtlasContent({data,lang,initialTerm="",onResearch}:KeywordAtlasProps) {
+type KeywordAtlasProps={
+  data:PublicStudy;lang:Lang;initialTerm?:string;onResearch?:()=>void;
+  onSelectTerm?:(term:string)=>void;onReturn?:()=>void;hasReading?:boolean;
+};
+export function KeywordAtlas({data,lang,initialTerm="",onResearch,onSelectTerm,onReturn,hasReading}:KeywordAtlasProps) {
   const [directoryOpen,setDirectoryOpen]=useState(false);
   const [query, setQuery] = useState("");
   const [group, setGroup] = useState<KeywordGroup | "">("");
-  const [term, setTerm] = useState(initialTerm || data.keywords[0]?.term || "");
+  const [localTerm, setLocalTerm] = useState(initialTerm);
+  const term = onSelectTerm ? initialTerm : localTerm;
+  const menu = useRef<HTMLButtonElement>(null);
+  const search = useRef<HTMLInputElement>(null);
   const detail = useRef<HTMLElement>(null);
   const indexTrack = useRef<HTMLDivElement>(null);
   const indexScroll = useRef<HTMLDivElement>(null);
@@ -40,24 +46,35 @@ function KeywordAtlasContent({data,lang,initialTerm="",onResearch}:KeywordAtlasP
   const [pointerLine,setPointerLine] = useState<PointerLine|null>(null);
   const t = (z: string, e: string) => lang === "zh" ? z : e;
   const stat = (key: string) => fillStats(`{{stat:${key}|int}}`, lang);
-  const selected = data.keywords.find(k => k.term === term) || data.keywords[0];
-  const expansion = selected ? keywordContexts[selected.term] : undefined;
-  const filtered = data.keywords.filter(k => (!group || keywordContexts[k.term]?.group === group) && [k.term, k.english, k.short[lang]].join(" ").toLowerCase().includes(query.toLowerCase().trim()));
-  const allAIReviewed = selected?.examples.every((example, i) => {
-    const context = expansion?.examples[i];
-    return context?.sourceRoleZh === example.role.zh && context.reviewStatus === "ai_reviewed";
+  const selected = term.trim()?lookupEntry(data.keywords,term):data.keywords[0];
+  const matches = data.keywords.filter(k => {
+    const context = keywordContexts[k.term];
+    return (!group || context?.group === group) && matchesEntry(k, query, context ? [context.short.zh,context.short.en] : []);
   });
+  const exact = lookupEntry(matches,query);
+  const filtered = exact ? [exact,...matches.filter(k=>k!==exact)] : matches;
+  const closeDirectory = () => {setDirectoryOpen(false);menu.current?.focus({preventScroll:true});};
   const choose = (value: string) => {
     trackUsage("keyword_select", {view: "keywords"});
-    setTerm(value);setDirectoryOpen(false);
+    if(onSelectTerm)onSelectTerm(value);
+    else setLocalTerm(value);
+    setDirectoryOpen(false);
     const u = new URL(location.href);
     u.searchParams.set("term", value);
-    history.replaceState(null, "", u);
-    if (window.matchMedia("(max-width: 800px)").matches) {
-      detail.current?.scrollIntoView({behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth", block: "start"});
-    }
+    history.replaceState(history.state, "", u);
+    requestAnimationFrame(()=>{
+      const heading=detail.current?.querySelector<HTMLElement>("#atlas-detail-title");
+      heading?.focus({preventScroll:true});
+      if (window.matchMedia("(max-width: 900px)").matches || (heading?.getBoundingClientRect().top??0)<75)
+        detail.current?.scrollIntoView({behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "instant" : "smooth", block: "start"});
+    });
   };
-  useEffect(()=>{if(!directoryOpen)return;const close=(event:KeyboardEvent)=>{if(event.key==="Escape")setDirectoryOpen(false)};window.addEventListener("keydown",close);return()=>window.removeEventListener("keydown",close);},[directoryOpen]);
+  useEffect(()=>{
+    if(!directoryOpen)return;
+    const close=(event:KeyboardEvent)=>{if(event.key==="Escape")closeDirectory();};
+    window.addEventListener("keydown",close);
+    return()=>window.removeEventListener("keydown",close);
+  },[directoryOpen]);
   useEffect(()=>{
     const track=indexTrack.current,scroll=indexScroll.current,figure=clerk.current;
     if(!track||!scroll||!figure)return;
@@ -103,6 +120,12 @@ function KeywordAtlasContent({data,lang,initialTerm="",onResearch}:KeywordAtlasP
       setPointerLine(previous=>JSON.stringify(previous)===JSON.stringify(next)?previous:next);
     };
     const schedule=()=>{if(!cancelled&&!frame)frame=requestAnimationFrame(measure)};
+    // Only scroll the directory. A direct link to the last entry must not jump down the page.
+    const current=track.querySelector<HTMLElement>(".atlas-term.selected");
+    if (current && !query.trim()) {
+      const rect=current.getBoundingClientRect(),clip=scroll.getBoundingClientRect();
+      if(rect.top<clip.top||rect.bottom>clip.bottom)scroll.scrollTop+=rect.top-clip.top-(clip.height-rect.height)*.4;
+    } else if(query.trim())scroll.scrollTop=0;
     const observer=new ResizeObserver(schedule);
     observer.observe(track);observer.observe(scroll);observer.observe(figure);
     const ring=track.querySelector<SVGElement>(".atlas-term.selected .atlas-pencil-oval");if(ring)observer.observe(ring);
@@ -112,7 +135,7 @@ function KeywordAtlasContent({data,lang,initialTerm="",onResearch}:KeywordAtlasP
     void document.fonts.ready.then(schedule);schedule();
     return()=>{cancelled=true;if(frame)cancelAnimationFrame(frame);observer.disconnect();scroll.removeEventListener("scroll",schedule);window.removeEventListener("resize",schedule);window.removeEventListener("scroll",schedule,true);};
   },[selected?.term,selected?.rank,lang,query,group,directoryOpen]);
-  if (!selected) return null;
+  if (!data.keywords.length) return null;
 
   return <div className="study-page keyword-atlas">
     <header className="section-heading">
@@ -123,53 +146,146 @@ function KeywordAtlasContent({data,lang,initialTerm="",onResearch}:KeywordAtlasP
       <span>{stat("corpus.n")} {t("份去重广告", "unique ads")}</span>
       <span>{stat("corpus.dictionary_terms")} {t("个词条 · 按工作语境读", "terms · read in context")}</span>
     </div>
-    <button className="text-button atlas-directory-toggle" aria-expanded={directoryOpen} aria-controls="keyword-directory" onClick={()=>setDirectoryOpen(!directoryOpen)}><Menu size={18}/>{t("词条目录","Term directory")} · {stat("corpus.dictionary_terms")}<WloIllustration name="hand" width={44} className="atlas-directory-hand"/></button><div className="atlas-layout">
+    <button ref={menu} className="text-button atlas-directory-toggle" aria-expanded={directoryOpen} aria-controls="keyword-directory" onClick={()=>{setDirectoryOpen(!directoryOpen);if(!directoryOpen)requestAnimationFrame(()=>search.current?.focus({preventScroll:true}));}}><Menu size={18}/>{t("词条目录","Term directory")} · {stat("corpus.dictionary_terms")}<WloIllustration name="hand" width={44} className="atlas-directory-hand"/></button><div className="atlas-layout">
       <aside id="keyword-directory" className={`atlas-index ${directoryOpen?"is-open":""}`} aria-label={t("关键词排名与检索", "Keyword ranking and search")}>
-        <button className="icon-button atlas-directory-close" aria-label={t("关闭目录","Close directory")} onClick={()=>setDirectoryOpen(false)}><X size={18}/></button><label className="atlas-search"><Search size={17}/><span className="sr-only">{t("搜索关键词", "Search keywords")}</span><input type="search" value={query} onChange={e => setQuery(e.target.value)} placeholder={t("搜索词语", "Search terms")}/></label>
+        <button className="icon-button atlas-directory-close" aria-label={t("关闭目录","Close directory")} onClick={closeDirectory}><X size={18}/></button>
+        <label className="atlas-search"><Search size={17}/><span className="sr-only">{t("搜索词语或岗位", "Search terms or roles")}</span>
+          <input ref={search} type="search" value={query} onChange={e=>setQuery(e.target.value)}
+            onKeyDown={event=>{if(event.key==="Enter"&&!event.nativeEvent.isComposing&&filtered[0])choose(filtered[0].term);}}
+            placeholder={t("搜索词语或岗位", "Search terms or roles")}/>
+        </label>
         <label className="atlas-group-filter"><span>{t("按用途查词", "Browse by group")}</span><select value={group} onChange={e => setGroup(e.target.value as KeywordGroup | "")}><option value="">{t("全部词条", "All terms")}</option>{Object.entries(keywordGroups).map(([key, label]) => <option key={key} value={key}>{label[lang]}</option>)}</select></label>
-        <div className="atlas-list-label"><span>{t("词条索引", "Term index")}</span><span>{t("广告数", "Ads")}</span></div>
-        <div className="atlas-index-track term-index" ref={indexTrack}><div className="atlas-list" ref={indexScroll}>{filtered.map(k => <button key={k.term} className={`atlas-term ${selected.term === k.term ? "selected" : ""}`} aria-pressed={selected.term === k.term} onClick={() => choose(k.term)}>
-          <span className="atlas-rank">{String(k.rank).padStart(2, "0")}</span>
-          <span className="atlas-term-name"><span className="atlas-term-label">{lang === "zh" ? k.term : k.english}{selected.term === k.term&&<PencilOval index/>}</span><small>{lang === "zh" ? k.english : k.term}</small></span>
+        <div className="atlas-list-label"><span aria-live="polite">{t("词条索引", "Term index")}{(query.trim()||group)&&` · ${filtered.length}`}</span><span>{t("广告数", "Ads")}</span></div>
+        <div className="atlas-index-track term-index" ref={indexTrack}><div className="atlas-list" ref={indexScroll}>{filtered.map(k => <button key={k.term} className={`atlas-term ${selected?.term === k.term ? "selected" : ""}`} aria-pressed={selected?.term === k.term} onClick={() => choose(k.term)}>
+          <span className="atlas-rank">{k.exploratory?"+":String(k.rank).padStart(2, "0")}</span>
+          <span className="atlas-term-name"><span className="atlas-term-label">{lang === "zh" ? k.term : k.english}{selected?.term === k.term&&<PencilOval index/>}</span><small>{lang === "zh" ? k.english : k.term}</small></span>
           <span className="atlas-count">{stat(`term.${k.term}.ads`)}</span>
         </button>)}</div>
         <div ref={clerk} className={`atlas-clerk-anchor${pointerLine?.visible?" has-target":""}`} style={pointerLine?.clerkTop!=null?{top:pointerLine.clerkTop,bottom:"auto"}:undefined}><WloIllustration name="pointer-hand" width={44} className="atlas-index-pointer clerk"/></div>
         {pointerLine?.visible&&<svg className="clerk-stick" width={pointerLine.width} height={pointerLine.height} viewBox={`0 0 ${pointerLine.width} ${pointerLine.height}`} aria-hidden="true"><path d={pointerLine.path}/><circle cx={pointerLine.endX} cy={pointerLine.endY} r="1.8"/></svg>}
         </div>
-        {!filtered.length && <p className="atlas-empty">{t("没有找到这个词，试试其他说法。", "No match. Try another term.")}</p>}
+        {!filtered.length && <p className="atlas-empty">{t("没查到这个词或岗位。", "No matching term or role.")} <button className="text-button" onClick={()=>{setQuery("");setGroup("");search.current?.focus();}}>{t("看全部","Show all")}</button></p>}
         <p className="atlas-index-note">{stat("corpus.candidate_terms")} {t("项候选词 · 每份广告计一次", "candidate terms · counted once per ad")}</p>
       </aside>
       <section className="atlas-detail" ref={detail} aria-labelledby="atlas-detail-title">
-        <header className="atlas-detail-heading">
-          <div className="atlas-title-row"><h2 id="atlas-detail-title" tabIndex={-1}><span>{lang === "zh" ? selected.term : selected.english}</span><PencilOval/></h2><p className="atlas-gloss">{lang === "zh" ? selected.english : selected.term}</p></div>
-          <p className="atlas-definition atlas-term-summary">{(expansion?.short || selected.short)[lang]}<svg viewBox="0 0 300 12" preserveAspectRatio="none" aria-hidden="true"><path d="M2 7Q23 2 43 6T86 6T128 7T169 6T213 7T255 6T298 5"/></svg></p>
-          <p className="atlas-data-line">{stat(`term.${selected.term}.ads`)} {t("份广告命中", "ads matched")} / {stat("corpus.n")} {t("份广告", "ads")}{expansion&&<span>{keywordGroups[expansion.group][lang]}</span>}</p>
-          {selected.exploratory&&<p className="atlas-pending-note">{t("计划后补充 · 模型草稿 · 探索性词条，不进入原有假设及深度编码。","Added after the plan · Model draft · Exploratory entry outside the original hypotheses and deep-coding set.")}</p>}
-        </header>
-        <div className="atlas-contexts-heading"><h3>{t("在这些工作里，具体怎么用","What it means in these roles")}</h3></div>
-        <div className="atlas-examples">{selected.examples.map((example, i) => {
-          const added = expansion?.examples[i];
-          const context = added?.sourceRoleZh === example.role.zh ? added : undefined;
-          return <article className="atlas-example card-index" style={{"--tilt":`${[-1.2,.8,-.6][i%3]}deg`} as React.CSSProperties} key={selected.term + i}>
-          <PaperTape/><PaperFold/>{i===0&&<WloIllustration name="peek" width={100} className="atlas-card-peek"/>}{i===1&&<PaperTape extra/>}{i>0&&<ContextArrow/>}
-          <div className="atlas-example-top"><span className="atlas-example-number">{String(i + 1).padStart(2, "0")}</span><h3>{example.role[lang]}</h3></div>
-          <span className="atlas-detail-label">{t("这里做什么", "What the work involves")}</span><p className="atlas-reading">{context?.task[lang] || example.reading[lang]}</p>
-          {context&&<><p className="atlas-expert-reading">{context.expertTake[lang]}</p><p className="atlas-deliverable"><span>{t("可能的交付","Possible deliverable")}</span>{context.deliverable[lang]}</p></>}
-          <div className="atlas-follow-up"><span className="atlas-detail-label">{t("可以问", "Ask the employer")}</span><p>{(context?.question || example.question)[lang]}</p></div>
-        </article>})}</div>
-
-        <div className="atlas-closing"><WloIllustration name="twocards" width={120} className="atlas-two-cards"/></div>
-        <details className="atlas-archive-contexts"><summary>{t("查看归档中的职责描述", "Read the archived duty descriptions")}</summary>{selected.examples.map((example, i)=><div key={selected.term+i}><h4>{example.role[lang]}</h4><p>{example.context[lang]}</p></div>)}</details>
+        {selected ? <TermDetail key={selected.term} entry={selected} lang={lang} corpusN={data.methods.uniqueN} query={query} /> :
+          <div className="atlas-missing"><h2 id="atlas-detail-title" tabIndex={-1}>{t("还没收录这个词","This term isn't in the dictionary yet")}</h2>
+          <p>{term}</p><button className="text-button" onClick={()=>{setQuery(term);setGroup("");setDirectoryOpen(true);requestAnimationFrame(()=>search.current?.focus());}}>{t("在词条和岗位里搜索","Search terms and roles")}</button></div>}
+        <div className="atlas-next">
+          {onResearch&&<button className="text-button" onClick={onResearch}>{t("研究观察","Research report")} <ArrowUpRight size={16}/></button>}
+          {onReturn&&<button className="text-button" onClick={onReturn}><ArrowLeft size={16}/> {hasReading?t("回到刚才的分析","Back to your reading"):t("回到 JD 分析","Back to JD analysis")}</button>}
+        </div>
       </section>
     </div>
     <details className="study-method"><summary>{t("词表与统计方法", "Vocabulary and counting method")}</summary>
-      <p>{t("这些案例为挑选的工作对照，不代表词义分布。", "These examples are selected contrasts, not a distribution of meanings.")}</p>
-      <p className="atlas-review-note">{allAIReviewed?t("卡片使用归档广告的去识别释义，已经AI编辑复核，尚无人工审核结果；交付建议供准备时参考。", "The cards use deidentified paraphrases of archived ads and have received an AI editorial review. No human review results are available; suggested deliverables are preparation ideas."):t("卡片使用归档广告的去识别释义，任务说明与交付建议由AI起草，尚无人工审核结果。", "The cards use deidentified paraphrases of archived ads. Task explanations and suggested deliverables were drafted by AI; no human review results are available.")}</p>
-      <p>{t("按广告正文匹配词表，同一广告重复出现只计一次。暂将独立站、服务器、机器学习等复合词中的命中单独标记，再保留其余命中；这些规则尚待人工抽查。", "Terms are matched in ad bodies, with each ad counted once per term. Matches inside listed compounds, such as independent online stores, servers and machine learning, are flagged separately. The remaining matches still await human checks.")}</p>
-      <p>{t("人工抽查尚未完成，当前不展示匹配精确率。职业分类仍在准备，尚无经核对的职业分布、搭配词或词义比例。", "Human checks are incomplete, so matching precision is not reported. Occupation mapping is still being prepared; there are no validated occupation distributions, collocates or meaning proportions to show.")}</p>
-      <p>{t("分组按词语通常指向品质、协作、工具或管理安排来帮助查找，由作者提出，不是模型测出的词义类别。目录按命中广告数排序。", "The author proposed groups around qualities, collaboration, skills and management to help readers browse. They are not measured meaning categories. The directory is ordered by matching advertisement count.")}</p>
+      <p>{t("卡片里的工作描述根据归档广告改写，已去掉身份信息。三个例子用来比较工作内容，各种用法各占多少，不能从这三张卡推算。","The cards paraphrase de-identified ads. The three examples illustrate how tasks differ. They do not estimate the frequency of each meaning.")}</p>
+      <p>{t("在广告正文中检索，同一个词每份广告只计一次。独立站、服务器、机器学习等复合词里的命中单独标记。这里报告检索结果，尚无人工抽查的准确率。","We count each matching ad once per term. Matches in listed compounds are flagged separately. Precision has not been independently verified.")}</p>
+      <p>{t("目录按命中广告数排列，后补的词单独标出。按用途分组是为了方便检索。","The index is ordered by ad count. Later additions are marked separately. Groups help you browse.")}</p>
       <p className="study-vocabulary">{data.methods.candidateVocabulary?.join(" · ")}</p>
       <a className="text-button" href="/work-language-study-aggregates.json" download>{t("下载词频与交叉表", "Download frequencies and cross-tabs")}<ArrowUpRight size={14}/></a>
     </details>
   </div>;
+}
+
+function TermDetail({entry,lang,corpusN,query}:{entry:KeywordEntry;lang:Lang;corpusN:number;query:string}) {
+  const t = (zh:string,en:string) => lang==="zh"?zh:en;
+  const context=keywordContexts[entry.term];
+  const prompt=comparisonQuestion[entry.term]?.[lang==="zh"?0:1];
+  const ratio=new Intl.NumberFormat(lang==="zh"?"zh-CN":"en-GB",{style:"percent",maximumFractionDigits:2}).format(entry.documents/corpusN);
+  const n=(value:number)=>value.toLocaleString("en-US");
+  const cards=useRef<Array<HTMLElement|null>>([]);
+  const [open,setOpen]=useState<number[]>([]);
+  const [copied,setCopied]=useState<"ok"|"blocked"|null>(null);
+  const text=useRef<HTMLParagraphElement>(null);
+  const allOpen=open.length===entry.examples.length;
+  const select=(index:number)=>{
+    setOpen([index]);
+    requestAnimationFrame(()=>{
+      const node=cards.current[index];
+      node?.focus({preventScroll:true});
+      node?.scrollIntoView({block:"center",behavior:window.matchMedia("(prefers-reduced-motion: reduce)").matches?"instant":"smooth"});
+    });
+  };
+  async function copy(){
+    try{await navigator.clipboard.writeText(prompt);setCopied("ok");}
+    catch{
+      if(text.current){
+        const range=document.createRange();range.selectNodeContents(text.current);
+        const selection=window.getSelection();selection?.removeAllRanges();selection?.addRange(range);
+      }
+      setCopied("blocked");
+    }
+  }
+  useEffect(()=>{
+    if(!copied)return;
+    const timer=setTimeout(()=>setCopied(null),3500);return()=>clearTimeout(timer);
+  },[copied,lang]);
+  return <>
+    <header className="atlas-detail-heading">
+      <div className="atlas-title-row">
+        <h2 id="atlas-detail-title" tabIndex={-1}><span>{t(entry.term,entry.english)}</span><PencilOval/></h2>
+        <p className="atlas-gloss">{t(entry.english,entry.term)}</p>
+        {entry.exploratory&&<span className="atlas-count-slip">{t("增补", "Added")}</span>}
+      </div>
+      <p className="atlas-data-line">{n(entry.documents)} {t("份广告命中","ads matched")} / {n(corpusN)} {t("份广告","ads")} · {ratio}
+        {context&&<span>{keywordGroups[context.group][lang]}</span>}
+      </p>
+      <div className="atlas-closing atlas-lead">
+        <WloIllustration name="twocards" width={120} className="atlas-two-cards"/>
+        <p className="atlas-definition atlas-term-summary">{(context?.short || entry.short)[lang]}
+          <svg viewBox="0 0 300 12" preserveAspectRatio="none" aria-hidden="true"><path d="M2 7Q23 2 43 6T86 6T128 7T169 6T213 7T259 6T298 5"/></svg>
+        </p>
+      </div>
+    </header>
+    <div className="atlas-contexts-heading"><h3>{t("出现在哪些岗位","Where it appears")}</h3><span>{n(entry.examples.length)} {t("个例子","examples")}</span></div>
+    <div className="atlas-jump">
+      {entry.examples.map(({role},i)=>{
+        const hit=!!searchKey(query)&&[role.zh,role.en].some(v=>searchKey(v).includes(searchKey(query)));
+        return <button type="button" key={i} aria-pressed={open.includes(i)} aria-controls={`atlas-case-${i}`}
+          className={hit?"role-hit":""} onClick={()=>select(i)}><small>{String(i+1).padStart(2,"0")}</small><span>{role[lang]}</span><ChevronRight size={17}/></button>;
+      })}
+    </div>
+    <div className="atlas-contexts-heading atlas-case-heading">
+      <h3>{t("三个语境","Three contexts")}</h3>
+      <button type="button" className="text-button" onClick={()=>setOpen(allOpen?[]:entry.examples.map((_,i)=>i))}>
+        {allOpen?t("全部收起","Close all"):t("全部展开","Open all")}<ChevronDown size={16} aria-hidden style={{transform:allOpen?"rotate(180deg)":undefined}}/>
+      </button>
+    </div>
+    <p className="atlas-note">{t("工作内容据招聘广告改写。展开卡片，看看可以怎么练、怎么问。","The descriptions paraphrase job ads. Open a card for a practice task and a question to ask.")}</p>
+    <div className="atlas-examples">{entry.examples.map((example,i)=>{
+      const added=context?.examples[i];
+      const extra=added?.sourceRoleZh===example.role.zh?added:undefined;
+      const expanded=open.includes(i);
+      return <article key={i} id={`atlas-case-${i}`} ref={node=>{cards.current[i]=node;}} tabIndex={-1}
+        aria-labelledby={`atlas-role-${i}`} className={`atlas-example card-index${expanded?" is-expanded":""}`}
+        style={{"--tilt":`${[-1.2,.8,-.6][i%3]}deg`} as React.CSSProperties}>
+        <PaperTape/><PaperFold/>{i===0&&<WloIllustration name="peek" width={100} className="atlas-card-peek"/>}{i===1&&<PaperTape extra/>}{i>0&&<ContextArrow/>}
+        <div className="atlas-example-top"><span className="atlas-example-number">{String(i + 1).padStart(2, "0")}</span><h3 id={`atlas-role-${i}`}>{example.role[lang]}</h3></div>
+        <p className="atlas-reading">{extra?.task[lang]||example.reading[lang]}</p>
+        <p className="atlas-source-paraphrase">{example.context[lang]}</p>
+        <details className="atlas-context-detail" open={expanded}>
+          <summary onClick={event=>{event.preventDefault();setOpen(prev=>prev.includes(i)?prev.filter(x=>x!==i):[...prev,i]);}}>
+            {t("准备与追问","How to prepare")} <ChevronDown size={16}/>
+          </summary>
+          {extra&&<>
+            <p className="atlas-expert-reading">{extra.expertTake[lang]}</p>
+            {extra.scenario[lang]&&<div className="atlas-scenario"><span className="atlas-detail-label">{t("试一试","Try this")}</span><p>{extra.scenario[lang]}</p></div>}
+            <p className="atlas-deliverable"><span>{t("可以带","Bring")}</span>{extra.deliverable[lang]}</p>
+          </>}
+          <div className="atlas-follow-up"><span className="atlas-detail-label">{t("可以问","Ask the employer")}</span><p>{(extra?.question||example.question)[lang]}</p></div>
+        </details>
+      </article>;
+    })}</div>
+    {prompt&&<div className="atlas-takeaway">
+      <p ref={text}>{prompt}</p>
+      <button type="button" aria-label={t("复制问题","Copy question")} title={t("复制问题","Copy question")} onClick={copy}>{copied==="ok"?<Check size={18}/>:<Copy size={18}/>}</button>
+      <small role="status">{copied==="ok"?t("已复制","Copied"):copied==="blocked"?t("已选中问题，请手动复制。","The question is selected. Copy it manually."):""}</small>
+    </div>}
+    <details className="atlas-archive-contexts"><summary>{t("这个数字怎么算？","How did we count?")}</summary>
+      <p>{t(`${n(corpusN)} 份归档广告中，${n(entry.documents)} 份符合“${entry.term}”的检索条件。同一份广告出现多次，只计一份。`,
+        `Of ${n(corpusN)} archived ads, ${n(entry.documents)} matched this term. Each ad counts once, however often the term appears.`)}</p>
+      {entry.term==="自驱"&&<p>{t("“自驱”是后来补的词条。检索包括“自驱”“自驱力”和“自我驱动”。","This entry was added later. The search covers 自驱, 自驱力 and 自我驱动.")}</p>}
+      {entry.term==="沟通"&&<p>{t("词典统计整篇广告。研究观察还把职责和任职要求分开检索，两处数字回答的问题不同。","The dictionary searches whole ads. The study also examines duties and requirements separately, so its counts answer a different question.")}</p>}
+    </details>
+  </>;
 }

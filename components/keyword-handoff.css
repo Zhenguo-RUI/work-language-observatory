@@ -173,3 +173,58 @@
  .public-reader .keyword-atlas .atlas-count{font-size:11px}
  .public-reader .keyword-atlas .atlas-index-note{font-size:11px}
 }
+
+/* A short index of roles before the paper cards. All counts share the same denominator. */
+.public-reader .keyword-atlas .atlas-detail { min-width:0; scroll-margin-top:96px; overflow-wrap:anywhere }
+.public-reader .keyword-atlas .atlas-detail-heading { padding:0; margin:0 }
+.public-reader .keyword-atlas .atlas-lead { display:flex; align-items:center; gap:22px; margin:14px 0 0; padding:0; border:0 }
+.public-reader .keyword-atlas .atlas-lead .atlas-two-cards { flex:none }
+.public-reader .keyword-atlas .atlas-lead .atlas-term-summary { flex:1; margin:0; min-width:0 }
+.public-reader .keyword-atlas .atlas-contexts-heading { margin:26px 0 10px; gap:12px; flex-wrap:wrap }
+.public-reader .keyword-atlas .atlas-jump { border-top:1px solid var(--hairline) }
+.public-reader .keyword-atlas .atlas-jump button { display:grid; grid-template-columns:26px minmax(0,1fr) 20px; align-items:center; gap:10px; text-align:left; background:transparent; width:100%; min-height:46px; padding:9px 8px; border:0; border-bottom:1px solid var(--hairline); border-radius:0; font:500 16px/1.55 var(--f-sans); color:var(--ink); cursor:pointer }
+.public-reader .keyword-atlas .atlas-jump button:is(:hover,:focus-visible,[aria-pressed="true"],.role-hit) { background:color-mix(in srgb,var(--sage) 14%,transparent) }
+.public-reader .keyword-atlas .atlas-jump small { font:400 12px/1 var(--f-mono); color:var(--grey) }
+.public-reader .keyword-atlas .atlas-jump svg { color:var(--slate) }
+.public-reader .keyword-atlas .atlas-case-heading { margin-bottom:0; align-items:center }
+.public-reader .keyword-atlas .atlas-case-heading button { min-height:44px; font-size:14px }
+.public-reader .keyword-atlas .atlas-note { margin:2px 0 30px; color:var(--grey); font:400 14px/1.65 var(--f-sans) }
+.public-reader .keyword-atlas .atlas-card-peek { pointer-events:none }
+.public-reader .keyword-atlas .atlas-example.card-index { scroll-margin-block:90px; padding-bottom:22px }
+.public-reader .keyword-atlas .atlas-example.card-index.is-expanded { transform:none; border-color:var(--slate) }
+.public-reader .keyword-atlas .atlas-example:focus-visible { outline:2px solid var(--slate); outline-offset:5px }
+.public-reader .keyword-atlas .atlas-source-paraphrase { font:400 15px/1.75 var(--f-sans); padding-left:13px; margin:4px 0 12px; border-left:3px solid var(--sage); color:var(--ink) }
+.public-reader .keyword-atlas .atlas-context-detail>summary { display:inline-flex; align-items:center; gap:8px; font-size:14px; min-height:44px; list-style:none }
+.public-reader .keyword-atlas .atlas-context-detail>summary::-webkit-details-marker { display:none }
+.public-reader .keyword-atlas .atlas-context-detail[open]>summary svg { transform:rotate(180deg) }
+.public-reader .keyword-atlas .atlas-example:first-child .atlas-context-detail:not([open])>summary { min-height:50px }
+.public-reader .keyword-atlas .atlas-example:first-child .atlas-follow-up { min-height:84px }
+.public-reader .keyword-atlas .atlas-context-detail[open] { padding-bottom:13px }
+.public-reader .keyword-atlas .atlas-context-detail .atlas-detail-label,.public-reader .keyword-atlas .atlas-context-detail .atlas-deliverable>span { font-size:12px }
+.public-reader .keyword-atlas .atlas-context-detail .atlas-deliverable { font-size:14px; padding-right:15px }
+.public-reader .keyword-atlas .atlas-context-detail .atlas-deliverable>span { display:block; color:var(--grey) }
+.public-reader .keyword-atlas .atlas-context-detail .atlas-follow-up { padding-right:28px }
+.public-reader .keyword-atlas .atlas-takeaway { display:grid; align-items:center; grid-template-columns:minmax(0,1fr) 44px; gap:0 16px; margin:14px 0 }
+.public-reader .keyword-atlas .atlas-takeaway p { margin:0; font:500 21px/1.75 var(--f-serif); text-decoration:underline; text-underline-offset:6px; text-decoration-color:var(--sage); text-decoration-thickness:2px }
+.public-reader .keyword-atlas .atlas-takeaway button { background:transparent; display:grid; place-items:center; border:1px solid var(--hairline); border-radius:50%; color:var(--slate); height:44px; cursor:pointer }
+.public-reader .keyword-atlas .atlas-takeaway small { grid-column:1/-1; color:var(--slate); text-align:right }
+.public-reader .keyword-atlas .atlas-next { display:flex; align-items:center; justify-content:space-between; gap:6px 20px; flex-wrap:wrap; margin-top:12px }
+.public-reader .keyword-atlas .atlas-next button,.public-reader .keyword-atlas .atlas-empty button { min-height:44px }
+.public-reader .keyword-atlas .atlas-title-row h2:focus { outline:none }
+.public-reader .keyword-atlas .atlas-title-row h2 { overflow-wrap:anywhere }
+.public-reader .keyword-atlas .atlas-empty { font-size:14px }
+@media(max-width:900px){
+ .public-reader .keyword-atlas .atlas-lead { gap:12px }
+ .public-reader .keyword-atlas .atlas-lead .atlas-term-summary { font-size:18px }
+ .public-reader .keyword-atlas .atlas-jump button { font-size:15px; gap:6px; grid-template-columns:21px minmax(0,1fr) 17px }
+ .public-reader .keyword-atlas .atlas-note { font-size:13px }
+ .public-reader .keyword-atlas .atlas-takeaway p { font-size:18px }
+ .public-reader .keyword-atlas .atlas-source-paraphrase { font-size:14px }
+ .public-reader .keyword-atlas .atlas-search input { font-size:16px }
+ .public-reader .keyword-atlas .atlas-title-row h2 { font-size:clamp(26px,8vw,36px) }
+ .public-reader .keyword-atlas .atlas-examples { padding-right:7px }
+}
+@media(max-width:430px){
+ .public-reader .keyword-atlas .atlas-example.card-index { transform:none; --tilt:0deg!important }
+ .public-reader .keyword-atlas .atlas-example.card-index:hover { transform:none }
+}

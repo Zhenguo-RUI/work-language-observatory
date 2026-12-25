@@ -1430,28 +1430,28 @@ export const keywordContexts: Record<string, KeywordContextEntry> = {
 keywordContexts["自驱"] = {
   "group": "品质与工作方式",
   "short": {
-    "zh": "自己发起工作时，也要问清目标、资料和决定权。",
-    "en": "Taking initiative still depends on goals, information and decision rights."
+    "zh": "是自己找题目，还是目标定了、下一步自己想？",
+    "en": "Do you choose the problem or decide how to tackle one someone else has set?"
   },
   "examples": [
     {
       "sourceRoleZh": "客户与渠道工作",
       "reviewStatus": "model_draft",
       "task": {
-        "zh": "处理客户、渠道与维护相关工作",
-        "en": "Work involving customers, channels and account maintenance"
+        "zh": "名单之外，还要自己找客户吗？",
+        "en": "Who finds the next customer?"
       },
       "expertTake": {
-        "zh": "广告把自驱与客户、渠道与维护放在一起，具体需要主动到什么程度还要问清楚。",
-        "en": "The ad places self-direction alongside customers, channels and account maintenance. Ask how much initiative the role actually permits and requires."
+        "zh": "维护老客户和开拓新渠道都需要主动联系。前一种要拿到已有的记录，后一种得先知道能从哪里找人。",
+        "en": "Following up with existing customers takes a contact history. Finding new ones depends on which channels you can use."
       },
       "scenario": {
-        "zh": "",
-        "en": ""
+        "zh": "练习用的名单里有 8 位客户。3 位上周没回信，另外 5 位刚续约。先选两位写下次联系的理由。换成一张空名单，再写出你会先去哪找线索。",
+        "en": "Start with eight fictitious accounts. Three customers missed your last email and five just renewed. Pick two to contact and explain why. With an empty list, where would you look for leads?"
       },
       "deliverable": {
-        "zh": "可准备一页工作计划，列出已有资料、下一步动作和需要他人决定的事。",
-        "en": "Prepare a one-page plan listing available information, next actions and decisions needed from others."
+        "zh": "一张跟进单，记下上次联系、下次动作和要问清的事。",
+        "en": "A sample contact log showing the last exchange, next step and open questions."
       },
       "question": {
         "zh": "需要自己拓展哪些客户，现有名单和渠道由谁提供？",
@@ -1462,20 +1462,20 @@ keywordContexts["自驱"] = {
       "sourceRoleZh": "产品数据与报告工作",
       "reviewStatus": "model_draft",
       "task": {
-        "zh": "处理产品、数据、设计与分析报告相关工作",
-        "en": "Work involving products, data, design and analytical reports"
+        "zh": "分析的问题由谁定？",
+        "en": "Who decides what to investigate?"
       },
       "expertTake": {
-        "zh": "广告把自驱与产品、数据、设计与分析报告放在一起，具体需要主动到什么程度还要问清楚。",
-        "en": "The ad places self-direction alongside products, data, design and analytical reports. Ask how much initiative the role actually permits and requires."
+        "zh": "有人已经指出哪一步流失了用户，你可以直接查原因。只拿到一份使用记录时，第一件事可能是找出值得追的变化。",
+        "en": "If someone identifies a drop in sign-ups, you can investigate it. With only a usage log, you may first have to decide which change warrants a closer look."
       },
       "scenario": {
-        "zh": "",
-        "en": ""
+        "zh": "给一款产品编一张两周的使用表。第一周 100 人开始注册、80 人完成，第二周 120 人开始、84 人完成。写出你会先查的一个问题和还缺的记录。",
+        "en": "Make a two-week sign-up table. In week one, 80 of 100 people finished registering. In week two, 84 of 120 did. Write down what you would investigate first and which records you still need."
       },
       "deliverable": {
-        "zh": "可准备一页工作计划，列出已有资料、下一步动作和需要他人决定的事。",
-        "en": "Prepare a one-page plan listing available information, next actions and decisions needed from others."
+        "zh": "一页分析笔记，把观察到的变化和还需要核实的解释分开写。",
+        "en": "A one-page note separating the change you observed from explanations you still need to test."
       },
       "question": {
         "zh": "分析题目由谁确定，资料和数据是否已经准备好？",
@@ -1486,20 +1486,20 @@ keywordContexts["自驱"] = {
       "sourceRoleZh": "运营与渠道工作",
       "reviewStatus": "model_draft",
       "task": {
-        "zh": "处理运营、渠道、市场与数据分析相关工作",
-        "en": "Work involving operations, channels, market work and data analysis"
+        "zh": "数据变了，能自己改计划吗？",
+        "en": "When the numbers shift, who can change the plan?"
       },
       "expertTake": {
-        "zh": "广告把自驱与运营、渠道、市场与数据分析放在一起，具体需要主动到什么程度还要问清楚。",
-        "en": "The ad places self-direction alongside operations, channels, market work and data analysis. Ask how much initiative the role actually permits and requires."
+        "zh": "发现渠道表现有变、提出调整、实际挪动预算，分属不同的决定。读到“自驱”，可以沿着这三步问清楚。",
+        "en": "Spotting a change, proposing a response and reallocating a budget can involve different people. Ask where your responsibility ends."
       },
       "scenario": {
-        "zh": "",
-        "en": ""
+        "zh": "两个渠道各花了 500 元，分别带来 10 条和 25 条咨询。只知道这两个数，你会先查什么？写下调整前还要看的一项结果，以及该找谁确认。",
+        "en": "Two channels cost ¥500 each. One brought in 10 enquiries and the other 25. Before proposing a change, name one more result you need and who could confirm it."
       },
       "deliverable": {
-        "zh": "可准备一页工作计划，列出已有资料、下一步动作和需要他人决定的事。",
-        "en": "Prepare a one-page plan listing available information, next actions and decisions needed from others."
+        "zh": "一份渠道对照，注明哪些数据已经有了，哪些决定还需要授权。",
+        "en": "A channel comparison listing the figures available and any decisions that need approval."
       },
       "question": {
         "zh": "需要主动提出新方案，还是按现有计划持续跟进？",

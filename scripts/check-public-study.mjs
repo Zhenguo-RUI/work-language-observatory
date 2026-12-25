@@ -65,7 +65,23 @@ check('public content contains no raw records, contact details or private identi
 const {KeywordAtlas}=local('components/keyword-atlas.tsx'),{ResearchReport}=local('components/research-report.tsx');
 const researchModule=local('lib/research-observations.ts'),observations=researchModule.researchObservations??data.report.findings,researchTitle=researchModule.researchFraming?.title??data.report.title;
 check('all twenty-one keyword pages render their three roles and questions in both languages',()=>{
- for(const lang of ['zh','en'])for(const k of data.keywords){const html=renderToStaticMarkup(React.createElement(KeywordAtlas,{data,lang,initialTerm:k.term}));assert(!html.includes('{{stat:'));for(const e of k.examples){contains(html,fillStats(e.role[lang],lang));contains(html,fillStats(e.question[lang],lang));}assert(/model[- ]draft|model-generated|drafted by a model|AI[- ]review|AI editorial review|AI编辑复核|AI 复核|模型草稿|模型起草/i.test(plain(html)),'Missing visible review provenance');}
+ for(const lang of ['zh','en'])for(const k of data.keywords){const html=renderToStaticMarkup(React.createElement(KeywordAtlas,{data,lang,initialTerm:k.term}));assert(!html.includes('{{stat:'));for(const e of k.examples){contains(html,fillStats(e.role[lang],lang));contains(html,fillStats(e.question[lang],lang));}assert(!/模型草稿|AI编辑复核|AI editorial review|model draft/i.test(plain(html)));contains(html,lang==='zh'?'归档广告改写':'paraphrase de-identified ads');assert.equal((html.match(/class="atlas-scenario"/g)||[]).length,3);assert.equal((html.match(/class="atlas-context-detail"/g)||[]).length,3);contains(html,lang==='zh'?'准备与追问':'How to prepare');}
+});
+check('aliases, roles and keywords resolve to the expected entry in both languages',()=>{
+ const {matchesEntry,lookupEntry,comparisonQuestion}=local('lib/keyword-directory.ts');
+ for(const term of ['自驱力','自我驱动',' self‑driven ','Self Motivation','self motivated','self-direction']){
+   assert.equal(lookupEntry(data.keywords,term)?.term,'自驱');
+   assert.deepEqual(data.keywords.filter(k=>matchesEntry(k,term)).map(k=>k.term),['自驱']);
+ }
+ for(const k of data.keywords){
+   assert(comparisonQuestion[k.term]?.every(s=>s.trim()));
+   for (const lang of ['zh','en']){
+     assert.equal(lookupEntry(data.keywords,k.english)?.term,k.term);
+     for(const e of k.examples)assert(matchesEntry(k,e.role[lang]));
+   }
+ }
+ assert.equal(lookupEntry(data.keywords,'未知词条'),undefined);
+ assert.deepEqual(data.keywords.filter(k=>matchesEntry(k,'试模领班')).map(k=>k.term),['沟通']);
 });
 check('research SSR renders hypotheses, validation status, references and stat-backed findings',()=>{
  for(const lang of ['zh','en']){const html=renderToStaticMarkup(React.createElement(ResearchReport,{data,lang}));contains(html,fillStats(researchTitle[lang],lang));assert(!html.includes('{{stat:'));assert(!html.includes('作者与分工')&&!html.includes('research-authorship'));for(const h of ['H1','H2','H3'])assert(html.includes(h));for(const ref of data.report.bibliography)contains(html,ref.author);for(const f of observations){const title=f.headline||f.title;if(title)contains(html,fillStats(title[lang],lang));if(f.numbers)contains(html,fillStats(f.numbers[lang],lang));for(const key of f.statKeys||[])stat(key);for(const row of f.rows||[])for(const field of ['rateKey','countKey','denominatorKey'])stat(row[field]);}assert(/pending|not yet|unvalidated|待|尚未/i.test(plain(html)));}

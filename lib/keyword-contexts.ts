@@ -61,8 +61,8 @@ export const keywordContexts: Record<string, KeywordContextEntry> = {
           "en": "The line needs parts on Wednesday. One quote is 10% cheaper but promises Friday delivery. The other offers Tuesday. Write two questions for the cheaper supplier before presenting the choice."
         },
         "deliverable": {
-          "zh": "一页报价对照，标出哪天会缺料。",
-          "en": "A quote comparison showing the date parts would run out."
+          "zh": "一页报价对照，标出谁赶不上周三用料，附给甲的两个问题。",
+          "en": "A one-page comparison showing which supplier would miss Wednesday’s deadline, plus two questions for the cheaper supplier."
         },
         "reviewStatus": "ai_reviewed",
         "sourceRoleZh": "采购主管"
@@ -561,7 +561,7 @@ export const keywordContexts: Record<string, KeywordContextEntry> = {
         },
         "scenario": {
           "zh": "离交标还有两天，三项需求中有一项研发还没确认。标出可以先写的材料、必须等的答复和最迟确认时间。",
-          "en": "Two days before submission, developers have confirmed two of three requirements. Mark what you can draft now, which answer must wait and when you need it."
+          "en": "Two days before submission, developers have confirmed two of three requirements. List what you can draft now, which reply you need before you can proceed and when you need it by."
         },
         "deliverable": {
           "zh": "一份倒排日程，标出还缺的答复和负责人。",
@@ -626,7 +626,7 @@ export const keywordContexts: Record<string, KeywordContextEntry> = {
         },
         "expertTake": {
           "zh": "发出通知可以查发送记录。要知道政策有没有执行，还要看经销商怎么处理到手的订单。",
-          "en": "A delivery receipt confirms that the message arrived. An order shows how the distributor interpreted it."
+          "en": "A sent-message log shows that the notice went out. To check whether the distributor applied the policy, look at how they processed an order."
         },
         "scenario": {
           "zh": "同一条折扣政策，两家经销商算出不同的价格。把两种算法并排写下来，指出从哪个条件开始算岔了。",
@@ -1447,7 +1447,7 @@ keywordContexts["自驱"] = {
       },
       "scenario": {
         "zh": "练习用的名单里有 8 位客户。3 位上周没回信，另外 5 位刚续约。先选两位写下次联系的理由。换成一张空名单，再写出你会先去哪找线索。",
-        "en": "Start with eight fictitious accounts. Three customers missed your last email and five just renewed. Pick two to contact and explain why. With an empty list, where would you look for leads?"
+        "en": "Start with eight fictitious accounts. Three customers didn’t reply last week, and the other five just renewed. Pick two to contact and explain why. With an empty list, where would you look for leads?"
       },
       "deliverable": {
         "zh": "一张跟进单，记下上次联系、下次动作和要问清的事。",

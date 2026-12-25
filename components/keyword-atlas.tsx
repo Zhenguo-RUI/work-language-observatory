@@ -243,6 +243,7 @@ function TermDetail({entry,lang,corpusN,query}:{entry:KeywordEntry;lang:Lang;cor
       <p className="atlas-data-line">{n(entry.documents)} {t("份广告命中","ads matched")} / {n(corpusN)} {t("份广告","ads")} · {ratio}
         {context&&<span>{keywordGroups[context.group][lang]}</span>}
       </p>
+      <p className="atlas-count-note">{t("统计整篇广告，提到这个词的地方也可能是工作内容或产品名。","We search the entire Chinese ad. A match can describe a task or a product as well as a job requirement.")}</p>
       <div className="atlas-closing atlas-lead">
         <WloIllustration name="twocards" width={120} className="atlas-two-cards"/>
         <p className="atlas-definition atlas-term-summary">{(context?.short || entry.short)[lang]}
@@ -264,7 +265,7 @@ function TermDetail({entry,lang,corpusN,query}:{entry:KeywordEntry;lang:Lang;cor
         {allOpen?t("全部收起","Close all"):t("全部展开","Open all")}<ChevronDown size={16} aria-hidden style={{transform:allOpen?"rotate(180deg)":undefined}}/>
       </button>
     </div>
-    <p className="atlas-note">{entry.exploratory?t("这三组按广告里一起出现的词归类。谁定目标、谁能批准调整，可以用卡片里的例子追问。","We grouped words that appeared together in the ads. Use the exercises to ask who sets goals and who can approve changes."):t("工作内容据招聘广告改写。展开卡片，看看可以怎么练、怎么问。","The descriptions paraphrase job ads. Open a card for a practice task and a question to ask.")}</p>
+    <p className="atlas-note">{entry.exploratory?t("这三组按广告里一起出现的词归类。谁定目标、谁能批准调整，可以用卡片里的例子追问。","We grouped words that appeared together in the ads. Use the exercises to ask who sets goals and who can approve changes."):t("工作内容据广告改写。展开卡片，看一种读法和一个练习。","The descriptions paraphrase job ads. Open a card for one interpretation, a practice task and a question to ask.")}</p>
     <div className="atlas-examples">{entry.examples.map((example,i)=>{
       const added=context?.examples[i];
       const extra=added?.sourceRoleZh===example.role.zh?added:undefined;
@@ -283,7 +284,7 @@ function TermDetail({entry,lang,corpusN,query}:{entry:KeywordEntry;lang:Lang;cor
           {extra&&<>
             <p className="atlas-expert-reading">{extra.expertTake[lang]}</p>
             {extra.scenario[lang]&&<div className="atlas-scenario"><span className="atlas-detail-label">{t("试一试","Try this")}</span><p>{extra.scenario[lang]}</p></div>}
-            <p className="atlas-deliverable"><span>{t("可以带","Bring")}</span>{extra.deliverable[lang]}</p>
+            <p className="atlas-deliverable"><span>{t("可以带","You could bring")}</span>{extra.deliverable[lang]}</p>
           </>}
           <div className="atlas-follow-up"><span className="atlas-detail-label">{t("可以问","Ask the employer")}</span><p>{(extra?.question||example.question)[lang]}</p></div>
         </details>

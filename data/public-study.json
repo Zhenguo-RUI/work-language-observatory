@@ -768,7 +768,7 @@
           },
           "reading": {
             "zh": "发出通知可以查发送记录。要知道政策有没有执行，还要看经销商怎么处理到手的订单。",
-            "en": "A delivery receipt confirms that the message arrived. An order shows how the distributor interpreted it."
+            "en": "A sent-message log shows that the notice went out. To check whether the distributor applied the policy, look at how they processed an order."
           },
           "question": {
             "zh": "区域策略中哪些事项可以自行调整，哪些需要确认？",
@@ -1544,7 +1544,7 @@
           },
           "question": {
             "zh": "谁定义异常关闭，谁能批准工艺或资源变更？",
-            "en": "Who closes an exception and who approves process or resource changes?"
+            "en": "Who sets the criteria for closing an incident, and who can approve changes to processes or resources?"
           },
           "reviewStatus": "ai_reviewed"
         },

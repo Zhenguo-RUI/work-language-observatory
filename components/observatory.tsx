@@ -2,7 +2,7 @@
 import Link from "next/link";
 import dynamic from "next/dynamic";
 import {documentTitle,previousIssue} from "@/lib/communication-issue";
-import {resolvePublicPage,publicPageForView} from "@/lib/page-routes";
+import {publicPageForView} from "@/lib/page-routes";
 import {displayTerm,localizeError} from "@/lib/localization";
 import {useEffect,useRef,useState} from "react";
 import {ArrowRight,ArrowUpRight,BookOpen,Check,CheckCircle2,ChevronLeft,ChevronRight,Clock3,Database,Download,ExternalLink,FileText,Globe2,LayoutDashboard,MessageSquare,Plus,Quote,Search,Settings,ShieldCheck,X} from "lucide-react";
@@ -67,7 +67,15 @@ export default function Observatory({admin=false,initialLanguage="zh",initialVie
  const selected=(preview?.id===selectedId?preview:null)||allReadings.find(a=>a.id===selectedId)||null;
  const selectedTranslation=selected?(selected.result.sourceTranslation||translations[selected.id]):undefined;
  const titleFor=(a:Analysis)=>lang==="en"?(a.result.sourceTranslation||translations[a.id])?.titleEn||a.title:a.title;
- useEffect(()=>{const frame=requestAnimationFrame(()=>{const q=new URLSearchParams(location.search);if(!admin){const page=q.get("page");const target=resolvePublicPage(page??undefined);if(target?.kind==="observatory")setView(target.view as View);if(page==="research"&&/^#research-(?!methods$)/.test(location.hash))setArchive(true);setInitialTerm(q.get("term")||"");}setRouteReady(true);});return()=>cancelAnimationFrame(frame);},[admin]);
+ // The server already selected the page and keyword. A saved analysis can
+ // finish loading before the first frame, so don't reset its view here.
+ useEffect(()=>{
+  const frame=requestAnimationFrame(()=>{
+   if(!admin&&initialView==="research"&&/^#research-(?!methods$)/.test(location.hash))setArchive(true);
+   setRouteReady(true);
+  });
+  return()=>cancelAnimationFrame(frame);
+ },[admin,initialView]);
  useEffect(()=>{if(!routeReady||admin)return;const u=new URL(location.href),page=publicPageForView(view);if(page){u.searchParams.set("page",page);u.searchParams.delete("analysis");}else{u.searchParams.delete("page");if(view==="read"&&selectedId)u.searchParams.set("analysis",selectedId);else if(view==="analyze"&&!loading&&!historyLoading)u.searchParams.delete("analysis");}if(view!=="lexicon")u.searchParams.delete("term");else if(initialTerm)u.searchParams.set("term",initialTerm);
   if(view==="research"&&archive)u.searchParams.set("issue",previousIssue);
   else u.searchParams.delete("issue");

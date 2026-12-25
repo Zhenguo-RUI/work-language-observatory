@@ -71,7 +71,7 @@ export async function runModelReading(options:ReadingRequest):Promise<{result:An
   const briefOnly=!!verifiedCore,englishOnly=!!englishRepair,smallPatch=!!replyRepair||englishOnly;
   const timeoutMs=Math.min(remaining,smallPatch?MODEL_READING_LIMITS.englishRepairMs:briefOnly?MODEL_READING_LIMITS.briefRepairMs:deepseek?(attempt?MODEL_READING_LIMITS.recoveryMs:MODEL_READING_LIMITS.firstMs):remaining);
   const phase:ReadingCallDiagnostics["phase"]=replyRepair?(replyRepair.kind==="practice"?"practice_repair":"followup_repair"):englishOnly?"english_repair":briefOnly?"company_repair":attempt?(recoveryReason?"transport_recovery":"contract_repair"):"generation";
-  const onDiagnostics=(diagnostics:ModelRequestDiagnostics)=>{const entry={...diagnostics,phase,attempt:attempt+1};if(options.onDiagnostics)options.onDiagnostics(entry);else if(entry.outcome==="completed")console.info("Observatory provider request",entry);else console.warn("Observatory provider request",entry);};
+  const onDiagnostics=(diagnostics:ModelRequestDiagnostics)=>{const entry={...diagnostics,provider:deepseek?"deepseek":"openai",phase,attempt:attempt+1};if(options.onDiagnostics)options.onDiagnostics(entry);else if(entry.outcome==="completed")console.info("Observatory provider request",entry);else console.warn("Observatory provider request",entry);};
   options.onProgress?.(attempt?(recoveryReason?"retrying":"repairing"):"analysis");
   let text:string;
   try{

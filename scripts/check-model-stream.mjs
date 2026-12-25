@@ -51,6 +51,27 @@ await check('successful diagnostics count final content only and never expose in
  assert.equal(reports.length,1);const d=reports[0];assert.equal(d.outcome,'completed');assert.equal(d.outputChars,answer.length);assert.equal(d.finishReason,'stop');assert(d.firstContentMs>=0&&d.elapsedMs>=d.firstContentMs);
  assert.deepEqual(Object.keys(d).sort(),['elapsedMs','finishReason','firstContentMs','outcome','outputChars'].sort());assert(!/privateAnswer|PRIVATE_INPUT|PRIVATE_REASONING|synthetic-not-live/.test(JSON.stringify(d)));
 });
+await check('DeepSeek reports only aggregate counts from the final chunk, once per call',async()=>{
+ const reports=[],usage={prompt_tokens:21,completion_tokens:12,total_tokens:33,metadata:'PRIVATE_PROVIDER_DETAIL'};
+ const final='data: '+JSON.stringify({choices:[{index:0,finish_reason:'stop',delta:{}}],usage})+'\n\n';
+ const observe={onDiagnostics:d=>reports.push(d)};
+ assert.equal(await run(response(chunk('{}')+final+end),observe),'{}');
+ assert.equal(await run(Response.json({choices:[{message:{content:'{}'},finish_reason:'stop'}],usage}),observe),'{}');
+ for(const d of reports){
+  assert.deepEqual([d.promptTokens,d.completionTokens,d.totalTokens],[21,12,33]);
+  assert(!JSON.stringify(d).includes('PRIVATE_PROVIDER_DETAIL'));
+ }
+ await assert.rejects(()=>run(response(chunk('{}')+final),observe),/incomplete_stream/);
+ assert.equal(reports.at(-1).outcome,'failed');
+ assert.equal(reports.at(-1).totalTokens,33);
+});
+await check('unknown usage stays absent without changing a valid answer',async()=>{
+ for(const bad of [null,{},'PRIVATE_DETAIL',{prompt_tokens:-1,completion_tokens:5,total_tokens:4},{prompt_tokens:4.5,completion_tokens:1.5,total_tokens:6},{prompt_tokens:2,completion_tokens:3,total_tokens:8},{prompt_tokens:'42',completion_tokens:3,total_tokens:45}]){
+  const reports=[],stats='data: '+JSON.stringify({choices:[],usage:bad})+'\n\n';
+  assert.equal(await run(response(chunk('{}','stop')+stats+end),{onDiagnostics:d=>reports.push(d)}),'{}');
+  assert(!/Tokens|PRIVATE_DETAIL/.test(JSON.stringify(reports)));
+ }
+});
 await check('timeout diagnostics retain lengths and phase timing without returning partial JSON',async()=>{
  const reports=[],partial='{"unfinished":';let cancelled=false;
  const res=new Response(new ReadableStream({start(c){c.enqueue(encoder.encode(chunk(partial)));},cancel(){cancelled=true;}}),{headers:{'Content-Type':'text/event-stream'}});

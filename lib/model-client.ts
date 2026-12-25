@@ -1,7 +1,8 @@
 import {safeModelFailure} from "./usage-diagnostics";
 export type ModelProvider = "openai" | "deepseek";
+type UsageCounts={promptTokens:number;completionTokens:number;totalTokens:number};
 /** Transport diagnostics only: completion does not mean the analysis passed validation. */
-export type ModelRequestDiagnostics={elapsedMs:number;firstContentMs:number|null;outputChars:number;finishReason:string|null;outcome:"completed"|"failed";errorCode?:string};
+export type ModelRequestDiagnostics=Partial<UsageCounts>&{elapsedMs:number;firstContentMs:number|null;outputChars:number;finishReason:string|null;outcome:"completed"|"failed";errorCode?:string};
 type RuntimeSettings = {
   ANALYSIS_PROVIDER?:string;
   ANALYSIS_MODEL?:string;
@@ -72,7 +73,18 @@ async function providerJson(response:Response,signal:AbortSignal):Promise<unknow
  try{return JSON.parse(text);}catch{throw new Error("model_invalid_response");}
 }
 
-type OutputObserver={content:(length:number)=>void;finish:(reason:unknown)=>void};
+// Keep only consistent counters from the provider. An absent or malformed
+// usage record is unknown, never zero. Do not copy the raw response object.
+function usageCounts(value:unknown):UsageCounts|undefined{
+ if(!value||typeof value!=="object")return;
+ const {prompt_tokens:promptTokens,completion_tokens:completionTokens,total_tokens:totalTokens}=value as Record<string,unknown>;
+ if(typeof promptTokens!=="number"||typeof completionTokens!=="number"||typeof totalTokens!=="number")return;
+ if(![promptTokens,completionTokens,totalTokens].every(x=>Number.isSafeInteger(x)&&x>=0))return;
+ if(totalTokens!==promptTokens+completionTokens)return;
+ return {promptTokens,completionTokens,totalTokens};
+}
+
+type OutputObserver={usage:(value:unknown)=>void;content:(length:number)=>void;finish:(reason:unknown)=>void};
 async function deepseekStream(response:Response,signal:AbortSignal,observe:OutputObserver):Promise<string>{
  const decoder=new TextDecoder("utf-8",{fatal:true});
  let pending="",data:string[]=[],frameSize=0,answerLength=0,stopped=false,sawDone=false;
@@ -83,9 +95,10 @@ async function deepseekStream(response:Response,signal:AbortSignal,observe:Outpu
   if(payload.trim()==="[DONE]"){sawDone=true;return;}
   let event:unknown;try{event=JSON.parse(payload);}catch{throw new Error("model_invalid_stream");}
   if(!event||typeof event!=="object")throw new Error("model_invalid_stream");
-  const value=event as {error?:unknown;choices?:{index?:number;finish_reason?:string|null;delta?:{content?:unknown;refusal?:unknown;reasoning_content?:unknown}}[]};
+  const value=event as {error?:unknown;usage?:unknown;choices?:{index?:number;finish_reason?:string|null;delta?:{content?:unknown;refusal?:unknown;reasoning_content?:unknown}}[]};
   if(value.error)throw new Error("model_stream_error");
   if(!Array.isArray(value.choices))throw new Error("model_invalid_stream");
+  if(value.usage!=null)observe.usage(value.usage);
   // Tolerate a usage-only frame from a compatible proxy. It cannot establish
   // completion: both a stop reason and the terminal DONE marker are mandatory.
   const choice=value.choices[0];if(!choice)return;
@@ -135,7 +148,8 @@ async function deepseekStream(response:Response,signal:AbortSignal,observe:Outpu
 
 export async function requestModelJson(options:JsonRequest):Promise<string> {
   const started=Date.now();let firstContentMs:number|null=null,outputChars=0,finishReason:string|null=null,errorCode:string|undefined,outcome:ModelRequestDiagnostics["outcome"]="failed";
-  const observe:OutputObserver={content:length=>{if(length>0){firstContentMs??=Math.max(0,Date.now()-started);outputChars+=length;}},finish:reason=>{finishReason=typeof reason==="string"&&["stop","length","content_filter","tool_calls","function_call","insufficient_system_resource","aborted","completed","incomplete","failed"].includes(reason)?reason:"other";}};
+  let usage:UsageCounts|undefined;
+  const observe:OutputObserver={usage:v=>{usage=usageCounts(v);},content:length=>{if(length>0){firstContentMs??=Math.max(0,Date.now()-started);outputChars+=length;}},finish:reason=>{finishReason=typeof reason==="string"&&["stop","length","content_filter","tool_calls","function_call","insufficient_system_resource","aborted","completed","incomplete","failed"].includes(reason)?reason:"other";}};
   try{
   const deepseek = options.provider === "deepseek";
   const request = options.request || fetch;
@@ -170,7 +184,8 @@ export async function requestModelJson(options:JsonRequest):Promise<string> {
     if(response.headers.get("content-type")?.includes("text/event-stream")){const answer=await deepseekStream(response,signal,observe);outcome="completed";return answer;}
     // Some test fixtures and compatible gateways return the non-streaming JSON
     // shape. Preserve its strict finish-reason checks rather than treating it as SSE.
-    const data=await providerJson(response,signal) as {choices?:{finish_reason?:string;message?:{content?:string;refusal?:string}}[]};
+    const data=await providerJson(response,signal) as {usage?:unknown;choices?:{finish_reason?:string;message?:{content?:string;refusal?:string}}[]};
+    observe.usage(data.usage);
     const choice=data.choices?.[0];
     if(choice?.finish_reason)observe.finish(choice.finish_reason);
     if(typeof choice?.message?.content==="string")observe.content(choice.message.content.length);
@@ -191,6 +206,6 @@ export async function requestModelJson(options:JsonRequest):Promise<string> {
   }catch(error){errorCode=safeModelFailure(error);throw error;}
   finally{
    // Never emit prompts, source material, answer fragments, reasoning or arbitrary errors.
-   try{options.onDiagnostics?.({elapsedMs:Math.max(0,Date.now()-started),firstContentMs,outputChars,finishReason,outcome,...(errorCode?{errorCode}:{})});}catch{/* Observability must not alter the request result. */}
+   try{options.onDiagnostics?.({elapsedMs:Math.max(0,Date.now()-started),firstContentMs,outputChars,finishReason,outcome,...usage,...(errorCode?{errorCode}:{})});}catch{/* Observability must not alter the request result. */}
   }
 }

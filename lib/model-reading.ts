@@ -1,7 +1,10 @@
-import {currentReadingErrors,extractAdvertisedCompetenceTerms,extractNumberedDuties} from "./current-reading-contract";
+import {onlyConditions,sourceSections} from "./jd-source";
+import {unpackReading} from "./jd-wire";
+import {jobInstructions,FLAT_LAYOUT} from "./jd-instructions";
+import {MAX_DUTY_GROUPS,currentReadingErrors,extractAdvertisedCompetenceTerms,extractNumberedDuties} from "./current-reading-contract";
 import {companyBriefSchema,companyBriefErrors,attachCompanyBrief,companyBriefOutputSchema,type CompanyBrief} from "./company-brief";
 import {ANALYSIS_INSTRUCTIONS,ANALYSIS_OUTPUT_LAYOUT} from "./analysis-prompt";
-import {resultSchema,modelOutputSchema,deepEvidenceErrors} from "./analysis-contract";
+import {resultSchema,modelOutputSchema,readingWireSchema,deepEvidenceErrors} from "./analysis-contract";
 import {evidenceErrors} from "./analysis-engine";
 import {requestModelJson,type ModelProvider,type ModelRequestDiagnostics} from "./model-client";
 import {planEnglishRepair,englishRepairOutputSchema,applyEnglishRepair,ENGLISH_REPAIR_INSTRUCTIONS,type EnglishRepair} from "./english-field-repair";
@@ -26,8 +29,20 @@ function sourceOnlyContext(context:CompanyContext|undefined):CompanyContext|unde
  if(!context)return context;
  return {...context,briefBasis:"source",companyEvidence:undefined,company:{...context.company,description:{zh:context.company.description.zh,en:context.company.basis==="official"?context.company.description.en:"Company sources were found, but a verified bilingual company brief could not be completed. Consult the cited sources below."}},notice:{zh:"JD解读已保留；公司简介未完成可靠生成，本次只展示资料摘要与来源。"+context.notice.zh,en:"The JD reading is retained. A verified company brief could not be completed, so this card shows source material only. "+context.notice.en}};
 }
+// Paths come from the application schema. Never log prompts, excerpts or model text.
+function reportValidation(attempt:number,errors:string[]){
+ const fields=errors.map(error=>error.match(/^(?:reading\.|depth\.|competenceWords|headline|role|terms|questions|sociology|conditions|comparisons)[\w.[\]]*(?=[: .]|$)/)?.[0]||"evidence");
+ console.info("JD validation",{attempt:attempt+1,fields:[...new Set(fields)].slice(0,8)});
+}
 export async function runModelReading(options:ReadingRequest):Promise<{result:AnalysisResult;calls:number}>{
  const request=options.request||fetch,now=options.now||Date.now,deepseek=options.provider==="deepseek";
+ const sources=extractNumberedDuties(options.raw),short=onlyConditions(options.raw);
+ // Long lists still need the explicit, many-to-one coverage protocol.
+ const flat=deepseek&&sources.length<=MAX_DUTY_GROUPS;
+ const includeBrief=options.context?.lookup?.status==="matched",includePeers=options.comparators.length>0;
+ const instructions=flat?jobInstructions(short,includeBrief,includePeers):ANALYSIS_INSTRUCTIONS;
+ const schema=flat?readingWireSchema(short,includeBrief,includePeers):modelOutputSchema;
+ const hints=sourceSections(options.raw);
  const deadline=now()+(deepseek?MODEL_READING_LIMITS.totalMs:52000);
  let repair:string[]=[],previousFinalJson:string|undefined,recoveryReason:string|undefined,verifiedCore:AnalysisResult|undefined,englishRepair:EnglishRepair|undefined,calls=0;
  const finish=(result:AnalysisResult,brief?:CompanyBrief|null,sourceOnly=false)=>{
@@ -46,7 +61,7 @@ export async function runModelReading(options:ReadingRequest):Promise<{result:An
   let text:string;
   try{
    calls++;
-   text=await requestModelJson({provider:options.provider,apiKey:options.apiKey,model:options.model,request,timeoutMs,onDiagnostics,maxOutputTokens:englishOnly?MODEL_READING_LIMITS.englishRepairTokens:briefOnly?2000:7500,maxCompletionTokens:briefOnly?MODEL_READING_LIMITS.briefRepairTokens:attempt?MODEL_READING_LIMITS.recoveryTokens:MODEL_READING_LIMITS.firstTokens,...(englishOnly?{thinking:false}:{}),reasoningEffort:attempt?"low":"high",instructions:englishOnly?ENGLISH_REPAIR_INSTRUCTIONS:briefOnly?ANALYSIS_INSTRUCTIONS+"\nThis is a company-only repair. Return only {companyBrief: ...}; do not regenerate the JD reading. If a sourced brief cannot be supported, return companyBrief:null.":ANALYSIS_INSTRUCTIONS,schemaName:englishOnly?"english_field_repair":briefOnly?"company_brief_repair":"jd_context_reading_v2",schema:englishOnly?englishRepairOutputSchema(englishRepair!):briefOnly?briefOnlyOutputSchema:modelOutputSchema,input:englishOnly?{title:options.title,jd:options.raw,fields:englishRepair!.targets}:{title:options.title,jd:options.raw,employerLabel:options.company||null,sourceContext:options.context||null,methodNote:options.methodNote,advertisedCompetenceTerms:extractAdvertisedCompetenceTerms(options.raw),sourceDuties:extractNumberedDuties(options.raw),comparators:briefOnly?[]:options.comparators.map(c=>({id:c.id,title:c.title,reading:c.semantic||null})),repairRequirements:repair,...(previousFinalJson?{previousFinalJson}:{}),...(recoveryReason?{recoveryReason}:{})}});
+   text=await requestModelJson({provider:options.provider,apiKey:options.apiKey,model:options.model,request,timeoutMs,onDiagnostics,maxOutputTokens:englishOnly?MODEL_READING_LIMITS.englishRepairTokens:briefOnly?2000:7500,maxCompletionTokens:briefOnly?MODEL_READING_LIMITS.briefRepairTokens:attempt?MODEL_READING_LIMITS.recoveryTokens:MODEL_READING_LIMITS.firstTokens,...(englishOnly?{thinking:false}:{}),reasoningEffort:attempt?"low":"high",instructions:englishOnly?ENGLISH_REPAIR_INSTRUCTIONS:briefOnly?ANALYSIS_INSTRUCTIONS+"\nThis is a company-only repair. Return only {companyBrief: ...}; do not regenerate the JD reading. If a sourced brief cannot be supported, return companyBrief:null.":instructions,schemaName:englishOnly?"english_field_repair":briefOnly?"company_brief_repair":flat?"jd_reading_v13":"jd_context_reading_v2",schema:englishOnly?englishRepairOutputSchema(englishRepair!):briefOnly?briefOnlyOutputSchema:schema,input:englishOnly?{title:options.title,jd:options.raw,fields:englishRepair!.targets}:{title:options.title,jd:options.raw,employerLabel:options.company||null,sourceContext:options.context||null,methodNote:options.methodNote,advertisedCompetenceTerms:extractAdvertisedCompetenceTerms(options.raw),sourceDuties:sources,...(flat?{conditionsOnly:short,decisionClauses:hints.rules,eligibilityClauses:hints.eligibility,scheduleClauses:hints.schedule}:{}),comparators:briefOnly?[]:options.comparators.map(c=>({id:c.id,title:c.title,reading:c.semantic||null})),repairRequirements:repair,...(previousFinalJson?{previousFinalJson}:{}),...(recoveryReason?{recoveryReason}:{})}});
   }catch(error){
    if(verifiedCore)return finish(verifiedCore,null,true);
    const code=safeModelFailure(error);
@@ -60,7 +75,7 @@ export async function runModelReading(options:ReadingRequest):Promise<{result:An
    // A malformed answer is not a repair template: repeating its misplaced
    // closing braces can reproduce the same error. Regenerate from the JD and
    // explicit layout, then run the normal schema and evidence checks below.
-   repair=["The previous response was not one valid JSON object. Generate a fresh complete bilingual reading from the supplied JD and evidence; preserve every substantive duty and condition.",ANALYSIS_OUTPUT_LAYOUT,"Return one complete object with balanced braces and no trailing text. Do not return or complete a partial JSON fragment."];
+   repair=["The previous response was not one valid JSON object. Generate a fresh complete bilingual reading from the supplied JD and evidence; preserve every substantive duty and condition.",flat?FLAT_LAYOUT:ANALYSIS_OUTPUT_LAYOUT,"Return one complete object with balanced braces and no trailing text. Do not return or complete a partial JSON fragment."];
    previousFinalJson=undefined;continue;
   }
   if(briefOnly){
@@ -74,14 +89,20 @@ export async function runModelReading(options:ReadingRequest):Promise<{result:An
    // merged core still goes through parsing and the complete evidence checks.
    data={...merged,companyBrief:englishRepair!.companyBrief};englishRepair=undefined;
   }
+  else if(flat)data=unpackReading(data,options.raw,sources,short);
   const parsed=coreReadingSchema.safeParse(data);
-  if(!parsed.success){repair=parsed.error.issues.slice(0,6).map(issue=>`${issue.path.join(".")}: ${issue.message}`);previousFinalJson=text.slice(0,100000);continue;}
+  if(!parsed.success){
+   repair=parsed.error.issues.slice(0,6).map(issue=>`${issue.path.join(".")}: ${issue.message}`);
+   if(!options.onDiagnostics)reportValidation(attempt,repair);
+   previousFinalJson=text.slice(0,100000);continue;
+  }
   const result=parsed.data;
   repair=[...new Set([...evidenceErrors(result,options.raw),...deepEvidenceErrors(result,options.raw,true,true,true),...currentReadingErrors(result,options.raw)])];
   const allowed=new Set(options.comparators.map(c=>c.id));
   if(result.comparisons.some(c=>!allowed.has(c.id)))repair.push("Only supplied comparator IDs are allowed; if none were supplied, comparisons must be empty.");
   const candidate=data&&typeof data==="object"?(data as {companyBrief?:unknown}).companyBrief:undefined;
   if(repair.length){
+   if(!options.onDiagnostics)reportValidation(attempt,repair);
    if(attempt===0)englishRepair=planEnglishRepair(result,repair,candidate);
    previousFinalJson=englishRepair?undefined:text.slice(0,100000);continue;
   }

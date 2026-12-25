@@ -1,3 +1,4 @@
+import {onlyConditions} from "./jd-source";
 import {MAX_DUTY_GROUPS} from "./current-reading-contract";
 import {hasChinese} from "./localization";
 import {analysisFidelityErrors} from "./analysis-fidelity";
@@ -22,7 +23,7 @@ const preparation=z.object({competencies:z.array(competency).max(10),materials:z
 const depth=z.object({protocol:z.literal("work-language-v2"),basis:z.enum(["model","rules"]),workMap:z.object({object:bi,tools:bi,partners:bi,authority:bi,quotes:z.array(z.string().min(1).max(1500)).max(5)}),deliverables:z.array(duty).max(MAX_DUTY_GROUPS),dutyCoverage:z.array(z.object({quote:z.string().min(1).max(1500),deliverableIndexes:z.array(z.number().int().min(0).max(MAX_DUTY_GROUPS-1)).min(1).max(MAX_DUTY_GROUPS),mergeReason:bi})).max(30).optional(),preparation:preparation.optional(),example:z.object({kind:z.literal("hypothetical"),scenario:bi,steps:z.array(bi).min(2).max(6),lesson:bi}).nullable(),sociologySummary:bi.optional(),sociologyConceptId:z.enum(SOCIOLOGY_CONCEPT_IDS).nullable().optional(),sociologyQuotes:z.array(z.string().min(1).max(1500)).max(5),questionTests:z.array(questionTest).max(3).optional()});
 
 // Optional depth keeps previously stored, reviewed cases editable.
-export const resultSchema=z.object({analysisVersion:z.string().min(1).max(80).optional(),analysisContractRevision:z.string().min(1).max(80).optional(),competenceWords:z.array(z.object({term:z.string().min(1).max(120),quote:z.string().min(1).max(1500),meaning:bi,evidenceQuotes:z.array(z.string().min(1).max(1500)).max(6),question:bi})).max(30).optional(),headline:bi,role:bi,terms:z.array(z.object({term:z.string().min(1).max(120),meaning:bi,quote:z.string().min(1).max(1500),alternative:bi,question:bi})).min(1).max(6),sociology:bi,questions:z.array(bi).max(6),conditions:z.array(bi).max(8),gaps:z.array(bi).max(8),comparisons:z.array(z.object({id:z.string().max(100),title:z.string().max(200),titleEn:z.string().max(800).optional(),reading:bi})).max(5),depth:depth.optional(),sourceTranslation:z.object({titleEn:z.string().min(1).max(800),paragraphs:z.array(z.object({source:z.string().min(1).max(24000),en:z.string().min(1).max(8000)})).min(1).max(500),basis:z.enum(["model","curated","browser","original"]),sourceHash:z.string().length(64)}).optional(),context:companyContext.optional()});
+export const resultSchema=z.object({analysisVersion:z.string().min(1).max(80).optional(),analysisContractRevision:z.string().min(1).max(80).optional(),competenceWords:z.array(z.object({term:z.string().min(1).max(120),quote:z.string().min(1).max(1500),meaning:bi,evidenceQuotes:z.array(z.string().min(1).max(1500)).max(6),question:bi})).max(30).optional(),headline:bi,role:bi,terms:z.array(z.object({term:z.string().min(1).max(120),meaning:bi,quote:z.string().min(1).max(1500),alternative:bi,question:bi})).max(6),sociology:bi,questions:z.array(bi).max(6),conditions:z.array(bi).max(8),gaps:z.array(bi).max(8),comparisons:z.array(z.object({id:z.string().max(100),title:z.string().max(200),titleEn:z.string().max(800).optional(),reading:bi})).max(5),depth:depth.optional(),sourceTranslation:z.object({titleEn:z.string().min(1).max(800),paragraphs:z.array(z.object({source:z.string().min(1).max(24000),en:z.string().min(1).max(8000)})).min(1).max(500),basis:z.enum(["model","curated","browser","original"]),sourceHash:z.string().length(64)}).optional(),context:companyContext.optional()});
 const str={type:"string"};
 const object=(properties:Record<string,unknown>)=>({type:"object",additionalProperties:false,properties,required:Object.keys(properties)});
 const bilingual=object({zh:str,en:str});
@@ -30,6 +31,21 @@ const array=(items:unknown)=>({type:"array",items});
 const preparationSchema=object({competencies:array(object({level:{type:"string",enum:["required","preferred","suggested","clarify"]},skill:bilingual,application:bilingual,quote:str})),materials:{...array(bilingual),maxItems:2},practice:{...array(object({question:bilingual,approach:bilingual})),maxItems:2}});
 const depthSchema=object({protocol:{type:"string",enum:["work-language-v2"]},basis:{type:"string",enum:["model"]},workMap:object({object:bilingual,tools:bilingual,partners:bilingual,authority:bilingual,quotes:array(str)}),dutyCoverage:array(object({quote:str,deliverableIndexes:{...array({type:"integer",minimum:0,maximum:MAX_DUTY_GROUPS-1}),minItems:1,maxItems:MAX_DUTY_GROUPS},mergeReason:bilingual})),deliverables:{...array(object({task:bilingual,quote:str,object:bilingual,action:bilingual,purpose:bilingual,scenario:object({kind:{type:"string",enum:["hypothetical"]},text:bilingual}),output:bilingual,check:bilingual})),maxItems:MAX_DUTY_GROUPS},preparation:preparationSchema,example:{anyOf:[object({kind:{type:"string",enum:["hypothetical"]},scenario:bilingual,steps:array(bilingual),lesson:bilingual}),{type:"null"}]},sociologySummary:bilingual,sociologyConceptId:{anyOf:[{type:"string",enum:[...SOCIOLOGY_CONCEPT_IDS]},{type:"null"}]},sociologyQuotes:array(str),questionTests:array(object({questionIndex:{type:"integer"},answerA:bilingual,answerB:bilingual,difference:bilingual,quote:str}))});
 export const modelOutputSchema=object({competenceWords:array(object({term:str,quote:str,meaning:bilingual,evidenceQuotes:array(str),question:bilingual})),headline:bilingual,role:bilingual,terms:array(object({term:str,meaning:bilingual,quote:str,alternative:bilingual,question:bilingual})),sociology:bilingual,questions:array(bilingual),conditions:array(bilingual),gaps:array(bilingual),comparisons:array(object({id:str,title:str,reading:bilingual})),depth:depthSchema,companyBrief:companyBriefOutputSchema});
+
+// DeepSeek emits a single, shallow object. Quotations, evidence and the
+// two alternative answers travel with the item they explain. The server
+// owns the protocol, indexes, provenance and presentation-only fields.
+export function readingWireSchema(conditionsOnly:boolean,includeBrief:boolean,includePeers:boolean){
+ const {headline,role,conditions,competenceWords,terms,comparisons}=modelOutputSchema.properties as Record<string,unknown>;
+ const {workMap}=depthSchema.properties as Record<string,unknown>;
+ const followUps={...array(object({question:bilingual,quote:str,answerA:bilingual,answerB:bilingual,difference:bilingual})),minItems:1,maxItems:3};
+ const lens={anyOf:[{type:"null"},object({conceptId:{type:"string",enum:[...SOCIOLOGY_CONCEPT_IDS]},quotes:array(str),summary:bilingual,reading:bilingual})]};
+ const duties={...array(object({quote:str,task:bilingual,object:bilingual,action:bilingual,purpose:bilingual,scenario:bilingual,output:bilingual,check:bilingual})),minItems:1,maxItems:MAX_DUTY_GROUPS};
+ return object({headline,role,conditions,competenceWords,
+  ...(conditionsOnly?{}:{workMap,duties,terms,...preparationSchema.properties}),
+  followUps,...(conditionsOnly?{}:{lens}),...(includePeers&&!conditionsOnly?{comparisons}:{}),...(includeBrief?{companyBrief:companyBriefOutputSchema}:{})
+ });
+}
 
 type FactField={path:string;value:{zh:string;en:string}};
 // Assertions only. Proposed outputs, examples, questions and preparation
@@ -175,7 +191,7 @@ export function operationalBreakdownErrors(result:AnalysisResult,raw:string,requ
    if(item.quote&&!raw.includes(item.quote))errors.push(`${path}.quote: use an exact source span from this JD.`);
    // Use a narrow qualification clause. A mixed hard/soft list must be split,
    // not promoted wholesale to a mandatory requirement.
-   if(item.level==="required"&&/优先|加分|更佳|为佳|者佳|\bpreferred\b|\bnice[- ]to[- ]have\b|\ba plus\b|\bdesirable\b/i.test(item.quote))errors.push(`${path}.level: preserve preferred status; isolate the actual required clause if the quote mixes requirements and preferences.`);
+   if(item.level==="required"&&/优先|加分|更佳|为佳|者佳|希望你|希望候选人|欢迎具备|不要求|无须|无需|\b(?:helpful|welcome|optional)\b|\bpreferred\b|\bnice[- ]to[- ]have\b|\ba plus\b|\bdesirable\b/i.test(item.quote))errors.push(`${path}.level: preserve preferred status; isolate the actual required clause if the quote mixes requirements and preferences.`);
    if(advertised&&unresolvedQualificationGroup(raw,item.quote))errors.push(`${path}.level: this quote belongs to an unfinished qualification group whose missing ending can qualify all items. Keep the affected group at clarify instead of assigning required/preferred status to its complete-looking earlier items.`);
    // Preserve explicit academic identity in the label. This narrow source-
    // anchored check does not infer ability from a degree or judge theory use.
@@ -242,7 +258,10 @@ export function deepEvidenceErrors(result:AnalysisResult,raw:string,requireModel
   for(const term of result.terms)if(!term.alternative.zh.trim()||!term.alternative.en.trim()||!term.question.zh.trim()||!term.question.en.trim())errors.push("Each term needs a bilingual alternative and a targeted follow-up.");
   if(!d.workMap.quotes.length)errors.push("The work map needs source anchors.");
   if((result.sociology.zh.trim()||result.sociology.en.trim())&&!d.sociologyQuotes.length)errors.push("The sociological reading needs source anchors.");
-  if(!d.deliverables.length)errors.push("At least one source-grounded proposed deliverable is required.");
+  const sparse=onlyConditions(raw);
+  if(sparse&&(d.deliverables.length||d.preparation?.materials.length||d.preparation?.practice.length||d.example||result.sociology.zh.trim()||result.sociology.en.trim()))errors.push("Conditions only: omit invented duties, examples, exercises, work samples and sociological readings.");
+  if(sparse&&(!result.conditions.length||!result.questions.length))errors.push("Conditions only: retain the stated conditions and ask what the person would actually do.");
+  if(!sparse&&!d.deliverables.length)errors.push("At least one source-grounded proposed deliverable is required.");
   for(const term of result.terms)if(!raw.includes(term.term))errors.push("Preserve each competence expression verbatim in term.");
   if(result.terms.some(x=>/核对它实际修饰的动作|把SQL放回任务对象|需要结合上下文才能判断/.test(x.meaning.zh)))errors.push("Replace generic reading instructions with a concrete interpretation of this JD.");
  }

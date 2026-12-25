@@ -49,10 +49,12 @@ export function readingBlocks(a:Analysis,lang:"zh"|"en"):ReadingBlock[]{
    if(d.preparation.materials.length){add("subheading",t("可以准备的材料（建议）","Materials you could prepare (suggested)"));for(const item of d.preparation.materials)add("body",item[lang]);}
    if(d.preparation.practice.length){add("subheading",t("面试练习","Interview practice"));for(const item of d.preparation.practice){add("body",item.question[lang]);add("body",item.approach[lang]);}}
   }
+  if(d.deliverables.length){
   add("heading",t("工具、协作与决定权","Tools, collaboration and decisions"));
   for(const key of ["object","tools","partners","authority"] as const){
    const label={object:t("工作对象","Work object"),tools:t("工具","Tools"),partners:t("协作对象","Participants"),authority:t("权限","Authority")}[key];
    add("body",`${label}: ${d.workMap[key][lang]}`);
+  }
   }
   if(d.example){add("heading",t("虚构案例（非实测）","Fictional example — not measured"));add("body",d.example.scenario[lang]);d.example.steps.forEach((s,i)=>add("body",`${i+1}. ${s[lang]}`));add("body",d.example.lesson[lang]);}
  }

@@ -1,7 +1,7 @@
 import {SOCIOLOGY_REFERENCES} from "./sociology-references";
 import {MAX_DUTY_GROUPS} from "./current-reading-contract";
 
-export const ANALYSIS_VERSION = "work-language-v12" as const;
+export const ANALYSIS_VERSION = "work-language-v13" as const;
 
 // A readable outline of the existing schema, shared with syntax-repair feedback.
 // This is not an additional wire format or a partially filled example answer.

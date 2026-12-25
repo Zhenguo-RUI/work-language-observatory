@@ -1,3 +1,6 @@
+import {incidentalUse,numberedDuties,onlyConditions,sourceSections,sourceClauses} from "./jd-source";
+import {conditionsMap} from "./jd-wire";
+import {MAX_DUTY_GROUPS} from "./current-reading-contract";
 import {activeTaskText,analysisSourceText,clauses,refineContext,negatedAt} from "./context-reading";
 import type {AnalysisResult,Bi,CorpusEntry,TermReading} from "./observatory-types";
 import {deepEvidenceErrors} from "./analysis-contract";
@@ -13,7 +16,7 @@ export function evidenceErrors(r:AnalysisResult,raw:string){
  const e:string[]=[];
  if(!r.headline?.zh?.trim()||!r.headline?.en?.trim())e.push("中英岗位判断均不能为空 / A bilingual headline is required");
  if(!r.role?.zh?.trim()||!r.role?.en?.trim())e.push("中英工作解释均不能为空 / A bilingual role reading is required");
- if(!Array.isArray(r.terms)||r.terms.length<1||r.terms.length>6)e.push("能力解释须有1至6条 / Provide 1–6 term readings");
+ if(!Array.isArray(r.terms)||(r.terms.length<1&&!onlyConditions(raw))||r.terms.length>6)e.push("能力解释须有1至6条 / Provide 1–6 term readings");
  for(const [i,t] of (r.terms||[]).entries()){
   if(!t.term?.trim()||!t.meaning?.zh?.trim()||!t.meaning?.en?.trim())e.push(`第${i+1}条缺少词语或中英解释`);
   if(!t.quote?.trim()||!raw.includes(t.quote))e.push(`第${i+1}条证据须为当前JD的连续原文 / Evidence must occur verbatim in this JD`);
@@ -22,6 +25,17 @@ export function evidenceErrors(r:AnalysisResult,raw:string){
 }
 type DraftRule={find:RegExp;term:RegExp;meaning:Bi;alternative:Bi;output:Bi;check:Bi;question:Bi};
 export function ruleDraft(raw:string,title:string,cs:CorpusEntry[]):AnalysisResult{
+ if(onlyConditions(raw)){
+  const fragments=sourceClauses(raw).filter(s=>s!==title);
+  return {
+   headline:bi("这份 JD 信息很少。","This posting gives few details."),
+   role:bi("广告写了应聘或到岗条件，没写清每天具体做什么。","The posting describes conditions but leaves the day-to-day work open."),
+   conditions:fragments.slice(0,8).map(s=>bi(s.slice(0,1500),s.slice(0,1500))),
+   questions:[bi("上一位同事上班第一天具体做了哪件事？","What was the first assignment for the last person in this role?"),bi("做完后，谁来检查，怎么判断做得好？","Who checks the work, and what do they look for?")],
+   terms:[],competenceWords:[],sociology:bi("",""),gaps:[],comparisons:[],
+   depth:{protocol:"work-language-v2",basis:"rules",workMap:conditionsMap(raw),deliverables:[],dutyCoverage:[],example:null,sociologyQuotes:[]}
+  };
+ }
  const originalRaw=raw;raw=analysisSourceText(raw);
  const ss=sentences(raw);if(!ss.length&&raw.trim())ss.push(raw.trim());
  const taskText=activeTaskText(raw);
@@ -52,8 +66,8 @@ export function ruleDraft(raw:string,title:string,cs:CorpusEntry[]):AnalysisResu
   rule(/闭环|全流程|全链路|end.to.end/i,/闭环|全流程|全链路|end.to.end/i,"工作要求延伸到后续环节；推进责任和每个环节的最终决定权需要分别读取。","The work extends across stages; progress responsibility and stage-level decision rights require separate reading.","起止环节、交接对象与完成条件明确的推进记录。","A progress record specifying boundaries, handoffs and completion conditions.","区分本人可控制的步骤与依赖其他团队的步骤。","Separate controllable steps from dependencies on other teams.","下游未排期或未验收时，谁能调整目标？","Who can revise the goal when downstream work is unscheduled or unaccepted?","列出多个任务不一定等于本人独自承担全部环节。","Listing multiple tasks does not assign sole responsibility for every stage.")
  ];
  const selected:{r:DraftRule;q:string;term:string}[]=[];const labels=new Set<string>();
- for(const r of [...evaluation,...generic]){const full=ss.find(x=>r.find.test(x));if(!full)continue;const at=full.search(r.term);const start=Math.max(0,at-300);const q=full.length>1400?full.slice(start,start+1400):full;const term=q.match(r.term)?.[0];if(!term||labels.has(term)||(term==="一致率"&&labels.has("机评")))continue;labels.add(term);selected.push({r,q,term});if(selected.length===6)break;}
- const duty=ss.find(x=>x.length>8&&/负责|协助|参与|开展|研究|开发|设计|职责|responsibil|deliver/i.test(x))||ss[0]||title;
+ for(const r of [...evaluation,...generic]){const full=ss.find(x=>r.find.test(x)&&!incidentalUse(x,x.match(r.term)?.[0]||x));if(!full)continue;const at=full.search(r.term);const start=Math.max(0,at-300);const q=full.length>1400?full.slice(start,start+1400):full;const term=q.match(r.term)?.[0];if(!term||labels.has(term)||(term==="一致率"&&labels.has("机评")))continue;labels.add(term);selected.push({r,q,term});if(selected.length===6)break;}
+ const duty=sourceSections(originalRaw).duties[0]||ss.find(x=>x.length>8&&/负责|协助|参与|开展|研究|开发|设计|职责|responsibil|deliver/i.test(x))||ss.find(s=>s!==title)||ss[0]||title;
  if(!selected.length){const r=rule(/./,/./,"这句提出工作要求，但规则无法可靠识别其任务类型；当前只保留原文线索。","The clause states a work requirement, but the rule cannot reliably identify its task type; it retains the source clue.","与原句任务相对应的产物说明。","An output specification for the quoted task.","需由具体任务补充验收条件。","Task-specific acceptance conditions need to be supplied.","这项工作最常见的交付和验收是什么？","What is the typical deliverable and acceptance decision?","当前规则证据不足，不生成具体岗位或权力判断。","The rule lacks sufficient evidence for a specific role or authority interpretation.");selected.push({r,q:duty,term:"工作交付 / Deliverable"});}
  const roleParts=["评估流程",...(/机评/.test(raw)&&/人工|人评/.test(raw)?["机人分歧"]:[]),...(/归因|badcase|case/i.test(raw)?["问题定位"]:[]),...(/校准|改进|优化/.test(raw)?["后续校准与改进"]:[])];
  const terms:TermReading[]=selected.map(x=>({term:x.term,meaning:x.r.meaning,quote:x.q,alternative:x.r.alternative,question:x.r.question}));
@@ -64,5 +78,19 @@ export function ruleDraft(raw:string,title:string,cs:CorpusEntry[]):AnalysisResu
  const coordination=ss.find(x=>/协作|协调|对接|collaborat|coordinat/i.test(x));
  const authority=ss.find(x=>/有权|独立决定|最终决定|批准|审批|授权|叫停|签字|approve|authoriz/i.test(x));
  const quotes=[...new Set(selected.map(x=>x.q))].slice(0,4);
- return refineContext(originalRaw,{headline:isEvaluation?bi("把答案质量与评估判断一起检验。","Examine answer quality and the judgments evaluating it."):bi(`${title||"这份岗位"}：从任务理解能力要求。`,`${title||"This role"}: read capabilities through the work.`),role:isEvaluation?bi(`职责连接${roleParts.join("、")}；需要区分产物质量与评估判断是否可靠。`,"The stated evaluation duties concern both the quality of outputs and the reliability of judgments about them."):bi(`工作线索：${duty}。以下为规则辅助阅读。`,`Work clue: ${duty}. This is a rule-assisted reading.`),terms,sociology:sociological,questions:selected.slice(0,3).map(x=>x.r.question),conditions:ss.filter(x=>/薪|补贴|出勤|到岗|实习经历|实习经验|实习时长|工作地|现场|on-site|双休|元\/|毕业|每周|个月|base|graduat|days per week/i.test(x)).slice(0,6).map(x=>bi(x,`Original condition: ${x}`)),gaps:[bi("当前为规则辅助草稿，未运行深度模型，也未检索团队资料；英文仍需复核。","This rule-assisted draft has not used a deep model or retrieved team materials; its English needs review.")],comparisons:cs.map(c=>({id:c.id,title:c.title,reading:bi(c.semantic||"按标题与词面检索的候选，需要复核可比性。","A title/term retrieval candidate requiring a comparability check.")})),depth:{protocol:"work-language-v2",basis:"rules",workMap:{object:isEvaluation?bi(/最终答案/.test(raw)?"最终答案效果与评估判定流程。":"评估流程与判断标准。",/最终答案/.test(raw)?"Final-answer quality and the evaluation process.":"Evaluation workflows and judgment criteria."):bi(duty,`Source work clue: ${duty}`),tools:tools.length?bi(tools.join("、"),tools.join(", ")):bi("原文未列出可明确识别的工具。","No identifiable tool is explicitly listed."),partners:coordination?bi(coordination,`Collaboration clause: ${coordination}`):bi("原文未明确合作对象。","Partners are not specified."),authority:authority?bi(authority,`Decision/review clause: ${authority}`):bi("原文未明确最终决定或批准权限。","Final decision or approval authority is not specified."),quotes},deliverables:selected.slice(0,5).map(x=>({task:x.r.meaning,quote:x.q,output:x.r.output,check:x.r.check})),example:isEvaluation&&/RAG/i.test(raw)?{kind:"hypothetical",scenario:bi("虚构例子：用户询问某应用最新版功能，答案只引用旧版文档，评估器却因有引用而判为合格。","Fictional example: an answer about a current app version cites only older documentation, yet a judge accepts it because it has a citation."),steps:[bi("将问题记为当前版本证据不足，不直接断言该功能一定不存在。","Record insufficient current-version evidence, not proof that the feature is absent."),bi("分别查检索覆盖、实际上下文、生成利用证据及评估标准。","Inspect retrieval coverage, actual context, evidence use and evaluation criteria separately."),bi("固定答案比较判定逻辑，再用保留样本复验；答案系统的改善另行验证。","Hold answers fixed to compare judgment logic, retest on held-out cases, and assess answer-system improvement separately.")],lesson:bi("更会发现错误与更少产生错误，是两项不同成果；本例没有实测数据。","Better detection and fewer generated errors are different outcomes; this example has no measured results.")}:null,sociologyQuotes:[...new Set([selected[0].q,selected[1]?.q,gate].filter((x):x is string=>!!x))]}});
+ const draft=refineContext(originalRaw,{headline:isEvaluation?bi("把答案质量与评估判断一起检验。","Examine answer quality and the judgments evaluating it."):bi(`${title||"这份岗位"}：从任务理解能力要求。`,`${title||"This role"}: read capabilities through the work.`),role:isEvaluation?bi(`职责连接${roleParts.join("、")}；需要区分产物质量与评估判断是否可靠。`,"The stated evaluation duties concern both the quality of outputs and the reliability of judgments about them."):bi(`工作线索：${duty}。以下为规则辅助阅读。`,`Work clue: ${duty}. This is a rule-assisted reading.`),terms,sociology:sociological,questions:selected.slice(0,3).map(x=>x.r.question),conditions:ss.filter(x=>/薪|补贴|出勤|到岗|实习经历|实习经验|实习时长|工作地|现场|on-site|双休|元\/|毕业|每周|个月|base|graduat|days per week/i.test(x)).slice(0,6).map(x=>bi(x,`Original condition: ${x}`)),gaps:[bi("当前为规则辅助草稿，未运行深度模型，也未检索团队资料；英文仍需复核。","This rule-assisted draft has not used a deep model or retrieved team materials; its English needs review.")],comparisons:cs.map(c=>({id:c.id,title:c.title,reading:bi(c.semantic||"按标题与词面检索的候选，需要复核可比性。","A title/term retrieval candidate requiring a comparability check.")})),depth:{protocol:"work-language-v2",basis:"rules",workMap:{object:isEvaluation?bi(/最终答案/.test(raw)?"最终答案效果与评估判定流程。":"评估流程与判断标准。",/最终答案/.test(raw)?"Final-answer quality and the evaluation process.":"Evaluation workflows and judgment criteria."):bi(duty,`Source work clue: ${duty}`),tools:tools.length?bi(tools.join("、"),tools.join(", ")):bi("原文未列出可明确识别的工具。","No identifiable tool is explicitly listed."),partners:coordination?bi(coordination,`Collaboration clause: ${coordination}`):bi("原文未明确合作对象。","Partners are not specified."),authority:authority?bi(authority,`Decision/review clause: ${authority}`):bi("原文未明确最终决定或批准权限。","Final decision or approval authority is not specified."),quotes},deliverables:selected.slice(0,5).map(x=>({task:x.r.meaning,quote:x.q,output:x.r.output,check:x.r.check})),example:isEvaluation&&/RAG/i.test(raw)?{kind:"hypothetical",scenario:bi("虚构例子：用户询问某应用最新版功能，答案只引用旧版文档，评估器却因有引用而判为合格。","Fictional example: an answer about a current app version cites only older documentation, yet a judge accepts it because it has a citation."),steps:[bi("将问题记为当前版本证据不足，不直接断言该功能一定不存在。","Record insufficient current-version evidence, not proof that the feature is absent."),bi("分别查检索覆盖、实际上下文、生成利用证据及评估标准。","Inspect retrieval coverage, actual context, evidence use and evaluation criteria separately."),bi("固定答案比较判定逻辑，再用保留样本复验；答案系统的改善另行验证。","Hold answers fixed to compare judgment logic, retest on held-out cases, and assess answer-system improvement separately.")],lesson:bi("更会发现错误与更少产生错误，是两项不同成果；本例没有实测数据。","Better detection and fewer generated errors are different outcomes; this example has no measured results.")}:null,sociologyQuotes:[...new Set([selected[0].q,selected[1]?.q,gate].filter((x):x is string=>!!x))]}});
+ // In a fallback, keep every source clause accessible, without pretending
+ // that generic pattern matches are model-generated tasks or acceptance criteria.
+ const numbered=numberedDuties(originalRaw);
+ if(draft.depth&&numbered.length&&numbered.length<=MAX_DUTY_GROUPS&&!isEvaluation){
+  draft.headline=bi("原文列出的职责见下方。","The duties are quoted below.");
+  draft.role=bi("完整拆解未生成。可逐条核对原文，再试一次。","The full reading is unavailable. Check the original duties or retry.");
+  draft.depth.deliverables=numbered.map((quote,i)=>({
+   task:bi(`职责 ${i+1} · 原文`,`Duty ${i+1} · original`),quote,
+   output:bi("见原文。","See the source."),check:bi("未生成。","Not generated.")
+  }));
+  draft.depth.dutyCoverage=numbered.map((quote,i)=>({quote,deliverableIndexes:[i],mergeReason:bi("","")}));
+  draft.depth.workMap.quotes=numbered.slice(0,5);
+ }
+ return draft;
 }

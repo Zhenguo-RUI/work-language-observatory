@@ -146,7 +146,7 @@ export function KeywordAtlas({data,lang,initialTerm="",onResearch,onSelectTerm,o
       <span>{stat("corpus.n")} {t("份去重广告", "unique ads")}</span>
       <span>{stat("corpus.dictionary_terms")} {t("个词条 · 按工作语境读", "terms · read in context")}</span>
     </div>
-    <button ref={menu} className="text-button atlas-directory-toggle" aria-expanded={directoryOpen} aria-controls="keyword-directory" onClick={()=>{setDirectoryOpen(!directoryOpen);if(!directoryOpen)requestAnimationFrame(()=>search.current?.focus({preventScroll:true}));}}><Menu size={18}/>{t("词条目录","Term directory")} · {stat("corpus.dictionary_terms")}<WloIllustration name="hand" width={44} className="atlas-directory-hand"/></button><div className="atlas-layout">
+    <button ref={menu} className="text-button atlas-directory-toggle" aria-expanded={directoryOpen} aria-controls="keyword-directory" onClick={()=>{setDirectoryOpen(!directoryOpen);if(!directoryOpen)requestAnimationFrame(()=>search.current?.focus({preventScroll:true}));}}><Menu size={18}/>{t("词条目录","Term directory")}<WloIllustration name="hand" width={44} className="atlas-directory-hand"/></button><div className="atlas-layout">
       <aside id="keyword-directory" className={`atlas-index ${directoryOpen?"is-open":""}`} aria-label={t("关键词排名与检索", "Keyword ranking and search")}>
         <button className="icon-button atlas-directory-close" aria-label={t("关闭目录","Close directory")} onClick={closeDirectory}><X size={18}/></button>
         <label className="atlas-search"><Search size={17}/><span className="sr-only">{t("搜索词语或岗位", "Search terms or roles")}</span>

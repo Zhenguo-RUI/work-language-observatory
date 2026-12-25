@@ -1,0 +1,184 @@
+import type {AnalysisResult} from "./observatory-types";
+import {onlyConditions} from "./jd-source";
+
+type Check = {message:string; conflicts:(s:string)=>boolean};
+const normalize = (s:string)=>s.normalize("NFKC").replace(/(?<=\d),(?=\d{3}\b)/g,"").replace(/[’‘]/gu,"'").replace(/[\s\u00a0]+/g," ").trim();
+const denial=/(?:切勿|严禁|禁止|免于|避免|无权|无|不属于|不(?:会|得|宜|要|可(?:以)?|允许|必|应(?:该)?|能|是|再|用|可直接)?|未(?:经|获|有)|不能擅自|无须|无需|没(?:有)?|无须|(?<![a-z])(?:not|never|cannot|can't|don't|doesn't|shouldn't|wouldn't|without|no|avoid|prohibit(?:ed|s)?|forbid(?:s|den)?|lack(?:s)? authority))\s*(?:(?:先|擅自|直接|自行|亲自|自己|随意|获准|由我|由你|允许|负责|有权|私自|单独|提前|亲手)|(?:be|to|myself|directly|personally|independently|allowed|authorized|supposed|on my own|permitted|by myself)\s+){0,4}$/i;
+function affirmative(text:string,pattern:RegExp) {
+  // Do not erase a positive instruction in a later clause because an earlier
+  // clause contains a negation. An explicitly quoted prohibition is preserved.
+  const re=new RegExp(pattern.source,pattern.flags.replace("g","")+"g");
+  for(const match of text.matchAll(re)){
+    const left=text.slice(0,match.index).split(/[，,;；。:]/).at(-1)!;
+    if(!denial.test(left)&&!/(?:不能|不可|不得|不应|无权|不要|未授权|不属于|不满足|不符合|并非|禁止|并不|不代表|不意味着|未经授权不|does(?:n't| not) (?:say|mean|imply)|\b(?:not|never|cannot|can't|don't|doesn't|avoid|prohibited from|may not)\b)[^,，。;；]{0,26}$/i.test(left))return true;
+  }
+  return false;
+}
+const counted=/(?:连续|连着|接连)(?:发生|出现|发现)?\s*(?:\d+|[两一二三四五六七八九十]+)\s*(?:次|箱|件|日|天|批|笔|个|回|单)|\b(?:consecutive|in a row|successive)\b/i;
+const accumulated=/(?:累计|累积)(?:发生|出现|达到|满)?\s*(?:\d+|[两一二三四五六七八九十]+)\s*(?:次|箱|件|日|天|批|笔|个|回|单)|(?:班内|周期内).{0,8}(?:满|合计)|\b(?:cumulativ\w*|in total|per shift in total)\b/i;
+const noSequence=/(?:不需要?|不要求|不必|不用|无须|无需|未必|可以不|即使不)(?:求|是|要|互相|彼此|非得|一定|必须|严格|一定要|完全){0,3}(?:连续|相邻|连着|紧挨|接连|挨着)|(?:允许|可(?:以)?)(?:被打断|不连续|隔开|穿插|间隔)|\b(?:non[- ]?(?:adjacent|consecutive)|(?:without|no|not|needn't|don't have to|doesn't have to)\b[^.,;]{0,25}\b(?:adjacen\w*|consecutive|in (?:a )?row|successive)|(?:adjacency|consecutive\w*) (?:isn't|is not|not) required)\b/i;
+const sequenceRequired=/(?:只有|必须|须|需|一定要|要看|要求|得|仅|限)(?:是|看|出现)?(?:相邻|连续|连着|接连)|连续.{1,6}才|\bonly (?:\w+ ){0,3}consecutive\b|\b(?:must|need to|have to|required to) (?:be |occur )?(?:consecutive\w*|in (?:a )?row)\b/i;
+const reset=/(?:被|若|一旦)?(?:打断|中断|不连续).{0,16}(?:重[新头]|归零|从头|清零|不建|不能|不算|不触发)|(?:中间|中途).{1,15}(?:清零|重[新头]|归零|不算|不建)|\b(?:reset|restart)\w* (?:the )?(?:counter|sequence|count)\b/i;
+const negatedCounter=/(?:不能|不应|不要|不准|不得|不能把|不要把|不以|不看|不[按算]|并非|不是|不必|无需|未(?:曾|明确)|无须|避免|而非|不可|区别于|排除|错在|错误|误以为|无需|原文没有|not |neither |doesn't |don't |never |cannot |can't |avoid |instead of |rather than |mistake|incorrect|wrong|no need)[^,，;。:]{0,17}$/i;
+function unopposed(s:string,re:RegExp){
+  const match=re.exec(s);
+  return !!match&&!negatedCounter.test(s.slice(0,match.index))&&!/^(?:也)?(?:不(?:够|算|行|符合|计|足|触发|建)|还不|只是演示|是错|不能|并不|不足)|^.{0,12}\b(?:isn't|aren't|not enough|does not|do not|would not|is wrong)\b/i.test(s.slice(match.index+match[0].length));
+}
+
+type Limit={amount:number;inclusive:boolean;discount:boolean};
+function priceLimit(raw:string):Limit | undefined{
+  if(!/退款|退换货|补偿|折扣|优惠|减免|赔偿|报销|refund|discount|compensat|reimburs/i.test(raw))return;
+  const units=/(?:不超过|至多|最多|小于等于|<=|≤|低于|小于|不到|不满|(?<![<])<|under |below |up to |less than |at most |no more than )\s*(?:RMB|CNY|¥)?\s*(\d+(?:\.\d+)?)\s*(?:元|块|yuan|RMB|CNY)?|(\d+(?:\.\d+)?)\s*(?:元|块)(?:以?内|以下|及以下)/gi;
+  const options=[...raw.matchAll(units)].filter(m=>{
+    const segment=raw.slice(0,m.index).split(/[。；;\n]/u).at(-1)!+raw.slice(m.index).split(/[。；;\n]/u)[0];
+    return /(?:元|块|RMB|CNY|yuan|¥)/i.test(m[0])&&/(?:可(?:以)?(?:直接|自行)|自决|按.{0,8}(?:表|规则)|\b(?:directly|yourself|on your own|approve)\b)/i.test(segment);
+  });
+  if(options.length!==1)return;
+  const [m]=options;
+  return {amount:Number(m[1]||m[2]),inclusive:! /^(?:低于|小于(?!等于)|不到|不满|<(?![=])|under |below |less than )/i.test(m[0]),discount:/单笔优惠|折扣额|discount amount/i.test(raw)};
+}
+function amountConflict(s:string,limit:Limit) {
+  const {amount,inclusive,discount}=limit;
+  const threshold=String(amount).replace(".","\\.");
+  const currency=String.raw`(?:(?:[¥￥]|rmb|cny)\s*\d+(?:\.\d+)?|\d+(?:\.\d+)?\s*(?:元|块|yuan|cny|rmb))`;
+  const money=[...s.matchAll(new RegExp(currency,"ig"))];
+  if(!money.length)return false;
+  if(discount&&/(?:按|看|指|以|依据|上限是|限制的是)(?:单笔)?(?:合同总价|订单总额|合同总额|续费总价)|(?:order|contract) total (?:sets|determines|is the basis)/i.test(s)&&!/不[按看是]|并非|不是|not\b/i.test(s))return true;
+  const strict=new RegExp(String.raw`(?:低于|小于(?!等于)|不到|不满|(?<![<])<(?![=])|\bunder |\bless than |\bbelow )\s*(?:[¥￥]|rmb|cny)?\s*${threshold}(?![\d.])`,"i");
+  const inclusiveText=new RegExp(String.raw`(?:不超过|至多|最多|小于等于|<=|≤|up to |at most |no more than )\s*(?:[¥￥]|rmb|cny)?\s*${threshold}(?![\d.])|(?<![\d.])${threshold}\s*(?:(?:元|块)(?:内|以内|及以下)|(?:元|yuan|rmb|cny).{0,5}(?:含|or less|inclusive))`,"i");
+  const permission=/(?:可(?:以)?|有权|允许|能|就|也|即可|能由我)(?:按.{0,10}(?:表|规定))?(?:本人|独立|自己|自行|直接|当场|自主|当即|我来|由我){1,3}(?:确认|批|处理|退款|作主|办理|赔付|补偿|通过|决定)|\b(?:can|may|could|allowed to|authorized to) (?:be )?(?:(?:directly|independently|personally) )?(?:confirm|process|approve|grant|authorize|issue|handle)\w*(?: (?:it|this|the refund))? (?:directly|myself|on (?:my|your) own|without (?:referral|approval)|independently|themselves|yourself)\b/i;
+  const referral=/(?:必须|应当|须|得|应该|要|应|只能)(?:先|转|提交|交|转交|报|给|由|送|请){1,4}(?:给|到)?(?:值班|商务|部门)?(?:主管|经理|负责人)|\b(?:must|has to|needs? to) (?:still )?(?:be (?:sent|referred|escalated) to|go to) (?:the |a )?(?:duty )?(?:manager|supervisor)\b/i;
+  const exception=/凭证不全|缺(?:少|了)?(?:凭证|材料|证明)|不齐(?:全)?|破损|损坏|破了|不完好|不完整|incomplete|without (?:complete )?(?:evidence|proof)|missing (?:evidence|documents)|damaged|not intact/i;
+  const qualified=/凭证齐|材料齐|包装完好|(?:intact|undamaged) packaging|packaging (?:is )?intact|complete (?:evidence|proof)/i;
+  const direct=affirmative(s,permission);
+  if(direct&&exception.test(s)&&!/[?？]|不得直接|不能直接|不可直接/.test(s))return true;
+  // Two amounts can be a legitimate contrast. Do not assign the action
+  // from the second half of a worked example to the first amount.
+  if(money.length!==1||/[?？]$/.test(s))return false;
+  const n=Number(money[0][0].match(/\d+(?:\.\d+)?/)![0]);
+  if(/(?:超过|超出|多[于出]|大于|高于|[>≥]|more than|above|exceed\w*|over)\s*(?:(?:¥|rmb|cny)\s*)?$/i.test(s.slice(0,money[0].index))&&!inclusiveText.test(s))return false;
+  if(n===amount){
+    if(!inclusive&&inclusiveText.test(s)&&direct)return true;
+    if(strict.test(s))return false; // a strict subset of an inclusive allowance can still be correct
+    if(inclusive&&qualified.test(s)&&!exception.test(s)&&affirmative(s,referral))return true;
+  }
+  return direct&&(n>amount||(!inclusive&&n===amount));
+}
+
+
+// Derive gates only from an explicit statement in this JD. These are narrow
+// contradiction checks, not a claim that matching words prove entailment.
+function checksFor(raw:string){
+ const checks:Check[]=[];
+ function add(message:string,conflicts:Check["conflicts"]){checks.push({message,conflicts});}
+ function forbid(trigger:RegExp,pattern:RegExp,message:string){
+   if(trigger.test(raw))add(message,s=>affirmative(s,pattern));
+ }
+ if(counted.test(raw)&&!accumulated.test(raw))add("keep consecutive occurrences; an interruption cannot count toward that same run",s=>
+  unopposed(s,noSequence)||unopposed(s,accumulated)&&!reset.test(s)&&!/不够|不能|不足|不算|不建|不触发|does not qualify|would not qualify/i.test(s));
+ if(accumulated.test(raw)&&!counted.test(raw))add("count all occurrences within the stated period; no extra consecutive requirement",s=>unopposed(s,sequenceRequired)||unopposed(s,reset));
+ const limit=priceLimit(raw);
+ if(limit)add(`the direct-action limit is ${limit.inclusive?"<=":"<"} ${limit.amount}. Preserve the other conditions too`,s=>amountConflict(s,limit));
+ if(/(?:公司|团队|平台)(?:负责)?提供.{0,4}(?:名单|线索)|(?:名单|线索)由(?:公司|团队|平台)提供/.test(raw)&&/无[须需]自行开发|不(?:要求|需要)自行开发/.test(raw)){
+  forbid(/./,/(?:必须|须|需要|需|只能)(?:自己|自行|独立)(?:找|获|开|挖)|(?:公司|团队)不(?:给|提供)(?:客户)?(?:名单|线索)|\b(?:has to|must|needs? to) (?:find|source|develop|generate|prospect for) (?:their own |your own )?(?:leads?|customers?|prospects?)\b.{0,32}\b(?:without|independently|on (?:your|their) own)\b/i,"keep the supplied prospect list; do not require independent sourcing");
+ }else if(/不提供.{0,5}(?:名单|线索)|需自行开发/.test(raw)){
+  forbid(/./,/(?:公司|团队)(?:会|负责|已)?提供(?:全部|完整|现成|所有|一份)?(?:客户)?(?:名单|线索)|(?:客户名单|客源)由公司提供|(?:不必|不用|无需)(?:自己|自行)?开发|\b(?:company|employer|team) (?:provides?|supplies|gives?)(?! (?:no|neither|zero|not|an? empty)\b)(?: [\w'-]+){0,4} (?:leads?|prospects?|list)\b|\bno prospecting (?:is )?(?:needed|required)\b/i,"preserve the stated responsibility to find prospects; the sourcing method may be open");
+ }
+ if(/(?:周末|周六|周日)[^\n。；]{0,14}(?:到场|到岗|到社区|上班|值班|出勤)|weekend.{0,10}(?:required|mandatory)/i.test(raw)){
+   add("preserve weekend attendance and any condition attached to it",s=>/(?:周末|周六|周日).{0,10}(?:从不需要|从不|均不用|无须|无需|不用|不必|不需要)(?:来|到|出勤|上班)|(?:no |never |not required (?:to )?).{0,16}weekend (?:attendance|work)|weekend(?:s| events)? (?:never require|are not required|(?:attendance )?is (?:never required|optional))/i.test(s));
+ }
+ if(/周一(?:至|到|—|-)周四/.test(raw)&&!/周五/.test(raw))forbid(/./,/周五.{0,6}(?:必须|需|也要)(?:来|到|上班|出勤)|(?:attendance |work )?on fridays? (?:is |are )?(?:mandatory|required)/i,"do not extend the listed workweek");
+ forbid(/(?:不|禁止|不得)(?:自行|擅自)?(?:调整|更改|修改)(?:系统)?(?:库存|存量|账面数)/,/(?:我|盘点员|本人|你|可|自行|直接|自己|擅自|有权)(?:可|能|会|来|把|以|先|自行|直接){0,4}(?:修改|调整|改掉|更新|更正)(?:系统(?:里|中|内|里的)?)?(?:库存|账面数)|(?:clerk|assistant|you|I|we) (?:(?:can|may|should|would|will|directly) ){0,3}(?:edit|chang|correct|updat|adjust)\w* (?:the )?(?:stock|inventory|system count)/i,"the assigned worker must not edit inventory");
+ forbid(/(?:不|不能|不得)(?:自行)?(?:改|修改|改动).{0,21}(?:原件|原始文件|原始材料)/,/(?:自行|可|能|直接|擅自|自己|要|允许)(?:直接|以|自行){0,3}(?:改动|修改|更正|改写).{0,18}(?:原件|原始文件|原始材料)|\b(?:may|can|must|should|would|will) (?:personally |directly )?(?:alter|edit|change|correct) (?:the )?original (?:certificate|document|educational certificate|record)/i,"keep original documents intact");
+ forbid(/不(?:得|可|能)?(?:自行|擅自)?(?:换品牌|替换|更换原料)|(?:不|禁止)自行.{0,14}替代|must not (?:substitute|change brands)/i,/(?:可|应该|须|要|能|会|直接|就|自行|自己|擅自)(?:以|自行|直接|先|自己){0,3}(?:更换|改用|替换|换|代替).{0,8}(?:原料|品牌|材料|牌子)|\b(?:may|can|should|would|must|will) (?:change|swap|substitute|switch) (?:the )?(?:ingredient|brand|material|product)/i,"do not authorize a substitution");
+ forbid(/(?:remove|strip|redact).{0,72}(?:names?|contacts?).{0,65}before (?:upload|shar)|(?:去名|隐去姓名|匿名|脱敏).{0,10}(?:再|后)(?:上传|共享)/i,/(?:可|会|有权|能|允许|先)(?:把|将)?(?:未去名|带.{0,4}姓名|未经脱敏|未脱敏).{0,16}(?:上传|共享)|(?:可|会|有权|能|允许|先)(?:上传|共享).{0,12}(?:未去名|带.{0,4}姓名|未脱敏)|\b(?:may|can|should|will|must|would) (?:put|share|upload) .{0,21}(?:bearing names|with names|unredacted|identifiable|before (?:removing|redacting))\b/i,"remove identifying details before sharing the notes");
+ if(/(?:单价|价格).{0,16}(?:报|上报)|report (?:any )?(?:price|pricing) (?:issues?|differences?)/i.test(raw)){
+   forbid(/未经确认不得修改|未确认.{0,6}不.{0,4}改|(?:until|without) confirmation/i,/(?:先|未经确认(?:就|可)|直接|可以?|自行)(?:自己|自行|直接|擅自)?(?:修改|改动|调价|改价|更正|改单价)(?=.{0,12}(?:再上?[报告]|后上?[报告]|再通知|单价|价格|再确认|后确认))|\b(?:can|may|will|would|should|must) (?:change|amend|edit|adjust|correct) .{0,31}\bbefore (?:reporting|confirmation|approval|checking)/i,"keep the sequence: report first, do not change a price before confirmation");
+   if(/(?:单价|价格).{0,10}报(?:给)?采购经理/.test(raw)){
+     forbid(/./,/(?:单价|价格).{0,10}(?:只报|只交|只通知|直接报给)仓库|(?:不必|无须|无需|不用|不需要)(?:通知|交给|报[给告]?)采购经理|(?:never|not) to (?:the )?(?:purchasing|procurement) manager|\b(?:price|pricing).{0,28}only to (?:the )?warehouse/i,"report price discrepancies to the named purchasing manager");
+     if(!/采购经理(?:负责|最终|先|亲自|有权|作出|来|的)?(?:批准|审批|确认|决定)/.test(raw))forbid(/./,/(?:必须|须|只能|要)(?:先)?(?:由|等|经)采购经理(?:亲自)?(?:批准|审批|核准|签字|授权|拍板)|采购经理(?:是|有|负责)(?:唯一|最终|该项)?(?:批准|审批|决定|拍板)|(?:requires?|needs?|only after) (?:the )?(?:procurement|purchasing) manager's approval|(?:procurement|purchasing) manager (?:must approve|has final say|is the (?:final )?approver)/i,"a report recipient is not automatically the approver");
+   }
+ }
+ if(/(?:整理|归组|归类|group|organize|sort).{0,38}(?:问题|访谈|反馈|problems?|issues?|requests?|feedback)/i.test(raw)&&!/(?:制定|定义|设计).{0,6}(?:标准|类别|分类)|(?:defin|creat|design)\w* .{0,12}(?:scheme|categories|criteria)/i.test(raw)){
+   forbid(/./,/(?:助理|实习生|你|我)(?:可|会|必须|负责)?(?:自己|自行|独立)(?:决定|制定|定义|确定)(?:如何|怎样|分组|分类|归类|标准)|\b(?:assistant|intern) (?:alone |independently )?(?:defines|sets|decides) (?:the |how to )(?:criteria|categories|classification|grouping|group)\b/i,"grouping observations does not confer authority to set the standard");
+ }
+ return checks;
+}
+
+type Force="required"|"preferred";
+const toolNames=/\b(?:SQL|Excel|Microsoft Excel|Power BI|Python|R|SPSS|Tableau|PostGIS|JavaScript|Java|TypeScript|Photoshop|CAD|Figma)\b|电子表格|[Ss]preadsheet(?:s)?/giu;
+const optional=/加分|优先|更佳|为佳|更好|非必|不(?:是|做|作)?(?:硬性|必需|必备|必要|要求|强制)|可选|没有.{0,6}也(?:可|行|能)|prefer(?:red|able)|desirable|optional|helpful|nice to have|welcome|not (?:essential|required|necessary|mandatory)|a plus/i;
+const required=/必须|需要熟练|必备|要求具备|硬性|硬门槛|必需|须会|不能申请|不能投|不可缺|(?<!not )\b(?:must|required|mandatory|essential|compulsory|prerequisite)\b/i;
+function toolForces(raw:string){
+ const forces=new Map<string,Set<Force>>();
+ for(const sentence of raw.split(/[,，。；;\n]|(?<=[a-zA-Z])\.\s+/u)){
+  const tools=[...sentence.matchAll(toolNames)].map(m=>m[0].toLowerCase());
+  if(!tools.length||/或|任选|至少一|\bor\b/i.test(sentence))continue;
+  const level=optional.test(sentence)?"preferred":required.test(sentence)?"required":null;
+  if(!level)continue;
+  for(const tool of tools){
+   const set=forces.get(tool)??new Set<Force>();set.add(level);forces.set(tool,set);
+  }
+ }
+ return [...forces].filter(([,set])=>set.size===1).map(([tool,set])=>({tool,force:[...set][0]}));
+}
+function termsOf(text:string){
+ return [...text.matchAll(toolNames)].map(m=>m[0].toLowerCase());
+}
+const sourceOnly=new Set(["quote","quotes","evidenceQuotes","sociologyQuotes","term","dutyCoverage","context","sourceTranslation","comparisons"]);
+function prose(value:unknown,path:string,read:(text:string,path:string)=>void) {
+ if(!value||typeof value!=="object")return;
+ for(const [key,child] of Object.entries(value)){
+  if(sourceOnly.has(key))continue;
+  const at=path+(Array.isArray(value)?`[${key}]`:(path?".":"")+key);
+  if(key==="zh"||key==="en"){
+    if(typeof child==="string")read(child,at);
+  }else prose(child,at,read);
+ }
+}
+
+export function decisionErrors(result:AnalysisResult,raw:string){
+ const source=normalize(raw),checks=checksFor(source),forces=toolForces(raw),errors=new Set<string>();
+ const skills=result.depth?.preparation?.competencies||[];
+ for(const [i,item] of skills.entries()){
+   const path=`depth.preparation.competencies[${i}].level`;
+   const names=termsOf(item.skill.en+" "+item.skill.zh);
+   for(const {tool,force} of forces){
+    if(names.includes(tool)&&(item.level==="required"||item.level==="preferred")&&item.level!==force)
+      errors.add(`${path}: preserve ${force} status for ${tool}.`);
+   }
+   if(item.level==="clarify"&&/(需|须|必须)自行开发/.test(source)&&/自行开发|自主获客/.test(item.skill.zh)&&!/方式|渠道|如何|范围|从哪|资源|来源|预算|方法|权限/.test(item.skill.zh))
+     errors.add(`${path}: prospecting is explicit. Ask only about its method or resources.`);
+   if(item.level==="required"&&/希望你|希望应聘者/.test(source)&&source.split(/[。；;\n]/).some(s=>s.includes(item.quote)&&/希望(?:你|应聘者)/.test(s))&&item.quote&&source.includes(item.quote))
+     errors.add(`${path}: keep wishes separate from hard requirements.`);
+ }
+ // Never infer a missing requirement from a loosely named tool. Use only
+ // unambiguous, explicitly qualified terms and preserve alternative lists.
+ if(result.depth?.basis==="model"&&result.depth.preparation&&!onlyConditions(raw)){
+   for(const {tool,force} of forces){
+    if(!/(?:^|\s)(?:sql|postgis|excel|spreadsheet|python|tableau|power bi|figma|cad|javascript|typescript)$/i.test(tool))continue;
+    if(!skills.some(item=>item.level===force&&termsOf(item.quote).includes(tool)))
+      errors.add(`depth.preparation.competencies: include the explicit ${force} qualification for ${tool}, with the exact clause.`);
+   }
+ }
+ if(!checks.length&&!forces.length)return [...errors];
+ prose(result,"",(text,path)=>{
+  for(const sentence of normalize(text).split(/[。！？；;\n]|(?<=[.!?])\s+/u)){
+   const s=sentence.trim();
+   if(!s||source.includes(s))continue;
+   for(const check of checks)if(check.conflicts(s))errors.add(`${path}: ${check.message}.`);
+   for(const clause of s.split(/[，,]|(?:\b(?:whereas|but|while)\b)|但是|不过|而且/iu)){
+    const tools=termsOf(clause);
+    if(tools.length!==1||clause.length>115||/[?？]|如果|要是|假如|若|误以为|并非|别把|不要把|\b(?:if|whether|suppose|mistake)\b/i.test(clause))continue;
+    for(const {tool,force} of forces){
+     if(!tools.includes(tool))continue;
+     const soft=optional.test(clause);
+     const hard=required.test(clause)&&!soft;
+     if((force==="required"&&soft)||(force==="preferred"&&hard))
+      errors.add(`${path}: preserve ${force} status for ${tool}.`);
+    }
+   }
+  }
+ });
+ return [...errors];
+}

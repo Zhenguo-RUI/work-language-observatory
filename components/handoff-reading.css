@@ -32,3 +32,9 @@
 .handoff-competence-words{margin:24px 0}.handoff-competence-words h2{font-size:20px}.handoff-competence-words article{padding:16px 0;border-bottom:1px solid var(--rule)}.handoff-competence-words h3{font-size:18px;margin:0 0 10px}.handoff-competence-words p{font-size:15px;line-height:1.75}.handoff-competence-words .quote{width:100%;text-align:left}.handoff-coverage{margin:14px 0}.handoff-company-row>p{margin:0}
 
 .handoff-task-reference{margin:12px 0;color:var(--grey);font-size:12px;line-height:1.7}
+
+.handoff-quick-read .handoff-condition{display:block}
+.handoff-quick-read .handoff-condition+.handoff-condition{margin-top:3px}
+.handoff-evidence button{display:flex;align-items:baseline;justify-content:space-between;gap:12px;width:100%;padding:9px 2px;text-align:left;border:0;border-top:1px solid var(--hairline);color:var(--ink);background:none;font:400 14px/1.75 var(--f-sans);overflow-wrap:anywhere;cursor:pointer}
+.handoff-evidence button svg{flex:none;color:var(--slate)}
+.handoff-evidence button:hover{color:var(--slate)}

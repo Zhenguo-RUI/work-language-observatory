@@ -40,7 +40,7 @@
 .public-reader .keyword-atlas .atlas-term.selected .atlas-term-name:before{display:none}
 .public-reader .keyword-atlas .atlas-term-label>.atlas-pencil-oval{inset:-5px -8px;width:calc(100% + 16px);height:calc(100% + 10px);stroke-width:1.5}
 .public-reader .keyword-atlas .atlas-index>.wlo-illustration.atlas-index-pointer{display:block;max-width:none;width:var(--illo-width);margin:8px 0 0 44px}
-.public-reader .keyword-atlas .wlo-illustration.atlas-directory-hand{position:absolute!important;right:-18px;bottom:-34px;width:44px;height:auto;transform:rotate(9deg);max-width:44px;pointer-events:none}
+.public-reader .keyword-atlas .wlo-illustration.atlas-directory-hand{position:absolute!important;right:-39px;bottom:-10px;width:38px;height:auto;transform:rotate(9deg);max-width:44px;pointer-events:none}
 .public-reader .keyword-atlas .atlas-directory-toggle{position:relative;width:max-content;overflow:visible}
 @media(hover:hover){.public-reader .keyword-atlas .atlas-example.card-index:hover{transform:translateY(-3px) rotate(0);box-shadow:none}}
 @media(max-width:900px){
@@ -75,7 +75,7 @@
  .public-reader .keyword-atlas .atlas-example.card-index:after{right:8px;width:6px;height:16px}
  .public-reader .keyword-atlas .atlas-bottom-reading{font-size:22px;line-height:1.6;margin-top:24px;max-width:330px}
  .public-reader .keyword-atlas .atlas-index>.wlo-illustration.atlas-index-pointer{display:block;width:14.25px;margin:10px auto 0}
- .public-reader .keyword-atlas .atlas-directory-toggle{margin:10px 28px 26px auto;min-height:44px;font-size:13px}
+ .public-reader .keyword-atlas .atlas-directory-toggle{margin:6px 40px 12px auto;min-height:44px;font-size:13px}
  .public-reader .keyword-atlas .atlas-list{display:block}
  .public-reader .keyword-atlas .atlas-term-name{font-size:16px}
  .public-reader .keyword-atlas .atlas-rank{display:block}

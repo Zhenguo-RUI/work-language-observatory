@@ -76,8 +76,8 @@ await check('malformed nesting regenerates from the source and explicit hierarch
   if(index===0)return deepText(malformed);
   assert.equal(input.jd,raw);assert(!('previousFinalJson' in input));
   const feedback=input.repairRequirements.join('\n');
-  assert(feedback.includes('depth.questionTests'));assert(feedback.includes('root companyBrief'));
-  assert(feedback.includes('Do not put preparation or questionTests at root'));
+  assert(feedback.includes('flat JSON object'));
+  assert(feedback.includes('No depth, preparation, example or questionTests wrapper'));
   assert(feedback.includes('fresh complete bilingual reading'));
   return deep(valid);
  });

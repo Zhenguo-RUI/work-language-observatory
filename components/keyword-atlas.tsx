@@ -79,6 +79,7 @@ export function KeywordAtlas({data,lang,initialTerm="",onResearch,onSelectTerm,o
   useEffect(()=>{
     const track=indexTrack.current,scroll=indexScroll.current,figure=clerk.current;
     if(!track||!scroll||!figure)return;
+    const artwork=figure.querySelector("img");
     let frame=0,cancelled=false,reveal=true,previousHeight=0;
     const measure=()=>{
       frame=0;
@@ -133,7 +134,9 @@ export function KeywordAtlas({data,lang,initialTerm="",onResearch,onSelectTerm,o
         if(length<=limit&&clear)break;
         span*=.88;
       }
-      const visible=row.top>=list.top-1&&row.bottom<=list.bottom+1;
+      // A layout box exists even while the image is pending or broken.
+      // Keep the line and figure together, including on a cold mobile open.
+      const visible=!!artwork?.complete&&artwork.naturalWidth>0&&row.top>=list.top-1&&row.bottom<=list.bottom+1;
       const next={path:`M ${startX.toFixed(2)} ${startY.toFixed(2)} Q ${middleX.toFixed(2)} ${middleY.toFixed(2)} ${endX.toFixed(2)} ${endY.toFixed(2)}`,endX,endY,width:box.width,height:box.height,clerkTop,visible};
       setPointerLine(previous=>JSON.stringify(previous)===JSON.stringify(next)?previous:next);
     };
@@ -141,11 +144,22 @@ export function KeywordAtlas({data,lang,initialTerm="",onResearch,onSelectTerm,o
     const observer=new ResizeObserver(schedule);
     observer.observe(track);observer.observe(scroll);observer.observe(figure);
     const ring=track.querySelector<SVGElement>(".atlas-term.selected .atlas-pencil-oval");if(ring)observer.observe(ring);
+    artwork?.addEventListener("load",schedule);
+    artwork?.addEventListener("error",schedule);
     scroll.addEventListener("scroll",schedule,{passive:true});
     window.addEventListener("resize",schedule,{passive:true});
     window.addEventListener("scroll",schedule,{passive:true,capture:true});
     void document.fonts.ready.then(schedule);schedule();
-    return()=>{cancelled=true;if(frame)cancelAnimationFrame(frame);observer.disconnect();scroll.removeEventListener("scroll",schedule);window.removeEventListener("resize",schedule);window.removeEventListener("scroll",schedule,true);};
+    return()=>{
+      cancelled=true;
+      if(frame)cancelAnimationFrame(frame);
+      observer.disconnect();
+      artwork?.removeEventListener("load",schedule);
+      artwork?.removeEventListener("error",schedule);
+      scroll.removeEventListener("scroll",schedule);
+      window.removeEventListener("resize",schedule);
+      window.removeEventListener("scroll",schedule,true);
+    };
   },[selected?.term,selected?.rank,lang,query,group,directoryOpen]);
   if (!data.keywords.length) return null;
 
@@ -173,7 +187,7 @@ export function KeywordAtlas({data,lang,initialTerm="",onResearch,onSelectTerm,o
           <span className="atlas-term-name"><span className="atlas-term-label">{lang === "zh" ? k.term : k.english}{selected?.term === k.term&&<PencilOval index/>}</span><small>{lang === "zh" ? k.english : k.term}</small></span>
           <span className="atlas-count">{stat(`term.${k.term}.ads`)}</span>
         </button>)}</div>
-        <div ref={clerk} className={`atlas-clerk-anchor${pointerLine?.visible?" has-target":""}`} style={pointerLine?.clerkTop!=null?{top:pointerLine.clerkTop,bottom:"auto"}:undefined}><WloIllustration name="pointer-hand" width={44} className="atlas-index-pointer clerk"/></div>
+        <div ref={clerk} className={`atlas-clerk-anchor${pointerLine?.visible?" has-target":""}`} style={pointerLine?.clerkTop!=null?{top:pointerLine.clerkTop,bottom:"auto"}:undefined}><WloIllustration name="pointer-hand" loading="eager" width={44} className="atlas-index-pointer clerk"/></div>
         {pointerLine?.visible&&<svg className="clerk-stick" width={pointerLine.width} height={pointerLine.height} viewBox={`0 0 ${pointerLine.width} ${pointerLine.height}`} aria-hidden="true"><path d={pointerLine.path}/><circle cx={pointerLine.endX} cy={pointerLine.endY} r="1.8"/></svg>}
         </div>
         {!filtered.length && <p className="atlas-empty">{t("没查到这个词或岗位。", "No matching term or role.")} <button className="text-button" onClick={()=>{setQuery("");setGroup("");search.current?.focus();}}>{t("看全部","Show all")}</button></p>}

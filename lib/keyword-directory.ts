@@ -55,4 +55,3 @@ export function matchesEntry(entry:KeywordEntry, input:string, other: string[] =
     ...entry.examples.flatMap(example=>[example.role.zh,example.role.en]),...other
   ].some(label=>searchKey(label).includes(key));
 }
-

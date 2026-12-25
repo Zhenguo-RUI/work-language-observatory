@@ -31,7 +31,11 @@ try{
    const image=document.querySelector(".atlas-clerk-anchor img");
    const anchor=document.querySelector(".atlas-clerk-anchor");
    const row=document.querySelector(".atlas-term.selected");
-   return {ready:!!(image?.complete&&image.naturalWidth>0),line:!!document.querySelector(".clerk-stick path"),
+   const rank=row.querySelector(".atlas-rank"),oval=row.querySelector(".atlas-pencil-oval");
+   const number=document.createRange();
+   number.selectNodeContents(rank);
+   const rankSpace=oval.getBoundingClientRect().left-number.getBoundingClientRect().right;
+   return {rankSpace,ready:!!(image?.complete&&image.naturalWidth>0),line:!!document.querySelector(".clerk-stick path"),
     shown:!!anchor&&getComputedStyle(anchor).visibility==="visible",row:!!row&&row.getBoundingClientRect().height>0,
     gap:Math.abs(anchor.getBoundingClientRect().bottom-row.getBoundingClientRect().bottom),
     fits:document.documentElement.scrollWidth===document.documentElement.clientWidth};
@@ -54,9 +58,10 @@ try{
    await page.waitForTimeout(180);
    const after=await state();
    const pass=busyBeforeStart&&requestedOnEntry&&!during.ready&&!during.line&&!during.shown&&during.row&&during.fits&&after.row&&after.fits&&
+    during.rankSpace>=4&&after.rankSpace>=4&&
     after.ready===!fail&&after.line===!fail&&after.shown===!fail&&(fail||after.gap<=1.1)&&!errors.length;
    results.push({width,fail,busyBeforeStart,requestedOnEntry,during,after,errors,pass});
   }finally{resumeScripts();unblock();await context.close();}
  }
 }finally{await browser.close();console.log(JSON.stringify(results));}
-assert(results.length===3&&results.every(x=>x.pass),"A pointer was detached, hidden or not requested early.");
+assert(results.length===3&&results.every(x=>x.pass),"The guide failed to load with its line or the oval overlapped the rank.");

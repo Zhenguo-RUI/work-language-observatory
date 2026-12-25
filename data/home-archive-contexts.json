@@ -13,16 +13,16 @@
       },
       "reviewStatus": "ai_reviewed",
       "task": {
-        "zh": "把测试观察记成可比记录",
-        "en": "Make test observations comparable"
+        "zh": "记下墨水在什么条件下干得快",
+        "en": "Record how drying time varies with test conditions"
       },
       "deliverable": {
-        "zh": "带测试条件和各项结果的打印测试记录表",
-        "en": "A printing-test record with conditions and results"
+        "zh": "四条打印测试记录，标明墨水、纸张和干燥时间。",
+        "en": "Four test records showing the ink, paper and drying time."
       },
       "reading": {
-        "zh": "数据来自打印测试，需要把流畅性、颜色、干燥和牢度的结果与测试条件对应起来，便于比较。",
-        "en": "The data come from printing tests. Flow, colour, drying and fastness results need to be recorded alongside test conditions so they can be compared."
+        "zh": "同一种墨水换了纸也可能干得更快。测试结果旁边留有纸张和环境信息，两次结果才好比较。",
+        "en": "The same ink can dry faster on a different paper. Details of the paper and test conditions help explain a difference between runs."
       }
     },
     {
@@ -36,16 +36,16 @@
       },
       "reviewStatus": "ai_reviewed",
       "task": {
-        "zh": "找出招聘流程卡在哪里",
-        "en": "Locate a hiring bottleneck"
+        "zh": "候选人在哪一步等得最久？",
+        "en": "Where do candidates wait longest?"
       },
       "deliverable": {
-        "zh": "分环节招聘看板与流程改进建议",
-        "en": "A stage-by-stage hiring view and process recommendations"
+        "zh": "一张等候时间对照表，区分已结束和还在等的申请。",
+        "en": "A waiting-time comparison separating pending and concluded applications."
       },
       "reading": {
-        "zh": "招聘数据要连回筛选、面试和入职步骤，解释效率与候选人体验出了什么问题。",
-        "en": "Recruitment data link back to screening, interviews and onboarding to explain problems with speed or candidate experience."
+        "zh": "从投简历到入职的总天数看不出谁在等谁。把面试通知、面试和决定的日期分开记，延误才有地方查。",
+        "en": "Total time to hire hides who is waiting for whom. Separate dates for invitations, interviews and decisions reveal where to investigate."
       }
     }
   ]

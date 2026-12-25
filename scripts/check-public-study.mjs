@@ -67,6 +67,29 @@ const researchModule=local('lib/research-observations.ts'),observations=research
 check('all twenty-one keyword pages render their three roles and questions in both languages',()=>{
  for(const lang of ['zh','en'])for(const k of data.keywords){const html=renderToStaticMarkup(React.createElement(KeywordAtlas,{data,lang,initialTerm:k.term}));assert(!html.includes('{{stat:'));for(const e of k.examples){contains(html,fillStats(e.role[lang],lang));contains(html,fillStats(e.question[lang],lang));}assert(!/模型草稿|AI编辑复核|AI editorial review|model draft/i.test(plain(html)));contains(html,lang==='zh'?'归档广告改写':'paraphrase de-identified ads');assert.equal((html.match(/class="atlas-scenario"/g)||[]).length,3);assert.equal((html.match(/class="atlas-context-detail"/g)||[]).length,3);contains(html,lang==='zh'?'准备与追问':'How to prepare');}
 });
+check('published copy matches the bilingual dictionary for all 63 cards',()=>{
+ const {keywordContexts}=local('lib/keyword-contexts.ts');
+ const leads=new Set(),activities=new Set();
+ for(const k of data.keywords){
+   const entry=keywordContexts[k.term];
+   assert.deepEqual(k.short,entry.short,k.term);
+   assert(!leads.has(k.short.zh));leads.add(k.short.zh);
+   for(const [i,item] of entry.examples.entries()){
+     const source=k.examples[i];
+     assert.equal(item.sourceRoleZh,source.role.zh);
+     assert.deepEqual(item.expertTake,source.reading);
+     if(item.question)assert.deepEqual(item.question,source.question);
+     for(const lang of ['zh','en']){
+       for(const field of ['task','expertTake','scenario','deliverable']){
+         assert(item[field][lang].trim().length>0,`${k.term}-${i}-${field}-${lang}`);
+       }
+       assert(!activities.has(item.scenario[lang]));
+       activities.add(item.scenario[lang]);
+     }
+   }
+ }
+ assert.equal(activities.size,data.keywords.length*3*2);
+});
 check('aliases, roles and keywords resolve to the expected entry in both languages',()=>{
  const {matchesEntry,lookupEntry,comparisonQuestion}=local('lib/keyword-directory.ts');
  for(const term of ['自驱力','自我驱动',' self‑driven ','Self Motivation','self motivated','self-direction']){

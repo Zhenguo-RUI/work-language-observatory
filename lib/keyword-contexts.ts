@@ -29,68 +29,68 @@ export const keywordContexts: Record<string, KeywordContextEntry> = {
     "examples": [
       {
         "task": {
-          "zh": "把试模异常讲清楚",
-          "en": "Explain a mould-trial fault clearly"
+          "zh": "交班时说清试过哪些参数",
+          "en": "Tell the next shift what you tried"
         },
         "expertTake": {
-          "zh": "沟通要把现场看到的异常和试过的调整说清，让下一位处理者知道从哪里接手。",
-          "en": "Communication connects the observed defect with the adjustments already tried, so the next person knows where to start."
+          "zh": "接手的人得知道，缺陷在哪里，哪个参数已经调过，调完有没有好转。漏一项，他可能就要重试一遍。",
+          "en": "The next shift needs to know where the defect appeared, what changed and whether it helped. A missing detail can mean repeating the trial."
         },
         "scenario": {
-          "zh": "某次试模后零件出现缺陷，可以把缺陷位置、当时参数和调整前后的结果放在一起，再与接手处理的人核对，避免每次都从头排查。",
-          "en": "Suppose a trial produces defective parts. Put the defect location, machine settings and before-and-after results together, then review them with whoever takes the issue forward rather than restarting the investigation."
+          "zh": "两次试模，第二次划痕还在。用一张照片标出位置，配上两次的参数，给接班人留三行话。",
+          "en": "The same scratch appears in two trials. Mark it on a photo, put the settings from both trials alongside it and write three lines for the next shift."
         },
         "deliverable": {
-          "zh": "带参数、缺陷位置和试验结果的异常记录",
-          "en": "A fault record with settings, defect location and trial results"
+          "zh": "一张标过缺陷的照片，附两次参数和交接留言。",
+          "en": "An annotated photo, both sets of settings and a handover note."
         },
         "reviewStatus": "ai_reviewed",
         "sourceRoleZh": "试模领班"
       },
       {
         "task": {
-          "zh": "把采购条件谈到能执行",
-          "en": "Turn terms into a workable purchase"
+          "zh": "谈价格，也谈哪天能到货",
+          "en": "Negotiate the price and the delivery date"
         },
         "expertTake": {
-          "zh": "采购沟通要同时处理价格、质量和到货安排，让供应商承诺能接上用料需求。",
-          "en": "Procurement communication brings price, quality and delivery into an agreement that fits the material requirement."
+          "zh": "供应商给了低价，车间还得等料。采购要问到具体到货日，才知道这份报价能不能用。",
+          "en": "A cheap quote can still leave the factory waiting for parts. The buyer needs a delivery date to judge the offer."
         },
         "scenario": {
-          "zh": "供应商报价便宜但交期偏晚，可以把报价、到货日期与生产缺料风险列在同一张表里，和供应商核实替代方案，再确认各项条件由谁决定。",
-          "en": "If a cheaper supplier would deliver late, compare price, delivery dates and the risk of a material shortage. Check alternatives with the supplier, then clarify who decides each part of the trade-off."
+          "zh": "生产线周三要用料。甲便宜一成，周五才能到，乙能赶上周二。写下先跟甲核实的两件事，再把选择交给有权决定的人。",
+          "en": "The line needs parts on Wednesday. One quote is 10% cheaper but promises Friday delivery. The other offers Tuesday. Write two questions for the cheaper supplier before presenting the choice."
         },
         "deliverable": {
-          "zh": "包含报价、交期和待确认条件的采购比较表",
-          "en": "A purchasing comparison with prices, delivery dates and open terms"
+          "zh": "一页报价对照，标出哪天会缺料。",
+          "en": "A quote comparison showing the date parts would run out."
         },
         "reviewStatus": "ai_reviewed",
         "sourceRoleZh": "采购主管"
       },
       {
         "task": {
-          "zh": "让活动安排落实到人",
-          "en": "Make event arrangements clear"
+          "zh": "换了场地，哪些人还没收到消息？",
+          "en": "Who still has the old venue?"
         },
         "expertTake": {
-          "zh": "这里的沟通围绕活动执行，把时间、地点、参与者和现场安排传达到位。",
-          "en": "Here, communication makes an event plan usable by the people attending and running it."
+          "zh": "来宾要找对门，工作人员要知道去哪儿签到、谁来引路。这两圈人需要的通知不同。",
+          "en": "Guests need directions. Staff need to know where to set up registration and who will guide people there."
         },
         "scenario": {
-          "zh": "活动临时换场地时，可以更新通知、签到位置和现场分工，分别确认参与者与负责现场的人收到了同一版安排，再记录还没解决的问题。",
-          "en": "If the venue changes, update the invitation, check-in location and on-site assignments. Confirm that participants and event staff have the same version and record anything still unresolved."
+          "zh": "把一场活动从二楼改到五楼。分别写一条给来宾的通知和一条给现场同事的消息，标出哪些人还没回复。",
+          "en": "Move an event from the second floor to the fifth. Write separate messages to guests and staff, then list the people who have yet to reply."
         },
         "deliverable": {
-          "zh": "更新后的活动通知、分工表与待办清单",
-          "en": "An updated event notice, responsibility list and open-action list"
+          "zh": "两版换场通知和一份待回复名单。",
+          "en": "Both venue notices and a list of outstanding replies."
         },
         "reviewStatus": "ai_reviewed",
         "sourceRoleZh": "人力资源实习生"
       }
     ],
     "short": {
-      "zh": "把信息讲清楚，让对方知道下一步要做什么。",
-      "en": "Explain information clearly enough for someone else to act on it."
+      "zh": "同一句“情况有变”，接班人、供应商和来宾各要听到什么？",
+      "en": "What changes when the listener is the next shift, a supplier or a guest?"
     }
   },
   "分析": {
@@ -98,68 +98,68 @@ export const keywordContexts: Record<string, KeywordContextEntry> = {
     "examples": [
       {
         "task": {
-          "zh": "找出账款差异的来处",
-          "en": "Trace a receivables discrepancy"
+          "zh": "少收的这笔钱对应哪张单？",
+          "en": "Which invoice explains the shortfall?"
         },
         "expertTake": {
-          "zh": "分析围绕应收账款和收入展开，要把报表中的差异对应回具体交易与核对材料。",
-          "en": "Analysis connects receivables and revenue figures back to the transactions and records that explain a discrepancy."
+          "zh": "报表里看见的是总数。要解释差额，得一直查到具体的应收款和回款记录。",
+          "en": "The report shows a total. To explain a discrepancy, trace it to individual invoices and payments."
         },
         "scenario": {
-          "zh": "一笔应收款长期未结清，可以对照合同、开票与收款记录，分清尚未收款和记录未匹配的情况，再把仍需业务方确认的事项单独列出。",
-          "en": "For an old outstanding balance, compare the contract, invoice and receipt records. Separate an unpaid amount from a receipt that has not been matched, then list the points requiring confirmation from the business team."
+          "zh": "列出五笔应收款和四条收款记录。安排一笔分两次到账，试着找出期末还没收齐的钱。",
+          "en": "List five invoices and four receipts. Split one payment across two dates and work out which balances remain outstanding."
         },
         "deliverable": {
-          "zh": "应收账龄表及逐项差异说明",
-          "en": "A receivables ageing schedule with itemized explanations"
+          "zh": "一张账龄表，能从每笔余额查回发票和收款记录。",
+          "en": "An ageing schedule linking each balance to its invoice and receipts."
         },
         "reviewStatus": "ai_reviewed",
         "sourceRoleZh": "会计"
       },
       {
         "task": {
-          "zh": "把市场判断变成行动",
-          "en": "Turn market evidence into a plan"
+          "zh": "先向哪类客户介绍产品？",
+          "en": "Which customers should hear the pitch first?"
         },
         "expertTake": {
-          "zh": "这里分析市场和产品特点，是为了选择推广方向，并讲清选择的依据。",
-          "en": "Market and product analysis supports a choice of promotional direction and an explanation for that choice."
+          "zh": "产品特点只有放进客户的使用场景里，才看得出哪一点值得在推广时先讲。",
+          "en": "A feature becomes a selling point when it solves a problem a particular customer faces."
         },
         "scenario": {
-          "zh": "两类客户关注的产品优势不同时，可以整理客户问题、竞品卖点与自身产品特点，分别提出推广内容和接触路径，再说明优先尝试哪一类。",
-          "en": "If two customer groups value different features, compare their questions, competitor claims and your product's strengths. Propose a message and outreach approach for each, explaining which to try first."
+          "zh": "为同一款设备写两段开场白。一家客户担心停机，另一家担心电费。各选一项产品表现，注明还缺哪项证据。",
+          "en": "Pitch the same machine to two buyers. One worries about downtime, the other about electricity bills. Pick one feature for each and flag what you still need to verify."
         },
         "deliverable": {
-          "zh": "客户需求对照与推广方案建议",
-          "en": "A customer-needs comparison and proposed marketing plan"
+          "zh": "两段给不同客户的介绍，附上选这两个卖点的理由。",
+          "en": "Two pitches and a short explanation of the selling points you chose."
         },
         "reviewStatus": "ai_reviewed",
         "sourceRoleZh": "技术销售代表"
       },
       {
         "task": {
-          "zh": "用模型解释机械臂表现",
-          "en": "Explain robot-arm performance"
+          "zh": "对照机械臂的两条运动轨迹",
+          "en": "Compare two paths of a robot arm"
         },
         "expertTake": {
-          "zh": "分析要把机械臂的运动表现转成模型、参数和可检查的仿真结果。",
-          "en": "Analysis turns robot-arm behaviour into models, parameters and simulation results that can be examined."
+          "zh": "模型给出一条预计轨迹。哪一段偏得最多、改了参数能否重现，是检验模型的两个办法。",
+          "en": "Compare the predicted path with the observed one. Locate the largest deviation and check whether it recurs when a parameter changes."
         },
         "scenario": {
-          "zh": "机械臂到达同一位置时反复出现偏差，可以比较目标轨迹与仿真轨迹，检查模型参数的影响，整理哪些条件下偏差更明显，供后续测试核对。",
-          "en": "If the arm repeatedly misses a target position, compare the target and simulated trajectories, examine parameter effects and record the conditions associated with larger errors for subsequent testing."
+          "zh": "取同一动作的目标轨迹和仿真轨迹。标出相差最远的一段，只改一个参数再跑一次，看偏差往哪边变。",
+          "en": "Plot the target and simulated paths for one movement. Mark where they diverge most, change one parameter and run the simulation again."
         },
         "deliverable": {
-          "zh": "轨迹对照、参数记录与仿真结果说明",
-          "en": "A trajectory comparison, parameter record and simulation note"
+          "zh": "一张轨迹叠图，标出参数变化和最大偏差。",
+          "en": "An overlay showing the parameter change and the largest deviation."
         },
         "reviewStatus": "ai_reviewed",
         "sourceRoleZh": "机器人算法工程师"
       }
     ],
     "short": {
-      "zh": "用记录、数据或模型解释问题，提出有依据的判断。",
-      "en": "Use records, data or models to explain a problem and support a judgment."
+      "zh": "会计追一笔差额，销售要挑推广对象，工程师要解释一条轨迹。",
+      "en": "An accountant traces a discrepancy, a salesperson chooses a market, an engineer explains a trajectory."
     }
   },
   "数据": {
@@ -167,68 +167,68 @@ export const keywordContexts: Record<string, KeywordContextEntry> = {
     "examples": [
       {
         "task": {
-          "zh": "把测试观察记成可比记录",
-          "en": "Make test observations comparable"
+          "zh": "记下墨水在什么条件下干得快",
+          "en": "Record how drying time varies with test conditions"
         },
         "expertTake": {
-          "zh": "数据来自打印测试，需要把流畅性、颜色、干燥和牢度的结果与测试条件对应起来，便于比较。",
-          "en": "The data come from printing tests. Flow, colour, drying and fastness results need to be recorded alongside test conditions so they can be compared."
+          "zh": "同一种墨水换了纸也可能干得更快。测试结果旁边留有纸张和环境信息，两次结果才好比较。",
+          "en": "The same ink can dry faster on a different paper. Details of the paper and test conditions help explain a difference between runs."
         },
         "scenario": {
-          "zh": "比较两种墨水的干燥表现时，可以在相同纸张和测试条件下分别记录干燥、颜色与牢度表现，保留条件差异，避免把测试方式不同看成配方差异。",
-          "en": "When comparing two inks, record drying, colour and fastness under comparable paper and test conditions. Preserve any differences in setup so a test-method difference is not mistaken for a formulation effect."
+          "zh": "做四条模拟记录，两种墨水各试两种纸。圈出能直接比较的两条，说明你把哪个条件固定了。",
+          "en": "Make four sample records for two inks on two papers. Pick two comparable trials and say which condition you held constant."
         },
         "deliverable": {
-          "zh": "带测试条件和各项结果的打印测试记录表",
-          "en": "A printing-test record with conditions and results"
+          "zh": "四条打印测试记录，标明墨水、纸张和干燥时间。",
+          "en": "Four test records showing the ink, paper and drying time."
         },
         "reviewStatus": "ai_reviewed",
         "sourceRoleZh": "化学工程师"
       },
       {
         "task": {
-          "zh": "找出招聘流程卡在哪里",
-          "en": "Locate a hiring bottleneck"
+          "zh": "候选人在哪一步等得最久？",
+          "en": "Where do candidates wait longest?"
         },
         "expertTake": {
-          "zh": "招聘数据要连回筛选、面试和入职步骤，解释效率与候选人体验出了什么问题。",
-          "en": "Recruitment data link back to screening, interviews and onboarding to explain problems with speed or candidate experience."
+          "zh": "从投简历到入职的总天数看不出谁在等谁。把面试通知、面试和决定的日期分开记，延误才有地方查。",
+          "en": "Total time to hire hides who is waiting for whom. Separate dates for invitations, interviews and decisions reveal where to investigate."
         },
         "scenario": {
-          "zh": "候选人进入面试后流失增多时，可以按环节查看等待时间与退出原因，分别核对排期、沟通和岗位预期，再提出需要优先调整的步骤。",
-          "en": "If more candidates leave after reaching interview, inspect waiting times and withdrawal reasons by stage. Check scheduling, communication and role expectations before recommending a process change."
+          "zh": "给六位模拟候选人填上各轮日期。算一算约面试和等结果各用了几天，把还没收到结果的人单列出来。",
+          "en": "Create timelines for six applicants. Compare time spent scheduling interviews with time spent waiting for decisions. List pending decisions separately."
         },
         "deliverable": {
-          "zh": "分环节招聘看板与流程改进建议",
-          "en": "A stage-by-stage hiring view and process recommendations"
+          "zh": "一张等候时间对照表，区分已结束和还在等的申请。",
+          "en": "A waiting-time comparison separating pending and concluded applications."
         },
         "reviewStatus": "ai_reviewed",
         "sourceRoleZh": "招聘主管"
       },
       {
         "task": {
-          "zh": "把客诉整理成改进问题",
-          "en": "Turn complaints into fixable issues"
+          "zh": "十条投诉里，几条说的是同一个故障？",
+          "en": "How many complaints describe the same fault?"
         },
         "expertTake": {
-          "zh": "数据工作把分散的客诉归类、找出重复问题，再让技术部门看懂需要改什么。",
-          "en": "The work groups complaints, identifies recurring issues and gives the technical team enough detail to investigate them."
+          "zh": "客户描述的是遇到的麻烦，技术同事要知道故障怎么重现。归类时保留几句原话，方便回头查有没有分错。",
+          "en": "Customers describe the inconvenience. Engineers need to reproduce the fault. Keeping a few original descriptions makes it possible to revisit a classification."
         },
         "scenario": {
-          "zh": "多位客户都说产品不好用时，可以把描述拆成不同问题，整理出现条件、影响和复现线索，附上代表案例，避免把所有反馈都放进一个模糊类别。",
-          "en": "When customers describe a product as difficult to use, separate the underlying issues. Record conditions, impact and reproduction clues, with representative cases, instead of putting every complaint into one vague category."
+          "zh": "写十条模拟客诉，把“页面没反应”和“付款后订单没更新”分开。挑一条两边都像的，写下还要问客户什么。",
+          "en": "Draft ten complaints. Separate a frozen page from an order that fails to update after payment. Find an ambiguous report and write one question for the customer."
         },
         "deliverable": {
-          "zh": "客诉分类表、代表案例与质量问题报告",
-          "en": "A complaint taxonomy, representative cases and quality report"
+          "zh": "一页客诉分类，附一条需要再核实的例子。",
+          "en": "A complaint breakdown with one ambiguous case."
         },
         "reviewStatus": "ai_reviewed",
         "sourceRoleZh": "售后客服"
       }
     ],
     "short": {
-      "zh": "按用途记录和整理信息，支持核对、解释或改进。",
-      "en": "Record and organize information for checking, explanation or improvement."
+      "zh": "一行记录可以是一种墨水的测试结果，也可以是一位候选人等了几天。",
+      "en": "One row might record how ink dries. Another might show how long an applicant waited."
     }
   },
   "协调": {
@@ -236,68 +236,68 @@ export const keywordContexts: Record<string, KeywordContextEntry> = {
     "examples": [
       {
         "task": {
-          "zh": "让成本方案接上生产",
-          "en": "Make a cost proposal work in production"
+          "zh": "跟车间核实省下的钱怎么算",
+          "en": "Check the savings with production"
         },
         "expertTake": {
-          "zh": "协调要把成本改善放回制造现场，核对方案能否在现有物料和工序中实施。",
-          "en": "Coordination tests a cost-improvement proposal against the materials and processes used in production."
+          "zh": "报价单能算出材料差价。车间知道换料后要多做哪道工序，两边合起来才算得出净节省。",
+          "en": "A quote gives the price difference. The factory can tell you whether a change adds a processing step that eats into the savings."
         },
         "scenario": {
-          "zh": "某项降本方案会改变用料时，可以和制造方核对物料需求、工序影响和系统记录，列出需要验证的问题，再把可行方案与未解决限制一起交回。",
-          "en": "If a cost proposal changes a material, review the material requirement, process impact and system records with manufacturing. Return the feasible option together with the constraints that still need validation."
+          "zh": "做一份模拟报价，每件材料省两元，可能多一道加工。把已经知道的差价和需要车间试算的工时分开写。",
+          "en": "Imagine a material saving of two yuan per part and a possible extra operation. Separate the known saving from the labour time the factory still needs to estimate."
         },
         "deliverable": {
-          "zh": "降本方案、生产影响与待验证事项表",
-          "en": "A cost proposal with production impacts and validation questions"
+          "zh": "一页成本试算，把确定能省的钱和待核实的费用分开。",
+          "en": "A cost estimate separating confirmed savings from open questions."
         },
         "reviewStatus": "ai_reviewed",
         "sourceRoleZh": "成本工程师"
       },
       {
         "task": {
-          "zh": "接好设备采购与维护",
-          "en": "Connect purchasing with maintenance"
+          "zh": "设备到货后，谁接着管保养？",
+          "en": "Who takes over maintenance after delivery?"
         },
         "expertTake": {
-          "zh": "设备协调贯穿立项、采购、登记和保养，关键是每一步的信息能交到下一步。",
-          "en": "Equipment coordination carries information through project setup, purchasing, asset registration and maintenance."
+          "zh": "采购时谈好的保养条件，负责登记设备和安排维修的人也得拿得到。少一份记录，维修时就要重新找人问。",
+          "en": "The person booking a service needs the maintenance terms agreed at purchase. A missing record can mean chasing the buyer again."
         },
         "scenario": {
-          "zh": "一台设备需要维修时，可以先核对资产信息与故障记录，再把维修需求、可能涉及的采购事项和使用安排汇总，分别确认下一步由谁处理。",
-          "en": "When equipment needs repair, check the asset and fault records, then consolidate the repair need, any purchasing requirement and the usage schedule. Confirm who takes each next step."
+          "zh": "为一台新设备做一页交接记录。让另一人只看这一页，试着找到设备编号、下次保养时间和联系人。",
+          "en": "Write a one-page handover for a new machine. Ask a colleague to find its serial number, next service date and contact person using the page alone."
         },
         "deliverable": {
-          "zh": "设备事项跟踪表与采购维护交接记录",
-          "en": "An equipment action tracker and purchasing–maintenance handover"
+          "zh": "一页设备交接单，标出下次保养安排。",
+          "en": "A one-page handover with the next service details."
         },
         "reviewStatus": "ai_reviewed",
         "sourceRoleZh": "设备管理岗"
       },
       {
         "task": {
-          "zh": "让渠道能执行销售政策",
-          "en": "Make sales policy workable for channels"
+          "zh": "经销商执行新政策时卡在哪一条？",
+          "en": "Which rule is giving distributors trouble?"
         },
         "expertTake": {
-          "zh": "协调发生在公司销售政策与区域渠道之间，需要把执行疑问与反馈整理清楚。",
-          "en": "Coordination links company sales policy with regional channels by clarifying implementation questions and feedback."
+          "zh": "公司发一份政策，各地碰到的情况可能不同。先问清经销商卡在哪笔业务，才能判断要解释条文还是申请调整。",
+          "en": "A policy can affect regions differently. A specific order helps distinguish a misunderstanding from a request for an exception."
         },
         "scenario": {
-          "zh": "渠道反馈某项促销难执行时，可以记录受影响的门店、具体条件和替代建议，把共同问题汇总给政策负责人，再将确认后的安排传回渠道。",
-          "en": "If channels struggle to run a promotion, record the affected outlets, the specific conditions and proposed alternatives. Consolidate shared issues for the policy owner and relay the confirmed arrangement."
+          "zh": "一笔旧订单在新政策生效后才发货。列出下单日、发货日和有疑问的条文，起草一条给公司核实的消息。",
+          "en": "An old order ships after a policy change. Note both dates, identify the relevant clause and draft a request for clarification."
         },
         "deliverable": {
-          "zh": "渠道执行问题清单与政策答复记录",
-          "en": "A channel implementation issue list and policy-response log"
+          "zh": "一条附订单日期的政策核实消息。",
+          "en": "A policy query with the order dates attached."
         },
         "reviewStatus": "ai_reviewed",
         "sourceRoleZh": "渠道业务经理"
       }
     ],
     "short": {
-      "zh": "核对各方安排，处理影响工作进展的分歧。",
-      "en": "Check the parties’ arrangements and address disagreements that affect progress."
+      "zh": "换材料能省钱，现有工序用得了吗？谈妥方案前，得找谁核实？",
+      "en": "A cheaper material looks promising. Who can check whether the current process can use it?"
     }
   },
   "熟练": {
@@ -305,68 +305,68 @@ export const keywordContexts: Record<string, KeywordContextEntry> = {
     "examples": [
       {
         "task": {
-          "zh": "把来访登记与接待做好",
-          "en": "Keep reception work accurate"
+          "zh": "来宾改了时间，登记表跟着怎么改？",
+          "en": "Update the register when a visitor reschedules"
         },
         "expertTake": {
-          "zh": "办公软件在这里服务于来访登记、等候和引导，熟练体现在信息准确、安排清楚。",
-          "en": "Office software supports visitor registration, waiting and directions. Proficiency means keeping the information and arrangements accurate."
+          "zh": "人到了前台，登记表得能回答三个问题。来的是谁，约了谁，现在该往哪儿走？",
+          "en": "When a visitor arrives, the register should tell reception whom they are meeting and where to direct them."
         },
         "scenario": {
-          "zh": "同一时段有多组来访时，可以核对预约、接待人和会议地点，及时更新到访状态，把变更同步给接待人，避免重复安排或把客人引错地方。",
-          "en": "With several groups arriving together, check bookings, hosts and meeting locations, update arrival status and pass changes to the hosts. The useful outcome is an accurate reception flow without conflicting arrangements."
+          "zh": "做一张八人来访表，临时换一名接待同事，再让两位来宾提前半小时到。检查有没有人被安排到同一个空档。",
+          "en": "Create a register for eight visitors. Change one host and move two arrivals forward by half an hour. Check for double bookings."
         },
         "deliverable": {
-          "zh": "准确的来访登记与接待安排表",
-          "en": "An accurate visitor register and reception schedule"
+          "zh": "一张改好时间和接待人的来访表。",
+          "en": "A revised register showing appointment times and hosts."
         },
         "reviewStatus": "ai_reviewed",
         "sourceRoleZh": "商务前台"
       },
       {
         "task": {
-          "zh": "用工具做出传播材料",
-          "en": "Use tools to produce usable communications"
+          "zh": "用同一批素材剪出两个版本",
+          "en": "Rework a short video for two formats"
         },
         "expertTake": {
-          "zh": "AI 与剪辑工具的熟练度，要落到传播内容的制作、修改和交付上。",
-          "en": "Fluency with AI and editing tools matters when it supports producing, revising and handing over communications material."
+          "zh": "会剪第一版只是起点。改了活动时间，字幕、片尾和随视频发布的文字都得跟着改。",
+          "en": "Editing continues after the first cut. A changed event time may affect the subtitles, the end card and the accompanying post."
         },
         "scenario": {
-          "zh": "为一次活动制作短视频时，可以先整理素材与文字，完成剪辑初稿，再核对名称、时间和画面内容，把待确认的信息标出来交给审核者。",
-          "en": "For an event video, organize the footage and copy, assemble a first edit, then check names, dates and visual content. Flag anything needing confirmation before sending it for review."
+          "zh": "用自己拍的素材做一条十五秒的活动预告，再剪成竖版。列出 AI 帮你写的两句文案，回原始通知逐句核实。",
+          "en": "Use your own footage to make a 15-second trailer and a vertical cut. Check two lines of AI-generated copy against the event notice."
         },
         "deliverable": {
-          "zh": "可供审核的视频初稿与信息核对表",
-          "en": "A review-ready video draft and information checklist"
+          "zh": "两个画幅的预告片，附一份文案核对记录。",
+          "en": "The trailer in two formats and a record of the copy checks."
         },
         "reviewStatus": "ai_reviewed",
         "sourceRoleZh": "市场公关实习生"
       },
       {
         "task": {
-          "zh": "把财经信息做成可核内容",
-          "en": "Produce financial content that can be checked"
+          "zh": "视频里的增幅，能在原表里找到吗？",
+          "en": "Can a reviewer verify the growth figure?"
         },
         "expertTake": {
-          "zh": "这里把剪辑、PPT 与商业合规放在一起，产物既要能看懂，也要能核对其表达。",
-          "en": "Editing, presentation work and commercial compliance meet in material that needs to be understandable and checkable."
+          "zh": "剪掉一句时间范围，季度增幅就容易被听成年增幅。审核的人还得知道数字出自哪页。",
+          "en": "Cutting a time reference can make quarterly growth sound annual. Reviewers also need to find the source of each figure."
         },
         "scenario": {
-          "zh": "把一组财报信息制作成视频时，可以保留数字来源，核对字幕和图表的统计范围，并标出需要合规确认的表达，避免画面更新后解说仍沿用旧数字。",
-          "en": "When turning financial-report information into a video, retain the sources, align captions and chart definitions and flag wording for compliance review. Check that narration is updated when figures change."
+          "zh": "从一页公开财报里选两个数字，做一页演示稿和一段字幕。逐个标出单位、比较时段和来源页码。",
+          "en": "Turn two figures from a published report into a slide and a caption. Give the unit, comparison period and page reference for each."
         },
         "deliverable": {
-          "zh": "附数字来源与待审核项的视频或演示稿",
-          "en": "A video or slide draft with figure sources and review points"
+          "zh": "一页带出处的演示稿和对应字幕。",
+          "en": "A slide with sources and its matching caption."
         },
         "reviewStatus": "ai_reviewed",
         "sourceRoleZh": "财经视频运营"
       }
     ],
     "short": {
-      "zh": "用指定工具准确完成常见任务，处理必要的修改。",
-      "en": "Use the specified tools accurately for routine tasks and necessary revisions."
+      "zh": "同样写着会用办公软件，前台要登记来宾，视频编辑要核对财报里的数字。",
+      "en": "The role might involve logging visitors or checking figures in a financial video. Both ads mention office software."
     }
   },
   "独立": {
@@ -374,68 +374,68 @@ export const keywordContexts: Record<string, KeywordContextEntry> = {
     "examples": [
       {
         "task": {
-          "zh": "自己完成零件检验",
-          "en": "Complete the parts inspection"
+          "zh": "量完尺寸，谁决定放行？",
+          "en": "Who can release a batch after inspection?"
         },
         "expertTake": {
-          "zh": "这里的独立指自己完成零件检验，同时协助主管管理品质；是否有处置决定权，需要另行确认。",
-          "en": "Here, working independently means completing the parts inspection while assisting the supervisor with quality management. Who decides what happens to defective parts still needs clarification."
+          "zh": "广告把零件检验交给组长，又写了协助主管管理品质。检验结果由谁签字、谁决定放行，得分开问。",
+          "en": "The lead inspects parts and assists a supervisor with quality management. Signing off a measurement and releasing a batch may be separate decisions."
         },
         "scenario": {
-          "zh": "发现一批零件尺寸异常时，可以记录测量值、数量和批次，整理需要处理的异常项；是否隔离、返工或放行，再确认由谁决定。",
-          "en": "If a batch shows dimensional discrepancies, record measurements, quantities and batch details and compile the exceptions. Confirm separately who decides on quarantine, rework or release."
+          "zh": "给十件零件填上模拟测量值，让两件超出图纸范围。标出批次、偏差和待确认事项，留下处置意见栏给有权限的人。",
+          "en": "Record ten sample measurements, including two outside the drawing limits. Mark the batch and deviations. Leave the decision on the batch to the authorised person."
         },
         "deliverable": {
-          "zh": "可对应批次与测量结果的检验记录",
-          "en": "An inspection record tied to batches and measurements"
+          "zh": "一张检验记录，分开写测量结果和待决定的处置。",
+          "en": "An inspection sheet separating measurements from decisions still pending."
         },
         "reviewStatus": "ai_reviewed",
         "sourceRoleZh": "五金品质组长"
       },
       {
         "task": {
-          "zh": "自行安排辅助财务工作",
-          "en": "Organize assigned finance-support work"
+          "zh": "自己查出差额，交给谁复核？",
+          "en": "Who reviews a discrepancy you find?"
         },
         "expertTake": {
-          "zh": "这里强调自己安排学习和工作，具体核算、审核与归档仍以协助身份参与。",
-          "en": "The role emphasizes organizing your own learning and work while contributing to accounting, review and filing in a supporting capacity."
+          "zh": "要求里写独立学习，核算、审核和归档前却都写着协助。可以先问清，自己要核到哪一步才交出去。",
+          "en": "The ad asks for independent learning and describes the intern as assisting with accounts, review and filing. Find out where the intern hands the work over."
         },
         "scenario": {
-          "zh": "协助核对一组财务材料时，可以先按清单整理文件、核对记录并标出差异，再把资料和问题一并交给负责复核的人，避免只交一摞未整理的材料。",
-          "en": "When helping check financial records, organize the documents, reconcile the entries and flag discrepancies. Hand over the evidence with the open questions so the reviewer can follow your work."
+          "zh": "准备五张模拟票据，故意放入一个重复编号。对完账，把疑点标在原行旁边，写给复核人看。",
+          "en": "Give two of five sample receipts the same number. Reconcile the entries and leave a note beside the affected row for the reviewer."
         },
         "deliverable": {
-          "zh": "整理后的核对表、差异项与归档材料",
-          "en": "An organized reconciliation, exception list and filing set"
+          "zh": "一张标出重复编号的核对表，附给复核人的留言。",
+          "en": "A reconciliation sheet with the duplicate marked and a note for the reviewer."
         },
         "reviewStatus": "ai_reviewed",
         "sourceRoleZh": "财务实习生"
       },
       {
         "task": {
-          "zh": "推进分配到的案件",
-          "en": "Move assigned cases forward"
+          "zh": "案件分到手后，哪些事自己办？",
+          "en": "What can you decide once a case is assigned?"
         },
         "expertTake": {
-          "zh": "独立办案落在专业处理能力上，案件分配与跨部门配合仍然是工作的一部分。",
-          "en": "Independent case handling concerns professional execution within a workflow that also includes case allocation and cross-department coordination."
+          "zh": "客户资料由公司分配。接下来要联系谁、还缺什么材料，可以自己梳理。是否接受和解条件，广告没有写。",
+          "en": "The firm assigns the accounts. The case manager can identify missing documents and contacts. The ad leaves settlement authority open."
         },
         "scenario": {
-          "zh": "接到一项待处理的催收案件时，可以整理现有材料、沟通记录和待补信息，提出下一步处理方案；涉及诉讼策略或和解条件时，确认决策权限。",
-          "en": "For an assigned recovery case, organize the available documents, contact history and missing information, then propose a next step. Confirm the authority for litigation strategy or settlement terms."
+          "zh": "用一份虚构案卷排出三次联络的时间线，圈出相互矛盾的两处记录，列明下一次沟通前需要谁确认什么。",
+          "en": "Build a timeline of three contacts from a fictional file. Flag two conflicting entries and identify who could resolve each before the next call."
         },
         "deliverable": {
-          "zh": "案件进度记录、材料清单与处理方案",
-          "en": "A case progress record, document checklist and proposed next steps"
+          "zh": "一页案件时间线，列出证据冲突和待补材料。",
+          "en": "A case timeline with conflicting evidence and missing documents marked."
         },
         "reviewStatus": "ai_reviewed",
         "sourceRoleZh": "法务经理"
       }
     ],
     "short": {
-      "zh": "自行推进指定工作，并弄清需要协助或确认的事项。",
-      "en": "Take assigned work forward and clarify where assistance or confirmation is needed."
+      "zh": "零件可以自己检。检出不合格，谁能决定这批货怎么处理？",
+      "en": "You can inspect the parts yourself. Who decides what happens to a batch that fails?"
     }
   },
   "协作": {
@@ -443,68 +443,68 @@ export const keywordContexts: Record<string, KeywordContextEntry> = {
     "examples": [
       {
         "task": {
-          "zh": "让新工艺在现场用起来",
-          "en": "Put a process change into practice"
+          "zh": "看完新工艺说明，现场能照着做吗？",
+          "en": "Can operators follow the revised instructions?"
         },
         "expertTake": {
-          "zh": "协作连接工艺文件、现场操作和培训，让改进后的做法能够被共同理解和执行。",
-          "en": "Collaboration connects process documentation, shop-floor practice and training so an improvement can be understood and used."
+          "zh": "工程师改了工艺文件，操作员最先知道哪一步照着做有困难。培训时收回来的问题，能帮工程师把说明补全。",
+          "en": "An operator trying a revised process can spot gaps the engineer missed. Questions raised in training can guide the next revision."
         },
         "scenario": {
-          "zh": "某道工序更新后，可以和现场使用者逐项核对操作变化，记录试做中不清楚的步骤，再更新说明与培训材料，确认更新后的说明与现场操作一致。",
-          "en": "After a process change, review the changed steps with the people using it, note ambiguities found during a trial and update the instructions and training material to match workable practice."
+          "zh": "把一道熟悉的工序写成五步，请没做过的人只读说明，标出需要猜的地方。按他的疑问改第二版。",
+          "en": "Write five steps for a familiar process. Ask a new reader to mark anything that requires guesswork, then revise those passages."
         },
         "deliverable": {
-          "zh": "修订后的工艺说明、试做反馈与培训材料",
-          "en": "Revised process instructions, trial feedback and training material"
+          "zh": "两版工序说明，保留试读者的问题。",
+          "en": "Two versions of the instructions with the reader’s questions."
         },
         "reviewStatus": "ai_reviewed",
         "sourceRoleZh": "工艺工程师"
       },
       {
         "task": {
-          "zh": "把销售承诺接上交付",
-          "en": "Connect the sales promise to delivery"
+          "zh": "答应客户前，先找谁核实？",
+          "en": "Check the promise with the delivery team"
         },
         "expertTake": {
-          "zh": "机器人销售需要和实施团队配合，把客户承诺转成可以推进的项目事项。",
-          "en": "Robotics sales works with implementation teams to turn customer commitments into specific delivery tasks."
+          "zh": "销售人员知道客户想拿到什么，实施团队知道现场还缺什么。两边对“交付完成”的意思可能不同。",
+          "en": "Sales knows what the customer expects. The installation team knows what the site still needs. They may disagree about when delivery is complete."
         },
         "scenario": {
-          "zh": "客户希望增加一项功能时，可以先整理使用场景，与实施团队核对范围和条件，再把能做、待确认和需调整的内容反馈给客户及内部负责人。",
-          "en": "When a customer requests another feature, capture the use case and check scope and conditions with implementation. Feed back what is feasible, what is unresolved and what needs a revised commitment."
+          "zh": "客户说下周要用设备，报价单只写了到货时间。把送达、安装、试运行拆开，分别写出该向谁确认。",
+          "en": "A customer needs the machine next week. The quote lists only a shipping date. Identify who can confirm delivery, installation and the first test run."
         },
         "deliverable": {
-          "zh": "客户需求、交付范围与待确认事项对照表",
-          "en": "A comparison of customer needs, delivery scope and open issues"
+          "zh": "一份交付时间表，注明各日期由谁确认。",
+          "en": "A delivery schedule naming who can confirm each date."
         },
         "reviewStatus": "ai_reviewed",
         "sourceRoleZh": "机器人销售经理"
       },
       {
         "task": {
-          "zh": "弄清招聘需求和寻访范围",
-          "en": "Clarify hiring needs and the sourcing scope"
+          "zh": "跟用人团队确认该找哪种人",
+          "en": "Agree on whom to approach"
         },
         "expertTake": {
-          "zh": "与用人团队核对需要什么人才，再把需求用于渠道拓展和人才寻访。具体筛选标准怎样确定，还可以继续问。",
-          "en": "Check what talent the hiring team needs, then use that information to develop channels and source candidates. How selection criteria are agreed remains a useful question."
+          "zh": "同一个岗位名下可能有几种工作。用人团队说清第一项任务，招聘人员才知道往哪些团队去找人。",
+          "en": "The same title can cover different work. Knowing the first assignment helps the recruiter decide which teams to search."
         },
         "scenario": {
-          "zh": "用人方希望候选人懂某项技术时，可以追问实际要完成的任务，整理可观察的经验和评估问题，再用候选人案例核对双方对要求的理解。",
-          "en": "If a hiring team asks for expertise in a technology, clarify the work it supports, define observable experience and assessment questions, then use candidate examples to check that both sides mean the same thing."
+          "zh": "找三份模拟简历，分别选出最像和最不像岗位要求的一份。写出判断依据，再列一条需要用人经理决定的分歧。",
+          "en": "Compare three fictional CVs. Identify the strongest and weakest matches, explain why and flag one criterion for the hiring manager to settle."
         },
         "deliverable": {
-          "zh": "招聘需求澄清记录与人才地图",
-          "en": "A hiring-requirements note and talent map"
+          "zh": "三份简历的比较笔记，附一项有分歧的筛选条件。",
+          "en": "A comparison of three CVs and one disputed criterion."
         },
         "reviewStatus": "ai_reviewed",
         "sourceRoleZh": "招聘专家"
       }
     ],
     "short": {
-      "zh": "和相关人员共同完成任务，交清各自需要的信息与材料。",
-      "en": "Work with others and provide the information and materials each person needs."
+      "zh": "销售和客户谈过的交期，实施团队来得及吗？谁在承诺前核实？",
+      "en": "Can the delivery team meet the date sales discussed with the customer? Who checks before a commitment is made?"
     }
   },
   "抗压": {
@@ -512,68 +512,68 @@ export const keywordContexts: Record<string, KeywordContextEntry> = {
     "examples": [
       {
         "task": {
-          "zh": "现场多件事同时接住",
-          "en": "Keep several live tasks moving"
+          "zh": "观众在等答复，下一件样品还没到",
+          "en": "Answer a viewer while the next sample is missing"
         },
         "expertTake": {
-          "zh": "抗压出现在控场、观众回应和物料准备旁边，指向实时互动中不断切换任务的要求。",
-          "en": "Pressure sits beside live-session control, audience responses and prop preparation, pointing to switching between tasks in real time."
+          "zh": "直播没有暂停键。观众要听答复，主播也在等样品。压力有多大，跟现场有没有人能分头处理有关。",
+          "en": "Viewers want an answer while the host waits for a sample. The workload depends partly on who else is available to help."
         },
         "scenario": {
-          "zh": "直播中观众追问商品细节、下一件样品又没准备好时，可以先核对信息，和主播及现场协作者同步处理顺序，把未解答的问题记下来继续跟进。",
-          "en": "If viewers ask product questions while the next sample is not ready, verify the information, coordinate the order of actions with the host and others on site, and keep track of questions still awaiting an answer."
+          "zh": "模拟三十秒直播。有人问尺寸，下一件样品又找不到。写一句给观众的答复和一句给主播的提示，别猜商品信息。",
+          "en": "Rehearse 30 seconds on air. A viewer asks about sizing and the next sample is missing. Draft a reply and a cue for the host without guessing the size."
         },
         "deliverable": {
-          "zh": "直播执行记录与现场问题跟进清单",
-          "en": "A session execution record and follow-up list for live issues"
+          "zh": "一段模拟直播录音，附给主播的简短提示。",
+          "en": "A short rehearsal recording and a cue for the host."
         },
         "reviewStatus": "ai_reviewed",
         "sourceRoleZh": "直播助播"
       },
       {
         "task": {
-          "zh": "紧急招聘里盯住多方进度",
-          "en": "Track dependencies in urgent hiring"
+          "zh": "急着补人，面试官临时改期",
+          "en": "Reschedule an interview for an urgent vacancy"
         },
         "expertTake": {
-          "zh": "招聘时限要靠寻访、面试、谈薪与入职多个步骤配合，推进结果受多方安排影响。",
-          "en": "An urgent hire depends on sourcing, interviews, offer discussions and onboarding, with progress affected by several parties' schedules."
+          "zh": "招聘负责人可以改约面试，候选人什么时候接受报价、能否按期到岗，还取决于其他人。",
+          "en": "The recruiter can rearrange an interview. The candidate’s decision and start date also depend on other people."
         },
         "scenario": {
-          "zh": "候选人和面试官都临时改时间时，可以更新排期、标出会影响入职的节点，并同步可替代安排，向用人团队说明哪些进度已经变化。",
-          "en": "If both the candidate and interviewer change availability, update the schedule, identify the implications for the intended start and communicate alternative arrangements and the changed timeline to the hiring team."
+          "zh": "还有两周要补人，最后一轮面试推迟了三天。重排余下的步骤，标出哪一天再晚就会影响入职。",
+          "en": "There are two weeks to fill a vacancy. The final interview slips by three days. Redraw the timeline and mark the first delay that would affect the start date."
         },
         "deliverable": {
-          "zh": "候选人进度表、排期变更与阻碍事项",
-          "en": "A candidate tracker with scheduling changes and blockers"
+          "zh": "两版面试日程，圈出可能推迟入职的那一步。",
+          "en": "Two interview schedules with the likely delay marked."
         },
         "reviewStatus": "ai_reviewed",
         "sourceRoleZh": "技术招聘负责人"
       },
       {
         "task": {
-          "zh": "把投标节点和需求对清",
-          "en": "Align requirements with the bid schedule"
+          "zh": "投标前加班，哪部分工作在等人答复？",
+          "en": "What is still waiting for an answer before the bid?"
         },
         "expertTake": {
-          "zh": "这例既要求跟进需求评审和研发，也明确提到投标加班，时间安排应单独核实。",
-          "en": "This example combines requirements reviews and development follow-up with explicitly stated bid-related overtime, making the time arrangements a concrete question."
+          "zh": "这里明确写了投标加班。评审还有几项没定、研发能否及时答复，都会影响你怎么安排那几天。",
+          "en": "The ad specifies overtime during bids. Outstanding review decisions and replies from developers can shape those days."
         },
         "scenario": {
-          "zh": "投标前需求还在变化时，可以记录新增内容、依赖的研发答复和材料缺口，提出处理顺序，并在面试中追问这种集中加班的频率与安排。",
-          "en": "If requirements change before a bid, record the additions, the answers needed from development and gaps in the materials, then propose an order of work. Ask how often such overtime occurs and how it is arranged."
+          "zh": "离交标还有两天，三项需求中有一项研发还没确认。标出可以先写的材料、必须等的答复和最迟确认时间。",
+          "en": "Two days before submission, developers have confirmed two of three requirements. Mark what you can draft now, which answer must wait and when you need it."
         },
         "deliverable": {
-          "zh": "需求变更、研发待答与投标材料缺口清单",
-          "en": "A list of requirements changes, development questions and bid-material gaps"
+          "zh": "一份倒排日程，标出还缺的答复和负责人。",
+          "en": "A countdown to submission with pending replies and their owners."
         },
         "reviewStatus": "ai_reviewed",
         "sourceRoleZh": "人力数字化需求分析师"
       }
     ],
     "short": {
-      "zh": "在时限、突发情况或多任务要求下继续处理工作。",
-      "en": "Continue handling work under deadlines, unexpected events or competing demands."
+      "zh": "直播间里几件事一起发生。投标岗则把加班直接写进了广告。",
+      "en": "A livestream brings several demands at once. The bid role explicitly mentions overtime."
     }
   },
   "责任心": {
@@ -581,60 +581,60 @@ export const keywordContexts: Record<string, KeywordContextEntry> = {
     "examples": [
       {
         "task": {
-          "zh": "把货品和交接核对清楚",
-          "en": "Keep stock and handovers clear"
+          "zh": "交班前还有哪件货没对上？",
+          "en": "Which item is still unaccounted for?"
         },
         "expertTake": {
-          "zh": "接待、货品整理、收银和盘点都在职责中，责任心可以具体问到货品差异怎样核对、未结事项怎样交接。",
-          "en": "The duties include service, stock handling, checkout and stocktaking. Responsibility can be clarified through questions about checking stock differences and handing over unfinished work."
+          "zh": "盘点没对上，下一班要知道已经查过哪些地方。只留下一个差额，接手的人还得重新数。",
+          "en": "The next shift needs to know what has already been checked. A discrepancy with no explanation can mean counting everything again."
         },
         "scenario": {
-          "zh": "交班时发现货架数量和记录不一致，可以先核对销售、退换与移位情况，把未查清的差异记进交接单，交给负责核对的人继续处理。",
-          "en": "If shelf stock differs from the record at handover, check sales, returns and stock movements. Put unresolved differences in the handover note for the person responsible for reconciliation."
+          "zh": "系统显示某款外套有五件，货架上只见四件。写张交接条，分开记下你数到的、查过的和还得问的。",
+          "en": "The system lists five coats. You count four on display. Write a handover note separating the count, the checks already made and the open questions."
         },
         "deliverable": {
-          "zh": "货品核对表与未结事项交接单",
-          "en": "A stock check and handover note for unresolved items"
+          "zh": "一张交接条，写清少了哪一件、哪些地方已查过。",
+          "en": "A shift note naming the missing item and the checks made."
         },
         "reviewStatus": "ai_reviewed",
         "sourceRoleZh": "服装门店兼职"
       },
       {
         "task": {
-          "zh": "发布前把内容再核一遍",
-          "en": "Check the details before publication"
+          "zh": "上线前核对两处活动时间",
+          "en": "Compare the event dates before publication"
         },
         "expertTake": {
-          "zh": "这里的责任心有具体落点：活动文案、页面和临时配置需要一致，测试问题要留下记录。",
-          "en": "Responsibility has a concrete object here: campaign copy, pages and temporary configurations need to agree, with test issues recorded."
+          "zh": "活动文案和页面设置可能分两次改。只读文案，容易漏掉按钮实际开放的时间。",
+          "en": "The copy and page settings may be revised separately. Reading the announcement alone can miss when the button actually becomes available."
         },
         "scenario": {
-          "zh": "活动临时改时间时，可以逐项核对页面文案、链接和配置里的日期，检查修改后的展示，再把仍需最终审核的内容交给负责发布的人。",
-          "en": "When an event date changes, check the copy, links and configured dates, inspect the updated display and send anything needing final review to the person responsible for publication."
+          "zh": "文案写周五晚上八点开始，测试页七点就能报名。截两张图，注明复现时间和需要谁确认。",
+          "en": "The announcement says 8 pm on Friday. A test page accepts entries at 7. Capture both screens and note the time and the person who can confirm the intended start."
         },
         "deliverable": {
-          "zh": "上线核对清单、测试记录与待审核项",
-          "en": "A publication checklist, test record and review points"
+          "zh": "两张带时间的截图，附一条给审核人的说明。",
+          "en": "Two timestamped screenshots and a note for the reviewer."
         },
         "reviewStatus": "ai_reviewed",
         "sourceRoleZh": "频道运营实习生"
       },
       {
         "task": {
-          "zh": "跟进区域策略的执行情况",
-          "en": "Track regional strategy implementation"
+          "zh": "经销商收到政策后做了什么？",
+          "en": "What changed after distributors received the policy?"
         },
         "expertTake": {
-          "zh": "渠道责任围绕市场维护、策略落实和政策传达，需要持续记录执行情况与反馈。",
-          "en": "Channel responsibility covers market relationships, strategy execution and policy communication, with ongoing attention to progress and feedback."
+          "zh": "发出通知可以查发送记录。要知道政策有没有执行，还要看经销商怎么处理到手的订单。",
+          "en": "A delivery receipt confirms that the message arrived. An order shows how the distributor interpreted it."
         },
         "scenario": {
-          "zh": "某项区域销售安排没有按计划推进时，可以核对渠道收到的政策、已完成的工作和具体阻碍，整理需要公司确认的事项，再跟踪答复是否传达到位。",
-          "en": "If a regional sales initiative stalls, check what each channel received, what it has done and what is blocking progress. Consolidate questions for the company and track whether the answers reach the channels."
+          "zh": "同一条折扣政策，两家经销商算出不同的价格。把两种算法并排写下来，指出从哪个条件开始算岔了。",
+          "en": "Two distributors calculate different prices under one discount rule. Put their calculations side by side and identify the first point of disagreement."
         },
         "deliverable": {
-          "zh": "渠道执行跟踪表与政策问题答复记录",
-          "en": "A channel execution tracker and policy question log"
+          "zh": "两笔折扣试算，标出第一处算法差异。",
+          "en": "Two discount calculations with the first difference marked."
         },
         "reviewStatus": "ai_reviewed",
         "sourceRoleZh": "区域渠道经理",
@@ -645,8 +645,8 @@ export const keywordContexts: Record<string, KeywordContextEntry> = {
       }
     ],
     "short": {
-      "zh": "核对自己负责的事项，跟进差错与未完成的工作。",
-      "en": "Check the work assigned to you and follow up errors and unfinished tasks."
+      "zh": "货架少一件衣服，活动页写错一个日期。谁来查，又查到哪一步？",
+      "en": "A garment is missing. An event page shows the wrong date. Who follows up, and how far?"
     }
   },
   "适应": {
@@ -654,68 +654,68 @@ export const keywordContexts: Record<string, KeywordContextEntry> = {
     "examples": [
       {
         "task": {
-          "zh": "在工地条件下完成作业",
-          "en": "Work within site conditions"
+          "zh": "到现场后，测量和验收怎么排？",
+          "en": "Plan the order of site checks"
         },
         "expertTake": {
-          "zh": "适应工地对应测量、验收和工序交接，重点是现场条件怎样影响这些工作。",
-          "en": "Adapting to the site concerns measurement, inspection and process handovers under the conditions where those tasks take place."
+          "zh": "广告把测量、材料验收和工序交接放在工地环境里。想知道一天怎么过，可以从最早到场和最晚交接的时间问起。",
+          "en": "The ad places surveying, material checks and handovers on site. Arrival and handover times give a clearer sense of the working day."
         },
         "scenario": {
-          "zh": "现场条件影响材料验收时，可以记录作业条件和未完成的检查项，向负责现场安排的人说明影响，再核对后续验收与工序交接如何衔接。",
-          "en": "If site conditions affect a material inspection, record the conditions and outstanding checks, explain the impact to the person coordinating the site and clarify the inspection and handover arrangements."
+          "zh": "在纸上排一张半天的工作表。材料晚到一小时，圈出哪些检查必须等、哪些事项要通知下一班。",
+          "en": "Sketch half a day on site. A delivery is an hour late. Mark the checks that must wait and what the next shift needs to know."
         },
         "deliverable": {
-          "zh": "现场检查记录与工序交接事项表",
-          "en": "A site inspection record and process-handover list"
+          "zh": "一张标出延误影响的半天作业安排。",
+          "en": "A half-day plan showing which checks the delay affects."
         },
         "reviewStatus": "ai_reviewed",
         "sourceRoleZh": "工程施工员"
       },
       {
         "task": {
-          "zh": "在变化需求里排清先后",
-          "en": "Prioritize changing business requests"
+          "zh": "两个部门同时催，先办哪一件？",
+          "en": "Prioritise competing requests from two teams"
         },
         "expertTake": {
-          "zh": "适应快节奏落在组织与人才工作的多项需求上，需要不断明确先做哪件事。",
-          "en": "Adapting to pace concerns multiple organization and talent requests, with repeated clarification of what should happen first."
+          "zh": "临时需求一多，原有安排就要让出时间。谁有权决定哪件事往后挪，会影响你每天怎么排工作。",
+          "en": "A new request displaces work already scheduled. It matters who can decide which commitment to postpone."
         },
         "scenario": {
-          "zh": "业务团队同时提出招聘与组织调整需求时，可以列出每项的时点、所需信息和依赖，带着冲突去确认优先级，再向各方同步调整后的安排。",
-          "en": "If a team requests hiring support and an organizational change at the same time, list the timing, information and dependencies for each. Take the conflict to a priority discussion and communicate the agreed sequence."
+          "zh": "上午要交人员计划，另一个团队临时约你参加面试。给两个负责人各写一条消息，把改期会耽误的事情说具体。",
+          "en": "A staffing plan is due this morning when another team requests an interview. Draft a message to each lead explaining what would be delayed."
         },
         "deliverable": {
-          "zh": "需求优先级、依赖事项与进度安排",
-          "en": "A prioritized request list with dependencies and timing"
+          "zh": "两条改期消息，注明各自影响的工作。",
+          "en": "Two rescheduling messages showing the consequences of each choice."
         },
         "reviewStatus": "ai_reviewed",
         "sourceRoleZh": "人力业务伙伴"
       },
       {
         "task": {
-          "zh": "把区域工作排进出差行程",
-          "en": "Plan regional work around travel"
+          "zh": "跑几个城市，怎么留出回款跟进时间？",
+          "en": "Fit payment follow-ups around travel"
         },
         "expertTake": {
-          "zh": "适应在这里有明确地点维度：销售、回款和推广活动伴随频繁出差。",
-          "en": "Adaptation has a geographic dimension here: sales, collections and professional promotion involve frequent travel."
+          "zh": "广告点明频繁出差。一次外出要跑哪些城市，回来后有没有时间处理回款，比单问出不出差更有用。",
+          "en": "The ad specifies frequent travel. Ask how many cities a trip covers and when payment follow-ups fit into the week."
         },
         "scenario": {
-          "zh": "同一区域有客户拜访、回款跟进与推广活动时，可以整理地点、预约和所需材料，形成可衔接的行程；具体出差频率和报销条件需另行确认。",
-          "en": "When a region needs customer visits, collection follow-up and promotional activity, organize locations, appointments and materials into a workable itinerary. Confirm the actual travel frequency and expense arrangements separately."
+          "zh": "用两个城市、三次拜访和一笔到期款排一周行程。临时取消一次见面，再标出哪些事仍能按期完成。",
+          "en": "Plan a week with two cities, three visits and one payment due. Cancel a meeting and identify which commitments you can still keep."
         },
         "deliverable": {
-          "zh": "客户事项、行程与拜访后跟进记录",
-          "en": "A client-action itinerary and post-visit follow-up record"
+          "zh": "一份有备选时间的行程，标出回款跟进安排。",
+          "en": "An itinerary with alternative dates and a payment follow-up."
         },
         "reviewStatus": "ai_reviewed",
         "sourceRoleZh": "医疗器械销售代表"
       }
     ],
     "short": {
-      "zh": "根据现场条件、任务变化或出差要求安排工作。",
-      "en": "Arrange work around site conditions, changing tasks or travel requirements."
+      "zh": "工地环境、每天变动的优先顺序、频繁出差，哪一项会改变你的日常安排？",
+      "en": "A construction site, shifting priorities or frequent travel can each change the working day in a different way."
     }
   },
   "目标": {
@@ -723,60 +723,60 @@ export const keywordContexts: Record<string, KeywordContextEntry> = {
     "examples": [
       {
         "task": {
-          "zh": "把护理和销售分别做好",
-          "en": "Deliver care and support product sales"
+          "zh": "做完护理，还要卖出多少产品？",
+          "en": "How do product sales count alongside care?"
         },
         "expertTake": {
-          "zh": "这份工作同时提供护理服务和推荐产品，需要兼顾顾客的服务体验与销售结果。",
-          "en": "The role combines care services with product recommendations, bringing the customer experience and sales results into the same job."
+          "zh": "这份广告明确要求推荐产品、完成销售目标。服务做得好能否抵消销量不足，现有文字回答不了。",
+          "en": "The ad sets a sales target alongside client care. It leaves open how good service is weighed against a shortfall in sales."
         },
         "scenario": {
-          "zh": "顾客做完护理后询问产品，可以说明产品信息，并把服务反馈与购买情况分别记录，便于看清问题出在服务还是销售环节。",
-          "en": "A customer asks about a product after a session. Explain the product information and record service feedback separately from any purchase, so the two parts of the encounter can be reviewed."
+          "zh": "排一周模拟班表，分别记录服务人次和产品销售。挑出服务最多、销量却最低的一天，写下想问店长的一个问题。",
+          "en": "Build a sample week with separate counts for appointments and products sold. Pick the busiest day with the fewest sales and draft a question for the manager."
         },
         "deliverable": {
-          "zh": "服务反馈记录与产品销售记录",
-          "en": "A service-feedback record and a separate product-sales record"
+          "zh": "一张分列服务人次和产品销量的周表。",
+          "en": "A week of appointments alongside product sales."
         },
         "reviewStatus": "ai_reviewed",
         "sourceRoleZh": "足疗技师"
       },
       {
         "task": {
-          "zh": "把多店经营情况放在一起看",
-          "en": "Review performance across stores"
+          "zh": "新店和老店用同一把尺子吗？",
+          "en": "How are new and established stores compared?"
         },
         "expertTake": {
-          "zh": "片区销售、建店和培训都在职责内，需要分别整理各店的经营进展、待办和问题。",
-          "en": "The role covers regional sales, store openings and training. It involves keeping track of each store's progress, outstanding tasks and problems."
+          "zh": "有的门店已经在卖货，有的还在筹备。建店、培训花掉的时间怎么算，会影响你怎么安排跑店。",
+          "en": "Some stores are trading while others are preparing to open. How the company credits training and setup affects how you spend time across sites."
         },
         "scenario": {
-          "zh": "一间店销售下降，另一间店正在筹备开业，可以分别整理销售变化、开店待办和培训缺口，让团队看清哪些事项需要先推进。",
-          "en": "One store has falling sales while another is preparing to open. Separate the sales changes, opening tasks and training gaps so the team can see what needs attention."
+          "zh": "给一家新店和两家老店排三天走访。写清每家店这周要解决的事，以及下周回来能看哪一项变化。",
+          "en": "Plan three days of visits to one new store and two established ones. For each, write down a problem and one change you could check next week."
         },
         "deliverable": {
-          "zh": "片区经营汇总与分店行动清单",
-          "en": "A regional operating review with an action list for each store"
+          "zh": "三家店的走访计划，写明下次各要查什么。",
+          "en": "A visit plan with one follow-up check for each of three stores."
         },
         "reviewStatus": "ai_reviewed",
         "sourceRoleZh": "体验店运营代表"
       },
       {
         "task": {
-          "zh": "把渠道线索推进成融资业务",
-          "en": "Move channel leads toward financing"
+          "zh": "见到厂商和办成一笔业务，各算什么？",
+          "en": "Which stage of a financing deal counts?"
         },
         "expertTake": {
-          "zh": "渠道开发的结果要接到具体客户的融资办理，工作需要衔接厂商、客户信息与业务进度。",
-          "en": "Channel development connects equipment vendors with specific customer financing needs, linking contact information to transaction progress."
+          "zh": "从联系厂商到客户办完融资，中间有好几步。广告写了目标导向，没把哪一步算作个人业绩讲清楚。",
+          "en": "Finding a manufacturer and completing a customer’s financing are separate milestones. The ad leaves individual credit for those stages unclear."
         },
         "scenario": {
-          "zh": "设备厂商转来一个有融资需求的客户，可以先整理需求和已有材料，再跟进缺失信息与办理进展，说明业务目前卡在哪一步。",
-          "en": "An equipment vendor refers a customer seeking financing. Organize the request and available documents, follow up missing information, and show where the transaction currently stands."
+          "zh": "把五条模拟线索分别放到初次联系、材料准备和办理中三个阶段。列出每条线索下一步在等谁。",
+          "en": "Sort five sample leads into first contact, document preparation and processing. Identify whose response each case needs next."
         },
         "deliverable": {
-          "zh": "客户融资需求摘要与业务进度表",
-          "en": "A customer financing brief and a transaction-progress tracker"
+          "zh": "一张业务进度表，区分已做完的事和等人答复的事。",
+          "en": "A list of financing cases with completed steps and pending replies."
         },
         "reviewStatus": "ai_reviewed",
         "sourceRoleZh": "融资渠道经理",
@@ -787,8 +787,8 @@ export const keywordContexts: Record<string, KeywordContextEntry> = {
       }
     ],
     "short": {
-      "zh": "围绕指定结果安排工作，并按约定标准检查进展。",
-      "en": "Organize work around specified results and review progress against agreed criteria."
+      "zh": "有的广告写明要卖产品，有的只写“目标导向”。到底哪一步算业绩？",
+      "en": "One ad specifies product sales. Another asks for a results focus. What will the employer actually count?"
     }
   },
   "服务": {
@@ -796,68 +796,68 @@ export const keywordContexts: Record<string, KeywordContextEntry> = {
     "examples": [
       {
         "task": {
-          "zh": "让设计文件支持现场制造",
-          "en": "Make design information usable in production"
+          "zh": "车间看图有疑问，怎么说明？",
+          "en": "Answer a question from the shop floor"
         },
         "expertTake": {
-          "zh": "这里的服务是把设计与技术说明交给制造环节，使现场能据此理解结构、处理技术问题。",
-          "en": "Here, service means supplying designs and technical explanations that manufacturing teams can use to understand the structure and address technical questions."
+          "zh": "图纸上的一个标注，可能决定车间接下来怎样理解装配要求。问清对方看的版本，才好解释具体位置。",
+          "en": "A single annotation can change how someone reads an assembly instruction. First establish which drawing revision the workshop has."
         },
         "scenario": {
-          "zh": "装配人员发现图纸与现场理解不一致，可以核对相关设计，整理差异和说明，让制造方清楚下一步应依据哪个版本继续沟通。",
-          "en": "An assembly team interprets a drawing differently from the design intent. Check the relevant material and document the discrepancy, making the version under discussion clear to manufacturing."
+          "zh": "拿同一张示意图做两个版本，在一处改动旁加标记。给现场同事写三句话，说明要看哪张图、哪一处，还需要确认什么。",
+          "en": "Mark a change between two versions of a diagram. Write three sentences telling a colleague which revision to use, where to look and what still needs confirmation."
         },
         "deliverable": {
-          "zh": "设计疑问清单与技术说明记录",
-          "en": "A design-query list and a record of technical clarifications"
+          "zh": "两张带版本号的示意图，附给车间的说明。",
+          "en": "Two numbered diagrams and a note for the workshop."
         },
         "reviewStatus": "ai_reviewed",
         "sourceRoleZh": "结构工程师"
       },
       {
         "task": {
-          "zh": "把接待要求教给店员",
-          "en": "Turn service expectations into staff practice"
+          "zh": "带新店员练一次接待",
+          "en": "Coach a new employee through a visit"
         },
         "expertTake": {
-          "zh": "副店长要把消费者体验转成店员可以学习、练习和改进的接待做法。",
-          "en": "The deputy manager translates the desired customer experience into reception practices that staff can learn, rehearse and improve."
+          "zh": "副店长还得把自己的接待经验讲给别人听。观察新人怎样开口、什么时候追问，比说态度要好更容易练习。",
+          "en": "A deputy manager has to teach the work. An opening question and the timing of a follow-up are skills a trainee can practise."
         },
         "scenario": {
-          "zh": "顾客进店后反复等待指引，可以梳理从迎接到介绍产品的步骤，用实际情境带店员演练，再记录哪里仍容易让顾客等候。",
-          "en": "Visitors repeatedly wait for guidance. Map the steps from greeting to product introduction, rehearse a typical encounter with staff, and note where customers are still left waiting."
+          "zh": "来宾说“我先随便看看”。试两种回应，请同伴扮演顾客，说说哪一种给他留了自己体验产品的空间。",
+          "en": "A visitor says, ‘I’m just looking.’ Try two replies. Ask a colleague playing the customer which one left room to explore."
         },
         "deliverable": {
-          "zh": "接待演练清单与服务改进记录",
-          "en": "A service-rehearsal checklist and a record of improvements"
+          "zh": "两段接待对话，附同伴扮演顾客后的反馈。",
+          "en": "Two short dialogues with feedback from the person playing the customer."
         },
         "reviewStatus": "ai_reviewed",
         "sourceRoleZh": "体验店副店长"
       },
       {
         "task": {
-          "zh": "在线协助排障并记录反馈",
-          "en": "Help troubleshoot remotely and record feedback"
+          "zh": "排障结束，客户能正常用了吗？",
+          "en": "Check what the customer can do after a fix"
         },
         "expertTake": {
-          "zh": "售后支持在线协助客户排查故障，并把处理过程和满意度反馈给交付团队。问题是否解决，需要核对处理结果。",
-          "en": "After-sales support helps customers investigate faults remotely and passes the handling record and satisfaction feedback to the delivery team. Whether a fault is resolved needs to be checked."
+          "zh": "故障记录和满意度回答的是两个问题。功能可能恢复了，客户却还在为多次转接耽误的时间不满。",
+          "en": "A fault report and a satisfaction rating capture different things. A feature can work again while a customer remains unhappy about repeated transfers."
         },
         "scenario": {
-          "zh": "海外客户反馈设备无法正常使用，可以先整理现象和排查经过；恢复使用后再记录客户反馈，把尚未解决的问题一并转给交付团队。",
-          "en": "An overseas customer reports that a device is not working properly. Record the symptoms and troubleshooting steps; after use resumes, collect feedback and pass any unresolved issues to delivery."
+          "zh": "写一条模拟记录，故障修好了，客户只给两分。分两行交代修复结果和低分原因，指出后续各要找谁。",
+          "en": "Write up a resolved fault with a two-star rating. Record the technical outcome and the reason for the rating separately. Name the next contact for each."
         },
         "deliverable": {
-          "zh": "故障处理记录与客户反馈摘要",
-          "en": "A troubleshooting record and a customer-feedback summary"
+          "zh": "一条处理记录，分开写故障结果和客户评价。",
+          "en": "A support note with separate entries for the fix and the customer’s rating."
         },
         "reviewStatus": "ai_reviewed",
         "sourceRoleZh": "售后技术支持"
       }
     ],
     "short": {
-      "zh": "回应使用者的需要，完成接待、说明或问题处理。",
-      "en": "Respond to users’ needs through reception, explanation or problem handling."
+      "zh": "结构工程师服务的是制造现场，副店长要教店员接待顾客。谁最先用到你的工作？",
+      "en": "An engineer supports the factory floor. A deputy manager coaches shop staff. Who uses your work first?"
     }
   },
   "逻辑": {
@@ -865,40 +865,40 @@ export const keywordContexts: Record<string, KeywordContextEntry> = {
     "examples": [
       {
         "task": {
-          "zh": "把贸易业务对应到账务规则",
-          "en": "Connect trade transactions to accounting rules"
+          "zh": "沿着一笔外币交易查到账簿",
+          "en": "Trace a foreign currency transaction through the books"
         },
         "expertTake": {
-          "zh": "外贸会计需要把交易、外币金额和往来记录对应起来，理解各项业务怎样进入账务处理。",
-          "en": "A trade accountant connects transactions, foreign-currency amounts and account records, understanding how the underlying business enters the books."
+          "zh": "同一笔业务会在交易单、收款记录和账簿中出现。能不能从一边查回另一边，是检查思路的一种办法。",
+          "en": "A single sale can appear on an invoice, a payment record and a ledger. Try tracing it in both directions."
         },
         "scenario": {
-          "zh": "一笔外币收款与台账金额对不上，可以把相关业务记录、币种和计算依据列在一起，区分是登记差异还是需要进一步核对的事项。",
-          "en": "A foreign-currency receipt does not match the ledger. Bring together the transaction record, currency and calculation basis, distinguishing recording differences from items requiring further checks."
+          "zh": "给一笔模拟出口订单配上两次收款。标明各笔的币种、日期和对应单号，找出还缺哪项记录才能核对余额。",
+          "en": "Match two payments to a fictional export order. Note the currency, date and reference for each. Identify the missing record needed to check the balance."
         },
         "deliverable": {
-          "zh": "外币往来核对表与差异说明",
-          "en": "A foreign-currency reconciliation with explanations of differences"
+          "zh": "一张可按订单号核对的外币收款记录。",
+          "en": "A foreign currency receipt log indexed by order number."
         },
         "reviewStatus": "ai_reviewed",
         "sourceRoleZh": "外贸会计"
       },
       {
         "task": {
-          "zh": "把功能拆成可运行的步骤",
-          "en": "Break a feature into executable steps"
+          "zh": "表单在什么情况下提交失败？",
+          "en": "Find the input that breaks a form"
         },
         "expertTake": {
-          "zh": "软件岗位的逻辑要体现在模块怎样接收输入、处理不同情况并输出结果。",
-          "en": "In software development, reasoning appears in how a module accepts inputs, handles different cases and produces a result."
+          "zh": "同一项功能遇到空值、重复输入或正常输入，结果可能不同。代码里的分支需要能解释这些差别。",
+          "en": "A missing value, a duplicate and a valid entry may each produce a different outcome. Trace each one through the program."
         },
         "scenario": {
-          "zh": "一个表单偶尔提交失败，可以梳理输入、校验和保存的过程，找出哪种情况会中断，再用对应测试确认修改后流程能够走通。",
-          "en": "A form sometimes fails to submit. Trace input, validation and saving to identify the failing case, then test that case to check whether the change fixes the flow."
+          "zh": "做一个只有邮箱地址的报名表。给它空白地址、重复地址和新地址，先写下预期结果，再逐项试。",
+          "en": "Build a one-field sign-up form. Predict what will happen with a blank, a duplicate and a new email address, then try all three."
         },
         "deliverable": {
-          "zh": "功能流程说明与测试用例记录",
-          "en": "A feature-flow description and a set of test-case results"
+          "zh": "三条测试用例，逐条写出预期和实际结果。",
+          "en": "Three test cases with expected and observed results."
         },
         "reviewStatus": "ai_reviewed",
         "sourceRoleZh": "软件开发工程师",
@@ -909,20 +909,20 @@ export const keywordContexts: Record<string, KeywordContextEntry> = {
       },
       {
         "task": {
-          "zh": "把营收变化解释清楚",
-          "en": "Explain changes in revenue"
+          "zh": "客户没少，收入怎么降了？",
+          "en": "Explain a drop in revenue with a steady customer count"
         },
         "expertTake": {
-          "zh": "运营分析需要把客户和营收的变化连接起来，说明异常出在哪里，并提出有依据的改进方向。",
-          "en": "Operations analysis connects changes in customers and revenue, locates the anomaly and develops a supported direction for improvement."
+          "zh": "客户数不变，人均购买次数和每次购买金额仍可能变化。先把两种解释拆开，再看哪一种有记录支持。",
+          "en": "With a stable customer count, purchase frequency and spend per order can still move. Check which change the records support."
         },
         "scenario": {
-          "zh": "营收下滑但客户数没有减少，可以拆看客户购买金额，并检查两期数据是否采用相同的统计范围和计算方法，再整理值得继续追查的客户或业务环节。",
-          "en": "Revenue falls while customer numbers stay steady. Examine spending and the reporting scope, check for changed definitions, then identify customers or activities that warrant further investigation."
+          "zh": "给同样十位客户做两个月的模拟订单。先让下单次数减少，再试着只改每单金额，比较两次收入变化。",
+          "en": "Create two months of orders for the same ten customers. Reduce order frequency in one version and vary only order value in a second. Compare the revenue effects."
         },
         "deliverable": {
-          "zh": "营收变化拆解与待验证原因清单",
-          "en": "A revenue-change breakdown and a list of explanations to test"
+          "zh": "两组模拟订单，标出收入变化分别来自哪里。",
+          "en": "Two sets of orders showing different sources of revenue change."
         },
         "reviewStatus": "ai_reviewed",
         "sourceRoleZh": "运营分析专员",
@@ -933,8 +933,8 @@ export const keywordContexts: Record<string, KeywordContextEntry> = {
       }
     ],
     "short": {
-      "zh": "讲清判断的步骤、依据和条件，让别人能够检查。",
-      "en": "Make the steps, evidence and conditions of a judgment clear enough to check."
+      "zh": "一笔账怎么算，一段程序怎么走，营收为什么变。哪一步最容易被人追问？",
+      "en": "Which step would someone challenge in a calculation, a piece of code or an explanation for falling revenue?"
     }
   },
   "学习": {
@@ -942,68 +942,68 @@ export const keywordContexts: Record<string, KeywordContextEntry> = {
     "examples": [
       {
         "task": {
-          "zh": "边学生产技术边辅助现场",
-          "en": "Learn production techniques through support work"
+          "zh": "跟着学工序，哪一步开始自己做？",
+          "en": "Where does supervised practice begin?"
         },
         "expertTake": {
-          "zh": "生产实习把技术学习与现场辅助放在一起，需要把学到的要求用于当下的生产和整理工作。",
-          "en": "This internship combines technical learning with production support, applying what is learned to current shop-floor tasks and workplace organization."
+          "zh": "学习技术和辅助生产写在同一份职责里。看看带教安排里有没有时间让你试做、提问、再做一遍。",
+          "en": "The role combines training with production support. Find out when a supervisor can demonstrate a task, watch you try it and answer questions."
         },
         "scenario": {
-          "zh": "刚接触一道生产工序时，可以先记录操作步骤和注意事项，再对照辅助任务整理疑问；同时确认由谁答疑、哪些操作需要指导后才能进行。",
-          "en": "When introduced to a production step, note the procedure and points requiring attention. Compare those notes with the support task, then ask who can answer questions and which operations require guidance first."
+          "zh": "选一道熟悉的装配步骤，画出操作顺序。圈出第一次接触时最容易弄错的地方，列一条要请带教人示范的问题。",
+          "en": "Sketch the sequence of a familiar assembly task. Mark the step a newcomer might misread and write one request for a demonstration."
         },
         "deliverable": {
-          "zh": "工序学习记录与现场问题清单",
-          "en": "A process-learning log and a list of shop-floor questions"
+          "zh": "一张带疑问标记的工序图。",
+          "en": "A process sketch with questions marked at the relevant steps."
         },
         "reviewStatus": "ai_reviewed",
         "sourceRoleZh": "生产实习生"
       },
       {
         "task": {
-          "zh": "把新方法用进品牌设计",
-          "en": "Apply new methods to brand design"
+          "zh": "新方法让两版设计差在哪里？",
+          "en": "Show what a new design method changed"
         },
         "expertTake": {
-          "zh": "设计经理的学习要服务于视觉体系与传播制作，让方法更新在具体作品上体现出来。",
-          "en": "For a design manager, learning supports the visual system and communications work, with updated methods demonstrated through actual designs."
+          "zh": "广告要求持续改进工作方法。拿同一品牌的两版作品比较，别人就能看出你改了哪个决定。",
+          "en": "The employer asks for improvements in working methods. Two versions of a design for the same brand can show which decision changed."
         },
         "scenario": {
-          "zh": "同一品牌在不同渠道的画面不够统一，可以对照现有作品找出差异，试做一组新版样稿，并说明新方法改善了哪些表达问题。",
-          "en": "A brand looks inconsistent across channels. Compare existing work, identify the differences, and produce a revised sample set that shows what the new approach improves."
+          "zh": "挑一张海报和一张手机封面，用同一套字体层级重做。把前后两版并排放，指出读者先看到的信息变了没有。",
+          "en": "Redesign a poster and a mobile cover with the same type hierarchy. Put the versions side by side and check which information gets read first."
         },
         "deliverable": {
-          "zh": "视觉对照样稿与方法改进说明",
-          "en": "Comparative visual samples and an explanation of the revised approach"
+          "zh": "同一组素材修改前后的样稿，附一段设计说明。",
+          "en": "Before-and-after layouts with a short design rationale."
         },
         "reviewStatus": "ai_reviewed",
         "sourceRoleZh": "品牌设计经理"
       },
       {
         "task": {
-          "zh": "学懂业务，再向候选人说明",
-          "en": "Understand the business before explaining the role"
+          "zh": "学懂业务，再给候选人讲清第一项任务",
+          "en": "Explain the first assignment to a candidate"
         },
         "expertTake": {
-          "zh": "招聘专员需要把业务知识转成能理解岗位、沟通候选人的内容，并用于海内外招聘。",
-          "en": "The recruiter turns business knowledge into an understanding of roles and explanations that can be used with candidates in domestic and overseas hiring."
+          "zh": "招聘专员要学的是所招团队具体做什么。广告另写了英语口语测试，可以问测试会不会用到实际岗位介绍。",
+          "en": "The recruiter needs to understand the hiring team’s work. The ad also mentions a spoken English test. Check whether it includes a role briefing."
         },
         "scenario": {
-          "zh": "接到一个陌生业务的岗位后，可以先整理产品、团队和工作任务，再把不懂的术语列给用人方确认，形成能向候选人讲清楚的介绍。",
-          "en": "For an unfamiliar business role, outline the product, team and tasks. Take unclear terms back to the hiring team, then prepare an explanation a candidate can understand."
+          "zh": "选一份陌生行业的广告，先列出三个看不懂的词。查清后，用一分钟英语向候选人介绍入职第一周可能接到的任务。",
+          "en": "Take a vacancy in an unfamiliar industry. Look up three terms, then give a one-minute briefing in English on a possible first assignment."
         },
         "deliverable": {
-          "zh": "岗位业务说明与候选人沟通提纲",
-          "en": "A role-and-business brief with a candidate-conversation outline"
+          "zh": "一段英文岗位介绍和三条术语笔记。",
+          "en": "A short role briefing in English and notes on three terms."
         },
         "reviewStatus": "ai_reviewed",
         "sourceRoleZh": "海外招聘专员"
       }
     ],
     "short": {
-      "zh": "掌握当前任务所需的知识与方法，并用于具体工作。",
-      "en": "Acquire the knowledge and methods needed for current tasks and use them at work."
+      "zh": "实习生学一道工序，设计经理试一种新方法。学完以后，谁能看出变化？",
+      "en": "An intern learns a process. A design manager tries a new technique. Who can tell what changed?"
     }
   },
   "统筹": {
@@ -1011,68 +1011,68 @@ export const keywordContexts: Record<string, KeywordContextEntry> = {
     "examples": [
       {
         "task": {
-          "zh": "让各道工序对齐颜色要求",
-          "en": "Keep production stages aligned on colour"
+          "zh": "首样定了色，后面哪一步开始偏？",
+          "en": "Track a colour change back to a stage in production"
         },
         "expertTake": {
-          "zh": "染色工程师需要贯通首样批色、过程监控与调整，让颜色要求在生产过程中持续可检查。",
-          "en": "The dyeing engineer connects initial sample approval, process monitoring and adjustments so colour requirements remain checkable throughout production."
+          "zh": "首样定下参照色，后面每道工序都可能出现变化。按先后留下对照，才看得到偏差从哪一步开始。",
+          "en": "The approved sample gives a reference colour. A comparison at successive stages can reveal when a shade first began to drift."
         },
         "scenario": {
-          "zh": "首样与后续批次出现色差时，可以整理各阶段样品和过程记录，标出差异从哪里出现，再跟进相关调整后颜色是否达到要求。",
-          "en": "Later batches differ in colour from the initial sample. Compare samples and process records to locate where the difference emerged, then check the colour after the relevant adjustments."
+          "zh": "拿一张标准色卡和三张模拟色样，按工序排开。标出第一处明显差异，列出判断原因前还要回查的记录。",
+          "en": "Arrange three sample swatches beside a reference in process order. Mark the first visible difference and list the records needed to investigate it."
         },
         "deliverable": {
-          "zh": "颜色监控记录与调整跟踪表",
-          "en": "A colour-monitoring record and an adjustment tracker"
+          "zh": "一页按工序排列的色样对照。",
+          "en": "A sequence of swatches labelled by stage."
         },
         "reviewStatus": "ai_reviewed",
         "sourceRoleZh": "染色工程师"
       },
       {
         "task": {
-          "zh": "把项目和外部协作排在一起",
-          "en": "Coordinate projects and external commitments"
+          "zh": "交付和对外活动撞期，哪件事能挪？",
+          "en": "Resolve a clash between delivery and a public event"
         },
         "expertTake": {
-          "zh": "区域项目经理同时处理项目交付和政企协作，需要把不同事项的节点、依赖与进展理清。",
-          "en": "The regional manager handles both project delivery and government or enterprise relationships, organizing milestones, dependencies and progress across these commitments."
+          "zh": "项目交付和政企活动共用一个人的时间。要改其中一项，先看外部单位和内部团队各要多久才能重新安排。",
+          "en": "Delivery work and external events compete for the manager’s time. Moving either may involve different lead times for partners and internal teams."
         },
         "scenario": {
-          "zh": "一个项目等交付材料，另一个项目要准备对接活动，可以列清两边的节点、待办和所需协作，把时间冲突及影响范围提交讨论。",
-          "en": "One project needs delivery materials while another is preparing a stakeholder event. List the milestones, tasks and coordination needed, then bring scheduling conflicts and their consequences into discussion."
+          "zh": "把一次验收和一场对外活动排在同一天。列出两种改期办法，各写清要等谁回复、会耽误哪件事。",
+          "en": "Schedule a handover and an external event for the same day. Draft two alternatives and list the replies and delays each would involve."
         },
         "deliverable": {
-          "zh": "多项目进度表与协作事项清单",
-          "en": "A multi-project schedule and a list of coordination tasks"
+          "zh": "两种改期方案，列出受影响的人和事。",
+          "en": "Two revised schedules showing who and what each change affects."
         },
         "reviewStatus": "ai_reviewed",
         "sourceRoleZh": "区域项目经理"
       },
       {
         "task": {
-          "zh": "让美术资源对应项目优先级",
-          "en": "Match art resources to project priorities"
+          "zh": "两个项目都缺原画师，先给谁排？",
+          "en": "Allocate a concept artist between competing projects"
         },
         "expertTake": {
-          "zh": "美术资源管理要把内部人才、外包能力和项目需求放在一起，为资源调度建立可比较的依据。",
-          "en": "Art-resource management brings together internal talent, outsourcing capacity and project needs to provide a basis for comparing allocation options."
+          "zh": "这里要建立分配人手的先后规则。同一名画师被两个项目看中时，负责人得能说明先排谁的理由。",
+          "en": "The job includes setting priorities for staffing. When two projects request the same artist, the manager needs a reason for the order chosen."
         },
         "scenario": {
-          "zh": "两个项目同时需要同类美术能力，可以先整理需求时间、工作量和可用人选，再列出不同安排的影响，供资源调度时讨论取舍。",
-          "en": "Two projects need the same art specialization. Gather timing, workload and available talent, then show how different assignments would affect each project so the trade-offs can be discussed."
+          "zh": "甲项目下周交第一版，乙项目三天后要改稿。用一名内部画师和一家外包团队排一周，注明哪件事推迟会影响别人。",
+          "en": "One project needs a first draft next week and another needs revisions in three days. Schedule one artist and one external studio. Mark the work others depend on."
         },
         "deliverable": {
-          "zh": "美术需求排期与资源调配方案",
-          "en": "An art-demand schedule and resource-allocation options"
+          "zh": "一份美术排期，写清先做哪一件和理由。",
+          "en": "An art schedule with a reason for the first booking."
         },
         "reviewStatus": "ai_reviewed",
         "sourceRoleZh": "游戏美术资源经理"
       }
     ],
     "short": {
-      "zh": "把多个工序、项目或资源需求排出可执行的安排。",
-      "en": "Organize stages, projects or resource needs into a workable schedule."
+      "zh": "染色工程师盯的是同一批布的颜色，美术经理要排的是几个项目的人手。",
+      "en": "A dyeing engineer tracks colour through production. An art manager allocates people across projects."
     }
   },
   "主动": {
@@ -1080,68 +1080,68 @@ export const keywordContexts: Record<string, KeywordContextEntry> = {
     "examples": [
       {
         "task": {
-          "zh": "主动收集渠道和客户反馈",
-          "en": "Gather channel and customer feedback"
+          "zh": "去哪里听到客户没主动说的意见？",
+          "en": "Seek out feedback from customers and partners"
         },
         "expertTake": {
-          "zh": "主动落实在接触渠道、收集市场信息和客户反馈。收集之后交给谁、怎样处理，需要把后续步骤问清。",
-          "en": "Initiative involves contacting channels and collecting market information and customer feedback. Ask who receives that information and what happens next."
+          "zh": "广告写了收集意见，没说收到意见后由谁改产品。了解反馈交到谁手里，才看得出这件事做到哪里算完。",
+          "en": "The ad asks for feedback. Find out who receives it and who can change the product in response."
         },
         "scenario": {
-          "zh": "渠道反复提到客户看不懂某项产品说明，可以整理具体疑问与出现情境，汇总给业务团队，跟进是否需要补充解释材料。",
-          "en": "Channel contacts repeatedly report that customers struggle with part of a product explanation. Gather the actual questions and contexts, share them with the business team, and follow up on explanatory material."
+          "zh": "用同一条客户意见，分别写一条给渠道同事的核实问题和一条给产品团队的说明。把客户说过的话跟自己的猜想分开。",
+          "en": "Turn a customer comment into a question for a partner and a note for the product team. Keep the customer’s words separate from your interpretation."
         },
         "deliverable": {
-          "zh": "渠道反馈摘要与问题跟进记录",
-          "en": "A channel-feedback summary and an issue-follow-up log"
+          "zh": "一条原始意见和两段写给不同同事的消息。",
+          "en": "One customer comment and two messages for different teams."
         },
         "reviewStatus": "ai_reviewed",
         "sourceRoleZh": "金融渠道经理"
       },
       {
         "task": {
-          "zh": "围绕购车需求持续跟进",
-          "en": "Follow through on a customer’s buying needs"
+          "zh": "试驾结束，下一通电话问什么？",
+          "en": "Plan the call after a test drive"
         },
         "expertTake": {
-          "zh": "汽车销售的主动需要围绕客户需求推进咨询和后续联系，并与实际销售流程衔接。",
-          "en": "In car sales, initiative means moving the conversation and follow-up forward around the customer’s needs within the sales process."
+          "zh": "售前咨询和长期跟进都写进了职责。公司有没有现成名单，哪次跟进能算进提成，还得另问。",
+          "en": "The role covers initial enquiries and later contact. The source of leads and the rules for crediting a sale remain open questions."
         },
         "scenario": {
-          "zh": "客户看过车后仍在比较，可以整理其用途、关注点和未解答的问题，约定下一次沟通内容，再记录后续反馈和需求变化。",
-          "en": "After a visit, a customer is still comparing cars. Record their intended use, priorities and unanswered questions, agree on the next conversation, and update the notes as their needs become clearer."
+          "zh": "一位顾客关心车位够不够宽，另一位在意每月开支。给两人各写一条回访消息，说明准备替他核实什么。",
+          "en": "One buyer worries about parking space, another about monthly costs. Draft a follow-up for each, naming the detail you will verify."
         },
         "deliverable": {
-          "zh": "客户需求记录与后续跟进清单",
-          "en": "A customer-needs record and a follow-up list"
+          "zh": "两条试驾后的回访消息。",
+          "en": "Two follow-up messages after a test drive."
         },
         "reviewStatus": "ai_reviewed",
         "sourceRoleZh": "汽车销售"
       },
       {
         "task": {
-          "zh": "提前发现订单卡点并反馈",
-          "en": "Flag order problems before they escalate"
+          "zh": "订单可能晚发，什么时候报？",
+          "en": "Flag a shipment that may run late"
         },
         "expertTake": {
-          "zh": "跟单岗位的主动，是在订单、出货和回款之间持续检查进展，把问题及时送到相关处理环节。",
-          "en": "For an order coordinator, initiative means monitoring orders, dispatch and payments, then getting emerging problems to the relevant part of the process."
+          "zh": "一笔订单从接单到回款，可能在好几个地方停下来。客户问之前看出哪一步晚了，处理的人就多一点时间。",
+          "en": "An order can stall between booking and payment. Flagging a missed step early gives the person handling it time to respond."
         },
         "scenario": {
-          "zh": "发现出货信息与客户约定不一致时，可以先核对订单和当前进展，再把差异及可能影响反馈出去，持续记录后续处理与客户回复。",
-          "en": "Dispatch information differs from the customer agreement. Check the order and current progress, report the discrepancy and its potential impact, then track the response and the customer’s reply."
+          "zh": "订单周五要发，周四下午还缺一项确认。写三行说明当前进度、可能受影响的时间和你需要谁答复。",
+          "en": "An order due to ship on Friday still lacks confirmation on Thursday. Write three lines covering its status, the date at risk and whose answer you need."
         },
         "deliverable": {
-          "zh": "订单异常清单与客户沟通记录",
-          "en": "An order-exception list and a customer-communication log"
+          "zh": "一条能让收件人直接答复的订单提醒。",
+          "en": "An order alert with a specific request for a reply."
         },
         "reviewStatus": "ai_reviewed",
         "sourceRoleZh": "客户跟单专员"
       }
     ],
     "short": {
-      "zh": "及时发现需要处理的事项，跟进或向相关人员反馈。",
-      "en": "Notice matters that need attention, follow up or inform the relevant people."
+      "zh": "销售要先联系客户。跟单员可能已经有订单，要抢在发货出问题前开口。",
+      "en": "A salesperson starts a conversation. An order coordinator may need to raise a delay before the customer calls."
     }
   },
   "英语": {
@@ -1149,68 +1149,68 @@ export const keywordContexts: Record<string, KeywordContextEntry> = {
     "examples": [
       {
         "task": {
-          "zh": "把注册要求读懂并回应清楚",
-          "en": "Understand and respond to registration requirements"
+          "zh": "读懂审核意见，回信说明补哪些材料",
+          "en": "Respond to a request for registration documents"
         },
         "expertTake": {
-          "zh": "海外注册需要用英语读专业要求、组织申报材料，并与审核机构和客户说明相关问题。",
-          "en": "Overseas registration uses English to read technical requirements, organize submission materials and discuss related questions with reviewers and customers."
+          "zh": "审核机构关心每一条要求能在哪份文件里找到。英文回复写清材料名称和位置，对方才能接着审。",
+          "en": "A reviewer needs to match each requirement to a document. A precise title and page reference can save a further exchange."
         },
         "scenario": {
-          "zh": "审核方要求补充一项材料时，可以读清问题指向，找到已有资料中的对应部分，整理待补内容，再写明准备回应的要点。",
-          "en": "A reviewer requests additional material. Identify precisely what is being asked, locate the relevant existing information, list what is missing, and draft the points the response needs to cover."
+          "zh": "用一份公开的英文材料清单，挑三项写成模拟回信。两项注明附件和页码，另一项说明还差什么。",
+          "en": "Choose three items from a public checklist. Draft a reply with file names and page references for two and identify what is missing for the third."
         },
         "deliverable": {
-          "zh": "补充材料清单与英文回应提纲",
-          "en": "A supplemental-material checklist and an English response outline"
+          "zh": "一封模拟英文回信，附材料索引。",
+          "en": "A sample reply in English with an index of supporting documents."
         },
         "reviewStatus": "ai_reviewed",
         "sourceRoleZh": "医疗器械海外注册"
       },
       {
         "task": {
-          "zh": "读技术资料，写清测试问题",
-          "en": "Read technical material and document test issues"
+          "zh": "用英文写出故障重现步骤",
+          "en": "Write steps to reproduce a fault in English"
         },
         "expertTake": {
-          "zh": "系统工程师的英语读写要能支持技术文档、测试用例和问题说明，使技术信息准确传递。",
-          "en": "English reading and writing support technical documentation, test cases and issue explanations, allowing technical information to be communicated accurately."
+          "zh": "广告把英语读写和技术文档放在一起。看一位没参加测试的同事能否照说明重现问题，就能检验有没有写清楚。",
+          "en": "The role calls for written English alongside technical documentation. A colleague who missed the test should be able to reproduce a problem from the notes."
         },
         "scenario": {
-          "zh": "阅读一段英文接口说明后，可以把关键限制写进测试用例；若测试失败，再用清楚的英文描述输入条件、复现步骤和观察到的结果。",
-          "en": "After reading an English interface specification, carry its key constraints into a test case. If the test fails, describe the inputs, reproduction steps and observed result clearly in English."
+          "zh": "挑一个无敏感信息的软件小故障，用英文写环境、三步操作和实际结果。请同伴试一次，记下他停下来问你的地方。",
+          "en": "Document a harmless software glitch in English. Give the environment, three steps and the observed result. Note where a reader needs help."
         },
         "deliverable": {
-          "zh": "英文测试用例与问题复现说明",
-          "en": "English test cases and an issue-reproduction note"
+          "zh": "一份英文复现说明和同伴试用后的修改记录。",
+          "en": "Reproduction steps in English with edits from a trial run."
         },
         "reviewStatus": "ai_reviewed",
         "sourceRoleZh": "自动驾驶系统工程师"
       },
       {
         "task": {
-          "zh": "用英语谈条件并核对履约",
-          "en": "Discuss terms and check fulfilment in English"
+          "zh": "谈完价格，写清运费由谁付",
+          "en": "Confirm who pays freight after negotiations"
         },
         "expertTake": {
-          "zh": "海外采购把英语用于询价、谈判和物流对账，需要把口头沟通落成可核对的商务信息。",
-          "en": "Overseas procurement uses English for quotations, negotiations and logistics reconciliation, translating conversations into business information that can be checked."
+          "zh": "谈价时一句“含运费”，到了对账时还要知道含到哪一站。采购的英语既用来谈条件，也用来留下核对依据。",
+          "en": "A price may include freight only as far as a particular destination. The buyer needs a written record clear enough to check against the invoice."
         },
         "scenario": {
-          "zh": "供应商报价与后来提供的运输费用不一致，可以把报价条件、货物信息和费用项列清，再用英语逐项询问并记录对方确认的内容。",
-          "en": "A supplier’s quotation differs from the subsequent freight charges. Set out the quoted terms, shipment information and charges, then query each item in English and record the supplier’s clarification."
+          "zh": "拿两份虚构英文报价，一份含运费，一份另计。回一封短邮件，把还要确认的费用和到货日逐项写清。",
+          "en": "Compare two fictional quotes, one including freight and one excluding it. Write a short email confirming outstanding charges and the delivery date."
         },
         "deliverable": {
-          "zh": "英文询价记录与费用核对表",
-          "en": "An English quotation record and a cost-reconciliation sheet"
+          "zh": "两份报价对照和一封英文询价邮件。",
+          "en": "A quote comparison and a pricing enquiry in English."
         },
         "reviewStatus": "ai_reviewed",
         "sourceRoleZh": "海外采购工程师"
       }
     ],
     "short": {
-      "zh": "用英语完成岗位涉及的阅读、写作或交流任务。",
-      "en": "Use English for the reading, writing or conversations required by the role."
+      "zh": "读懂一条法规，写一份故障说明，跟供应商谈交期。你最常做哪一件？",
+      "en": "Will you spend most of your time reading regulations, documenting faults or negotiating delivery dates?"
     }
   },
   "严谨": {
@@ -1218,68 +1218,68 @@ export const keywordContexts: Record<string, KeywordContextEntry> = {
     "examples": [
       {
         "task": {
-          "zh": "让每次试样都有迹可查",
-          "en": "Make each sample trial traceable"
+          "zh": "下一次试样，能找到上次改的地方吗？",
+          "en": "Trace a change between sample runs"
         },
         "expertTake": {
-          "zh": "工艺工程师需要把样品变化、过程数据与客户技术档案对应起来，方便后续核对和继续调整。",
-          "en": "The process engineer connects sample changes, process data and customer technical records so subsequent checks and adjustments have a traceable basis."
+          "zh": "样品编号能把配方、试做条件和结果连起来。只留最后一版，试样失败时就很难判断哪次改动有影响。",
+          "en": "Sample IDs connect formulations, conditions and results. Keeping earlier versions helps a colleague investigate why a trial failed."
         },
         "scenario": {
-          "zh": "调整工艺后样品表现发生变化，可以保留调整前后的参数、样品标识和观察结果，避免下一轮只记得效果，却找不到对应做法。",
-          "en": "A process adjustment changes a sample’s performance. Retain the before-and-after parameters, sample identifiers and observations so the next trial can connect the result to the method used."
+          "zh": "给三次模拟试样编号。第二次只改一项条件，第三次改回去。请同伴从记录找出哪一项变过、对应哪次结果。",
+          "en": "Label three mock trials. Change one condition for the second and restore it for the third. Ask a reader to match the change to the results."
         },
         "deliverable": {
-          "zh": "试样参数对照与技术档案更新",
-          "en": "A trial-parameter comparison and updated technical records"
+          "zh": "三次试样记录，标出唯一改过的条件。",
+          "en": "Three trial records with the changed condition marked."
         },
         "reviewStatus": "ai_reviewed",
         "sourceRoleZh": "涂料工艺工程师"
       },
       {
         "task": {
-          "zh": "让采购单据和约定一致",
-          "en": "Keep purchasing records aligned with agreed terms"
+          "zh": "合同改了，采购单里还是旧日期吗？",
+          "en": "Check a revised contract against the purchase order"
         },
         "expertTake": {
-          "zh": "采购中的严谨，要把供应商条件、合同和系统流程相互核对，减少同一事项出现不同版本。",
-          "en": "Rigor in procurement means checking supplier terms, contracts and system records against one another so the same commitment is represented consistently."
+          "zh": "合同、订单和系统里可能各有一份交货日。有人改了一处，另两处就值得再核一次。",
+          "en": "The contract, purchase order and buying system can each hold a delivery date. A change to one calls for a check of the others."
         },
         "scenario": {
-          "zh": "供应商改了交期，但采购系统仍是旧日期，可以核对双方确认的内容，标出哪些合同或订单记录需要同步，留下变更的依据。",
-          "en": "A supplier changes the delivery date while the purchasing system still shows the old one. Check what was confirmed, identify the affected contract or order records, and retain the basis for the change."
+          "zh": "做一份模拟合同和一张采购单。供应商改了交期，又发来新版报价。用颜色标出要复核的字段，保留最初那版。",
+          "en": "Make a sample contract and order. The supplier changes the date and revises the quote. Keep the first versions and mark the fields that need review."
         },
         "deliverable": {
-          "zh": "采购变更核对表与确认记录",
-          "en": "A purchasing-change checklist and confirmation record"
+          "zh": "一份带版本号的合同和采购单对照。",
+          "en": "A comparison of the contract and order with revision numbers."
         },
         "reviewStatus": "ai_reviewed",
         "sourceRoleZh": "采购主管"
       },
       {
         "task": {
-          "zh": "让报表数字能追溯到依据",
-          "en": "Make reported figures traceable to their basis"
+          "zh": "沿着报表数字找回原始凭据",
+          "en": "Trace a reported figure to its supporting records"
         },
         "expertTake": {
-          "zh": "总账工作需要把成本、合并报表和相关资料连起来，让复核人员能追查数字及调整的来由。",
-          "en": "General-ledger work connects costs, consolidated statements and supporting material so reviewers can trace reported figures and adjustments."
+          "zh": "审计同事拿到的是合并后的数字。他要能顺着调整记录，找到每一次增减的原因。",
+          "en": "An auditor sees the consolidated figure. The adjustment records should explain each change that produced it."
         },
         "scenario": {
-          "zh": "合并报表出现一项难以解释的差额，可以回到明细和调整记录逐项核对，整理差异来源及待确认事项，供后续复核处理。",
-          "en": "An unexplained difference appears in a consolidated statement. Work back through the details and adjustment records, then document the sources of the difference and the items still requiring review."
+          "zh": "做两张模拟成本表，合并时加入一笔调整。从最后的总额往回查，在每一步旁边写下依据和原表行号。",
+          "en": "Combine two sample cost sheets with one adjustment. Work back from the total and give the source row and reason for each step."
         },
         "deliverable": {
-          "zh": "报表勾稽核对表与调整说明",
-          "en": "A statement-reconciliation worksheet and adjustment notes"
+          "zh": "一张从合计数追到明细行的核对底稿。",
+          "en": "A working paper linking the total to individual entries."
         },
         "reviewStatus": "ai_reviewed",
         "sourceRoleZh": "总账会计"
       }
     ],
     "short": {
-      "zh": "核对关键细节并保留依据，让错误和修改能够追查。",
-      "en": "Check important details and retain evidence so errors and revisions can be traced."
+      "zh": "样品改过配方，合同改过交期，报表调过数字。下一位复核的人能查回去吗？",
+      "en": "Can a reviewer trace a changed formula, a revised delivery date or an adjusted figure back to its source?"
     }
   },
   "闭环": {
@@ -1287,60 +1287,60 @@ export const keywordContexts: Record<string, KeywordContextEntry> = {
     "examples": [
       {
         "task": {
-          "zh": "跟进异常，直到结果可核对",
-          "en": "Follow a production issue through to a checkable result"
+          "zh": "记下故障后，下一班还遇到了吗？",
+          "en": "Check whether the next shift saw the same fault"
         },
         "expertTake": {
-          "zh": "班组长要把生产异常从记录带到改善跟进，让问题的后续处理和结果能够被核对。",
-          "en": "The shift lead carries a production issue from its initial record into improvement follow-up, keeping the response and eventual result available for checking."
+          "zh": "记录异常只是第一步。后面谁跟进、拿什么判断改动有没有用，决定班组长要追到什么时候。",
+          "en": "Recording an incident starts the work. The person assigned to follow it up needs to know what evidence will count as a resolution."
         },
         "scenario": {
-          "zh": "生产中反复出现同类异常，可以先整理发生环节和处理记录，跟进改善事项，再对照后续记录检查问题是否仍在重复出现。",
-          "en": "The same problem recurs in production. Gather where it occurs and how it has been handled, follow the improvement actions, then check later records to see whether it continues to recur."
+          "zh": "选一项模拟故障，写下第一次发现的时间和现象。下一班没再报错，列出还要查哪些记录才知道机器确实运行过。",
+          "en": "Describe a fault and when it appeared. The next shift reports no recurrence. Identify the records that would tell you whether the machine ran."
         },
         "deliverable": {
-          "zh": "生产异常记录与改善跟踪表",
-          "en": "A production-issue record and improvement tracker"
+          "zh": "一条异常记录，附下一班需要核实的事项。",
+          "en": "An incident record with checks for the next shift."
         },
         "reviewStatus": "ai_reviewed",
         "sourceRoleZh": "生产班组长"
       },
       {
         "task": {
-          "zh": "把现场失败变成改进线索",
-          "en": "Turn field failures into useful model feedback"
+          "zh": "把一次人工接管讲给模型团队听",
+          "en": "Explain a human takeover to the model team"
         },
         "expertTake": {
-          "zh": "AI 交付运营要把接管和失败案例整理成模型团队能够定位的问题，再跟进后续表现。",
-          "en": "AI delivery operations organizes interventions and failures into problems the model team can investigate, then follows subsequent performance."
+          "zh": "接管率告诉你人接手了多少次。要找出模型哪里需要改，还得看接管前系统做了什么、人随后改了哪一步。",
+          "en": "The takeover rate counts interventions. Developers also need the last action taken by the system and what the operator changed."
         },
         "scenario": {
-          "zh": "现场同一类任务多次需要人工接管，可以整理任务条件、失败表现和接管原因，将相似案例放在一起，便于模型团队检查改进方向。",
-          "en": "A type of field task repeatedly needs human intervention. Collect the task conditions, failure behaviour and reason for intervention, then group similar cases for the model team to investigate."
+          "zh": "写三条模拟任务记录，其中一条由人接手。标出接手前最后一个动作，再写出改版后要重试的那一步。",
+          "en": "Draft three task logs with one human intervention. Mark the last automated action and specify what to retest in the next version."
         },
         "deliverable": {
-          "zh": "任务失败案例集与模型改进需求摘要",
-          "en": "A task-failure case set and a model-improvement brief"
+          "zh": "一份接管前后步骤对照和一条复测用例。",
+          "en": "A before-and-after record of the intervention and a test case."
         },
         "reviewStatus": "ai_reviewed",
         "sourceRoleZh": "AI 交付技术运营"
       },
       {
         "task": {
-          "zh": "按数据闭环需求改进压缩规格",
-          "en": "Improve compression specifications for the data cycle"
+          "zh": "压缩后，还留下了哪些有用的画面？",
+          "en": "Check what survives video compression"
         },
         "expertTake": {
-          "zh": "算法工程师要把数据回路的需求转成压缩规格，并同时检查功耗、性能和面积约束。",
-          "en": "The algorithm engineer translates data-cycle needs into compression specifications while checking power, performance and area constraints."
+          "zh": "这里讲的是自动驾驶数据怎样回到后续处理环节。压缩规格要考虑画面能否用，也要顾及功耗、性能和芯片面积。",
+          "en": "The role concerns video in an autonomous driving data pipeline. Useful detail must survive compression within power, performance and silicon area limits."
         },
         "scenario": {
-          "zh": "某种压缩设置减少了数据量，却丢失后续使用需要的画面信息，可以比较不同设置的保留效果和资源开销，说明可选方案的取舍。",
-          "en": "A compression setting reduces data volume but loses visual information needed later. Compare information retention and resource costs across settings, then explain the trade-offs between the options."
+          "zh": "用同一段公开视频做两种压缩。截取同一帧，比较文件大小和细节变化，另列出要用硬件才能验证的指标。",
+          "en": "Compress one public clip at two settings. Compare file size and the same frame in each version. List the measures that would require hardware tests."
         },
         "deliverable": {
-          "zh": "压缩方案对比与工程约束验证记录",
-          "en": "A compression-option comparison and engineering-constraint checks"
+          "zh": "一组同帧对照，列出文件大小和待测硬件指标。",
+          "en": "A pair of matching frames, file sizes and outstanding hardware tests."
         },
         "reviewStatus": "ai_reviewed",
         "sourceRoleZh": "AI 视频压缩算法工程师",
@@ -1351,8 +1351,8 @@ export const keywordContexts: Record<string, KeywordContextEntry> = {
       }
     ],
     "short": {
-      "zh": "把问题或反馈接回处理流程，检查后续结果。",
-      "en": "Feed issues or feedback back into the relevant process and check subsequent results."
+      "zh": "车间要追查故障有没有再犯。算法岗关心的是数据怎样回到系统里。",
+      "en": "On the shop floor the question is whether a fault recurs. In the algorithm role it concerns how data returns to a system."
     }
   },
   "执行力": {
@@ -1360,68 +1360,68 @@ export const keywordContexts: Record<string, KeywordContextEntry> = {
     "examples": [
       {
         "task": {
-          "zh": "让商户营销方案落到动作",
-          "en": "Turn a merchant plan into concrete actions"
+          "zh": "商户同意活动后，接下来谁做什么？",
+          "en": "Plan the work after a merchant agrees to a promotion"
         },
         "expertTake": {
-          "zh": "本地生活运营需要围绕商户情况制定营销方案，再把方案变成可以逐项推进的工作。",
-          "en": "Local-services operations develops a marketing plan around a merchant’s situation and turns it into actions that can be followed through."
+          "zh": "商户说愿意参加，离活动开始还有几件事。先弄清平台和商户各管哪部分，才排得出顺序。",
+          "en": "A merchant’s agreement leaves practical work to schedule. Find out which steps belong to the platform and which the merchant handles."
         },
         "scenario": {
-          "zh": "商户认可了活动方向，却还没有准备好上线材料，可以列清待办、信息缺口和需要配合的人，把方案推进到具体准备与执行步骤。",
-          "en": "A merchant agrees with the campaign direction but has not prepared the launch material. Identify tasks, missing information and people whose input is needed, then move the plan into preparation and delivery."
+          "zh": "一家店下周要做午餐活动。列出三件开卖前要核实的事，分别写明找店主还是平台同事，以及最晚什么时候要答复。",
+          "en": "A restaurant plans a lunch offer for next week. List three checks, the person responsible for each and the latest time you need an answer."
         },
         "deliverable": {
-          "zh": "商户活动执行清单与进度记录",
-          "en": "A merchant-campaign action list and progress record"
+          "zh": "一张开卖前的检查单，标明联系人和截止时间。",
+          "en": "A launch checklist with a contact and deadline for each step."
         },
         "reviewStatus": "ai_reviewed",
         "sourceRoleZh": "本地生活运营"
       },
       {
         "task": {
-          "zh": "把设备异常推进到改善",
-          "en": "Carry equipment diagnosis into improvement"
+          "zh": "故障修好后，机台能稳定跑多久？",
+          "en": "Check equipment stability after a repair"
         },
         "expertTake": {
-          "zh": "设备工程师的执行，包含处理异常、提出预防措施，并跟进机台表现是否得到改善。",
-          "en": "Execution for an equipment engineer includes handling faults, proposing preventive measures and tracking whether machine performance improves."
+          "zh": "岗位还要求提出预防措施。要知道一次改动有没有用，可以比较前后两段同样长的运行记录。",
+          "en": "The role includes preventing repeat faults. Compare equally long operating periods before and after a change to see what happened."
         },
         "scenario": {
-          "zh": "一台设备反复出现同类告警，可以整理发生条件与处理经过，提出可检查的预防措施，再对照后续运行记录跟踪异常是否减少。",
-          "en": "A machine repeatedly raises the same alarm. Document the conditions and responses, propose preventive measures that can be checked, then follow later operating records to see whether the problem recurs less often."
+          "zh": "做两份各覆盖八小时的模拟运行记录，标出停机时段和重复报错。写出还缺什么证据才能判断改善能否持续。",
+          "en": "Create two mock eight-hour logs. Mark downtime and repeat errors. State what else you would need to judge whether the improvement lasts."
         },
         "deliverable": {
-          "zh": "设备异常分析与预防措施跟踪表",
-          "en": "An equipment-issue analysis and preventive-action tracker"
+          "zh": "两段运行记录，标出重复故障和停机时长。",
+          "en": "Two operating logs showing repeat faults and downtime."
         },
         "reviewStatus": "ai_reviewed",
         "sourceRoleZh": "半导体设备工程师"
       },
       {
         "task": {
-          "zh": "按流程推进订单与安全事项",
-          "en": "Apply procedures to orders and vehicle safety"
+          "zh": "订单碰上车辆问题，先查哪条流程？",
+          "en": "Find the applicable procedure for a vehicle issue"
         },
         "expertTake": {
-          "zh": "城市业务主管要把订单、车辆质量安全等事务放进既定 SOP 和对接流程中处理。",
-          "en": "The city operations supervisor handles orders and vehicle quality or safety matters through established procedures and external coordination processes."
+          "zh": "广告点名了公司的标准操作规程。订单进度和车辆安全同时有问题时，最好分开问清谁负责处理、谁有权决定。",
+          "en": "The ad refers to company procedures. Ask separately who handles an order delay and who decides how a vehicle safety concern is resolved."
         },
         "scenario": {
-          "zh": "订单处理中出现车辆质量反馈，可以按现有流程整理订单、车辆情况和处理进度，标记尚未解决的事项，方便后续岗位继续跟进。",
-          "en": "A vehicle-quality concern arises while an order is being handled. Follow the existing procedure to organize the order details, vehicle information and progress, marking unresolved items for subsequent follow-up."
+          "zh": "写一条模拟交班记录。一笔订单待交付，车辆同时收到异常报告。列出已知情况和需要主管确认的问题，别替公司填处理规则。",
+          "en": "Draft a handover for a pending order and a vehicle fault report. Separate known facts from questions for the supervisor. Leave company policy open."
         },
         "deliverable": {
-          "zh": "订单与车辆问题记录及流程跟踪表",
-          "en": "An order-and-vehicle issue record with procedural follow-up"
+          "zh": "一份模拟交班记录，标出仍待确认的事项。",
+          "en": "A sample shift handover with outstanding questions."
         },
         "reviewStatus": "ai_reviewed",
         "sourceRoleZh": "城市业务主管"
       }
     ],
     "short": {
-      "zh": "按要求推进具体事项，处理阻碍并跟进完成情况。",
-      "en": "Carry out assigned actions, address obstacles and follow progress to completion."
+      "zh": "商户方案要有人去办，机器修完要看会不会再坏。两份工作到哪一步才算做完？",
+      "en": "A promotion has to run. A machine has to keep working after a repair. What counts as done in each case?"
     }
   }
 };

@@ -2,7 +2,7 @@
 import Link from "next/link";
 import dynamic from "next/dynamic";
 import {documentTitle,previousIssue} from "@/lib/communication-issue";
-import {publicPageForView} from "@/lib/page-routes";
+import {publicPageForView,resolvePublicPage} from "@/lib/page-routes";
 import {displayTerm,localizeError} from "@/lib/localization";
 import {useEffect,useLayoutEffect,useRef,useState} from "react";
 import {ArrowRight,ArrowUpRight,BookOpen,Check,CheckCircle2,ChevronLeft,ChevronRight,Clock3,Database,Download,ExternalLink,FileText,Globe2,LayoutDashboard,MessageSquare,Plus,Quote,Search,Settings,ShieldCheck,X} from "lucide-react";
@@ -124,19 +124,37 @@ export default function Observatory({admin=false,initialLanguage="zh",initialVie
   setView(selected?"read":"analyze");
   window.scrollTo({top:0,behavior:"instant"});
  }
+ // The user may have visited another reading, cleared the form or
+ // deleted the original record while this entry was in the back stack.
+ // The destination URL determines what can be shown and downloaded.
  useEffect(()=>{
-  if(admin||!selectedId)return;
-  const revisit=(event:PopStateEvent)=>{
-   const q=new URLSearchParams(location.search);
-   if(q.get("analysis")===selectedId)setView("read");
-   else if(event.state?.dictionaryVisit&&q.get("page")==="keywords"){
-    setInitialTerm(q.get("term")||"");
-    setView("lexicon");
+  if(admin)return;
+  const revisit=()=>{
+   const u=new URL(location.href),q=u.searchParams;
+   const page=resolvePublicPage(q.get("page")??undefined);
+   if(page?.kind!=="observatory")return;
+   const language=q.get("lang");
+   if(language==="zh"||language==="en")setLang(language);
+   if(page.view==="lexicon")setInitialTerm(q.get("term")||"");
+   if(page.view==="research")setArchive(q.get("issue")===previousIssue||/^#research-(?!methods$)/.test(u.hash));
+   const id=page.view==="analyze"?q.get("analysis"):null;
+   if(!id){setView(page.view);return}
+   const exists=preview?.id===id||[localReadings,temporaryReadings,boot?.analyses].some(rows=>rows?.some(a=>a.id===id));
+   translationRun.current++;setTranslating(false);setTranslationError("");setSelectedQuote("");
+   if(exists){
+    setNotice("");setSelectedId(id);setView("read");return;
    }
+   setSelectedId(null);
+   // The two async restore handlers will re-read location.search when ready.
+   if(loading||historyLoading){setView("analyze");return}
+   q.delete("analysis");q.set("page","history");
+   history.replaceState(history.state,"",u);
+   setNotice((language||lang)==="en"?"This reading is no longer available. Showing your history.":"没有找到这份记录，已返回我的分析。");
+   setView("history");
   };
   window.addEventListener("popstate",revisit);
   return()=>window.removeEventListener("popstate",revisit);
- },[admin,selectedId]);
+ },[admin,boot?.analyses,localReadings,temporaryReadings,preview,loading,historyLoading,lang]);
  useEffect(()=>{if(!["lexicon","research"].includes(view)||currentIssue||study)return;let active=true;api<{study:PublicStudy}>("/api/research").then(d=>{if(active){if(!d.study)throw new Error("Research data unavailable");setStudy(d.study);setStudyError("");}}).catch(()=>{if(active)setStudyError("研究材料暂未加载 / Research data could not be loaded");});return()=>{active=false};},[view,study,currentIssue]);
  useEffect(()=>{if(view!=="research"||currentIssue||!study)return;const reveal=()=>{let id;try{id=decodeURIComponent(location.hash.slice(1))}catch{return}if(!id)return;const target=document.getElementById(id);if(!target)return;let parent:HTMLElement|null=target;while(parent){if(parent instanceof HTMLDetailsElement)parent.open=true;parent=parent.parentElement;}if(id==="research-methods"){const details=document.querySelector<HTMLDetailsElement>("#research-method details.study-method");if(details)details.open=true;}requestAnimationFrame(()=>target.scrollIntoView());};reveal();window.addEventListener("hashchange",reveal);return()=>window.removeEventListener("hashchange",reveal);},[view,study,currentIssue]);
  useEffect(()=>{browserTranslationAvailable().then(setLocalTranslator);},[]);

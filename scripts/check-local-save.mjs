@@ -26,7 +26,8 @@ async function session({blocked="none",language="zh",link=false,otherInput=false
     },
     removeItem:key=>data.delete(key)
   };
-  const local={};
+  const local={},routes={};
+  runInNewContext(source("lib/page-routes.ts"),{exports:routes});
   runInNewContext(storage,{exports:local,localStorage}); // IndexedDB unavailable by design.
   const location=new URL("https://example.invalid/"+(link?"?analysis="+reading.id:""));
   const events=new Map(),emit=(name,value)=>events.get(name)?.forEach(fn=>fn(value));
@@ -59,7 +60,7 @@ async function session({blocked="none",language="zh",link=false,otherInput=false
   const modules={
     react,"react/jsx-runtime":{jsx,jsxs:jsx,Fragment:"Fragment"},"next/dynamic":()=>()=>null,
     "@/lib/local-readings":local,"@/lib/communication-issue":{documentTitle:()=>"test"},
-    "@/lib/page-routes":{publicPageForView:view=>({history:"history",lexicon:"keywords"})[view]},
+    "@/lib/page-routes":routes,
     "@/lib/browser-translation":{browserTranslationAvailable:async()=>false},
     "@/lib/jd-translation":{originalEnglish:async()=>null},
     "@/lib/localization":{localizeError:x=>x},"@/lib/usage-client":{trackUsage(){}},

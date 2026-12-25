@@ -61,6 +61,12 @@ console.log(JSON.stringify({term_questions_and_quotes:true,draft_labelling:true,
  const limit=bi("广告没说谁能修改系统标签。","The ad leaves it open who can change a label.");
  a.raw_text=quote;
  a.result.analysisVersion="work-language-v13";
+ a.result.depth.deliverables[0].scenario={text:bi("分一下这三条留言。","Sort these three messages.")};
+ for(const lang of ["zh","en"]){
+  for(const version of [render(a,lang),readingBlocks(a,lang).map(x=>x.text).join("\n")]){
+   for(const label of lang==="zh"?["模拟练习","可以交什么","怎样核对"]:["Practice scenario","One possible output","How to check it"])assert(version.includes(label),label);
+  }
+ }
  a.result.depth.sociologyQuotes=[quote];
  a.result.depth.sociologyConceptId="classification";
  a.result.sociology=bi(assigned.zh+"\n\n"+limit.zh,assigned.en+"\n\n"+limit.en);

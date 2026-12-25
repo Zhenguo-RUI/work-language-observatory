@@ -28,7 +28,9 @@ export function lensSections(analysis:Analysis,lang:"zh"|"en"){
 
 export function dutyLabels(analysis:Analysis,lang:"zh"|"en"){
   const t=(zh:string,en:string)=>lang==="zh"?zh:en;
-  return analysis.result.analysisVersion==="work-language-v13"?
+  // A version tag alone cannot turn an older task/quote pair into a practice example.
+  const hasPractice=analysis.result.depth?.deliverables.some(task=>task.action||task.scenario);
+  return hasPractice&&analysis.result.analysisVersion==="work-language-v13"?
     {scenario:t("模拟练习","Practice scenario"),output:t("可以交什么","One possible output"),check:t("怎样核对","How to check it")}:
     {scenario:t("举个例子","An example"),output:t("最后交什么","What you hand over"),check:t("做到什么算好","What good work looks like")};
 }

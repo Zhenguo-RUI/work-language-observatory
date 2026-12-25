@@ -73,6 +73,12 @@ export function incidentalUse(quote:string,term:string){
 
 const explicitlyDeferred=/(?:工作(?:职责|内容|任务|安排)?|日常分工|具体(?:分工|工作|事务|职责|任务|项目|安排)|岗位职责|负责的.{1,15}|项目职责|任务内容|职责范围|所做工作|岗位内容).{0,38}(?:另议|面谈|另行(?:安排|商定|沟通|通知)|面议|面试|待定|到岗后|未定|详谈)|(?:面谈|面议|面试|另行).{0,15}(?:工作内容|具体工作|日常分工|职责)|\b(?:duties|tasks|responsibilities).{0,27}(?:to be (?:agreed|confirmed|discussed)|at (?:the )?interview|tbd|not specified)/i;
 const specificTask=/核对|复核|查验|发放|登记|清点|交回|编写|制作|接待|服务顾客|照看|布展|计时|分发|回访|发号牌|整理|巡检|\b(?:check|assist|register|record|handle|clean|serve|organise|hand out)\b/i;
+// The title may be auto-filled from line one. Keep eligibility or
+// attendance statements even when they happen to end with a job noun.
+export function plainRoleTitle(s:string){
+  return s.length<52&&!/[，,。；;：:\d]|每周|每天|到岗|出勤|在读|学历|要求|经验|薪资|每月|限招|只招|只收|接受|至少|薪酬|必须|must|only|required|salary|each week/i.test(s)
+    &&/(?:生|师|员|岗|经理|顾问|专员|兼职|助理|助教|实习|intern|assistant|associate|clerk|coordinator)$/i.test(s);
+}
 export function onlyConditions(raw:string){
   if(raw.length>2400||numberedDuties(raw).length)return false;
   const pieces=sourceClauses(raw);
@@ -82,7 +88,7 @@ export function onlyConditions(raw:string){
     const s=statement(part);
     if(!s)continue;
     // Skip a standalone job title, never a one-line description of a task.
-    if(!i&&pieces.length>1&&s.length<52&&!/[，,。；;：:]/.test(s)&&/(?:生|师|员|岗|经理|顾问|专员|兼职|助理|助教|实习|intern|assistant|associate|clerk|coordinator)$/i.test(s))continue;
+    if(!i&&pieces.length>1&&plainRoleTitle(s))continue;
     if(explicitlyDeferred.test(s)&&!specificTask.test(s)){hasCondition=true;continue;}
     if(/^(?:不限|无需|无须|欢迎|只接受|仅接受|接受|有.{0,16}(?:经验|经历)|需要在校|专业不限|希望你|对.{1,12}有兴趣|资格|学历)/.test(s)&&!specificTask.test(s)){hasCondition=true;continue;}
     if(activity.test(s)||/负责.{1,24}|协助|管理|看护|打扫|修理|销售|培训|为.{1,20}提供|运送|对接|独立完成|前台值班|招募|拍照|讲解|录入|配送|打包|收银|发货|收货/.test(s))return false;

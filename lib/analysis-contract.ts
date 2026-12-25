@@ -39,7 +39,7 @@ export function readingWireSchema(conditionsOnly:boolean,includeBrief:boolean,in
  const {headline,role,conditions,competenceWords,terms,comparisons}=modelOutputSchema.properties as Record<string,unknown>;
  const {workMap}=depthSchema.properties as Record<string,unknown>;
  const followUps={...array(object({question:bilingual,quote:str,answerA:bilingual,answerB:bilingual,difference:bilingual})),minItems:1,maxItems:2};
- const lens={anyOf:[{type:"null"},object({conceptId:{type:"string",enum:[...SOCIOLOGY_CONCEPT_IDS]},quotes:array(str),summary:bilingual,reading:bilingual})]};
+ const lens={anyOf:[{type:"null"},object({conceptId:{type:"string",enum:[...SOCIOLOGY_CONCEPT_IDS]},quotes:array(str),summary:bilingual,reading:bilingual,openPoint:bilingual})]};
  const duties={...array(object({quote:str,task:bilingual,object:bilingual,action:bilingual,purpose:bilingual,scenario:bilingual,output:bilingual,check:bilingual})),minItems:1,maxItems:MAX_DUTY_GROUPS};
  return object({headline,role,conditions,competenceWords,
   ...(conditionsOnly?{}:{workMap,duties,terms,...preparationSchema.properties}),

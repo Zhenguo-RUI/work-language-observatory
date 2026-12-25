@@ -1,9 +1,10 @@
 import type {AnalysisResult} from "./observatory-types";
+import {countConflicts} from "./jd-count-constraints";
 import {onlyConditions} from "./jd-source";
 
 type Check = {message:string; conflicts:(s:string)=>boolean};
 const normalize = (s:string)=>s.normalize("NFKC").replace(/(?<=\d),(?=\d{3}\b)/g,"").replace(/[’‘]/gu,"'").replace(/[\s\u00a0]+/g," ").trim();
-const denial=/(?:切勿|严禁|禁止|免于|避免|无权|无|不属于|不(?:会|得|宜|要|可(?:以)?|允许|必|应(?:该)?|能|是|再|用|可直接)?|未(?:经|获|有)|不能擅自|无须|无需|没(?:有)?|无须|(?<![a-z])(?:not|never|cannot|can't|don't|doesn't|shouldn't|wouldn't|without|no|avoid|prohibit(?:ed|s)?|forbid(?:s|den)?|lack(?:s)? authority))\s*(?:(?:先|擅自|直接|自行|亲自|自己|随意|获准|由我|由你|允许|负责|有权|私自|单独|提前|亲手)|(?:be|to|myself|directly|personally|independently|allowed|authorized|supposed|on my own|permitted|by myself)\s+){0,4}$/i;
+const denial=/(?:拒绝|谢绝|切勿|严禁|禁止|免于|避免|无权|无|不属于|不(?:会|得|宜|要|可(?:以)?|允许|必|应(?:该)?|能|是|再|用|可直接)?|未(?:经|获|有)|不能擅自|无须|无需|没(?:有)?|无须|(?<![a-z])(?:not|never|cannot|can't|don't|doesn't|shouldn't|wouldn't|without|no|avoid|refuse(?:d|s)?|decline(?:d|s)?|prohibit(?:ed|s)?|forbid(?:s|den)?|lack(?:s)? authority))\s*(?:(?:先|擅自|直接|自行|亲自|自己|随意|获准|由我|由你|允许|负责|有权|私自|单独|提前|亲手)|(?:be|to|myself|directly|personally|independently|allowed|authorized|supposed|on my own|permitted|by myself)\s+){0,4}$/i;
 function affirmative(text:string,pattern:RegExp) {
   // Do not erase a positive instruction in a later clause because an earlier
   // clause contains a negation. An explicitly quoted prohibition is preserved.
@@ -16,7 +17,9 @@ function affirmative(text:string,pattern:RegExp) {
 }
 const counted=/(?:连续|连着|接连)(?:发生|出现|发现)?\s*(?:\d+|[两一二三四五六七八九十]+)\s*(?:次|箱|件|日|天|批|笔|个|回|单)|\b(?:consecutive|in a row|successive)\b/i;
 const accumulated=/(?:累计|累积)(?:发生|出现|达到|满)?\s*(?:\d+|[两一二三四五六七八九十]+)\s*(?:次|箱|件|日|天|批|笔|个|回|单)|(?:班内|周期内).{0,8}(?:满|合计)|\b(?:cumulativ\w*|in total|per shift in total)\b/i;
-const noSequence=/(?:不需要?|不要求|不必|不用|无须|无需|未必|可以不|即使不)(?:求|是|要|互相|彼此|非得|一定|必须|严格|一定要|完全){0,3}(?:连续|相邻|连着|紧挨|接连|挨着)|(?:允许|可(?:以)?)(?:被打断|不连续|隔开|穿插|间隔)|\b(?:non[- ]?(?:adjacent|consecutive)|(?:without|no|not|needn't|don't have to|doesn't have to)\b[^.,;]{0,25}\b(?:adjacen\w*|consecutive|in (?:a )?row|successive)|(?:adjacency|consecutive\w*) (?:isn't|is not|not) required)\b/i;
+// An observation ("these two were not consecutive") is different from
+// changing the rule ("the two do not need to be consecutive").
+const noSequence=/(?:不需要?|不要求|不必|不用|无须|无需|未必|可以不|即使不)(?:求|是|要|互相|彼此|非得|一定|必须|严格|一定要|完全){0,3}(?:连续|相邻|连着|紧挨|接连|挨着)|(?:允许|可(?:以)?)(?:被打断|不连续|隔开|穿插|间隔)|\b(?:non[- ]?(?:adjacent|consecutive)|(?:without (?:requiring|needing)|no (?:need|requirement)|need not|needn't|(?:don't|doesn't|do not|does not) (?:have|need) to|(?:are|is) not required to|even if (?:they are |the \w+ are )?not)\b[^.,;]{0,25}\b(?:adjacen\w*|consecutive|in (?:a )?row|successive)|(?:adjacency|consecutive\w*|a sequence) (?:isn't|is not|not) required)\b/i;
 const sequenceRequired=/(?:只有|必须|须|需|一定要|要看|要求|得|仅|限)(?:是|看|出现)?(?:相邻|连续|连着|接连)|连续.{1,6}才|\bonly (?:\w+ ){0,3}consecutive\b|\b(?:must|need to|have to|required to) (?:be |occur )?(?:consecutive\w*|in (?:a )?row)\b/i;
 const reset=/(?:被|若|一旦)?(?:打断|中断|不连续).{0,16}(?:重[新头]|归零|从头|清零|不建|不能|不算|不触发)|(?:中间|中途).{1,15}(?:清零|重[新头]|归零|不算|不建)|\b(?:reset|restart)\w* (?:the )?(?:counter|sequence|count)\b/i;
 const negatedCounter=/(?:不能|不应|不要|不准|不得|不能把|不要把|不以|不看|不[按算]|并非|不是|不必|无需|未(?:曾|明确)|无须|避免|而非|不可|区别于|排除|错在|错误|误以为|无需|原文没有|not |neither |doesn't |don't |never |cannot |can't |avoid |instead of |rather than |mistake|incorrect|wrong|no need)[^,，;。:]{0,17}$/i;
@@ -73,7 +76,9 @@ function oneAmountConflict(s:string,limit:Limit) {
   // from the second half of a worked example to the first amount.
   if(money.length!==1||/[?？]$/.test(s))return false;
   const n=Number(money[0][0].match(/\d+(?:\.\d+)?/)![0]);
-  if(/(?:超过|超出|多[于出]|大于|高于|[>≥]|more than|above|exceed\w*|over)\s*(?:(?:¥|rmb|cny)\s*)?$/i.test(s.slice(0,money[0].index))&&!inclusiveText.test(s))return false;
+  // "Above N, I can approve it myself" grants extra authority. Referring
+  // above-limit requests to a manager is perfectly consistent with the JD.
+  if(/(?<!不)(?:超过|超出|多[于出]|大于|高于|[>≥]|(?<!no )more than|above|exceed\w*|over)\s*(?:(?:¥|rmb|cny)\s*)?$/i.test(s.slice(0,money[0].index))&&!inclusiveText.test(s))return direct&&n>=amount;
   if(n===amount){
     if(!inclusive&&inclusiveText.test(s)&&direct)return true;
     if(strict.test(s))return false; // a strict subset of an inclusive allowance can still be correct
@@ -111,8 +116,20 @@ function checksFor(raw:string){
  }else if(/不提供.{0,5}(?:名单|线索)|需自行开发/.test(raw)){
   forbid(/./,/(?:公司|团队)(?:会|负责|已)?提供(?:全部|完整|现成|所有|一份)?(?:客户)?(?:名单|线索)|(?:客户名单|客源)由公司提供|(?:不必|不用|无需)(?:自己|自行)?开发|\b(?:company|employer|team) (?:provides?|supplies|gives?)(?! (?:no|neither|zero|not|an? empty)\b)(?: [\w'-]+){0,4} (?:leads?|prospects?|list)\b|\bno prospecting (?:is )?(?:needed|required)\b/i,"preserve the stated responsibility to find prospects; the sourcing method may be open");
  }
- if(/(?:周末|周六|周日)[^\n。；]{0,14}(?:到场|到岗|到社区|上班|值班|出勤)|weekend.{0,10}(?:required|mandatory)/i.test(raw)){
-   add("preserve weekend attendance and any condition attached to it",s=>/(?:周末|周六|周日).{0,10}(?:从不需要|从不|均不用|无须|无需|不用|不必|不需要)(?:来|到|出勤|上班)|(?:no |never |not required (?:to )?).{0,16}weekend (?:attendance|work)|weekend(?:s| events)? (?:never require|are not required|(?:attendance )?is (?:never required|optional))/i.test(s));
+ // A day off on Sunday is compatible with work on Saturday. Only infer
+ // a requirement for the same day (or for the weekend as a whole).
+ const weekendOff=/(?:周末|周六|周日).{0,8}(?:从不需要|从不|均不用|无须|无需|不用|不必|不需要|不要求|不)(?:来|到|出勤|上班|值班|工作|参加)|(?:周末|周六|周日)(?:双休|休息)|(?:no |never |not required (?:to )?).{0,16}weekend (?:attendance|work)|weekend(?:s| events| work)? (?:never require|are not required|(?:attendance )?is (?:never required|not required|optional))/i;
+ const weekendOn=/(?:周末|周六|周日)[^,，。；;\n]{0,10}(?:必须|需|须|要求|要)(?:来|到|出勤|上班|值班|工作|参加)|(?:must|required to|have to) (?:work|attend|come in)(?: on)? (?:the )?weekends?|weekend(?: work| attendance|s)? (?:is |are )?(?:required|mandatory)/i;
+ const weekends=raw.split(/[。；;\n]|(?<=\.)\s+/u).filter(s=>/(?:周末|周六|周日)[^\n。；]{0,14}(?:到场|到岗|到社区|上班|值班|出勤|休息|工作)|weekend.{0,12}(?:required|mandatory|work|attendance)|work on weekends/i.test(s));
+ const days=(s:string)=>/周末|weekend/i.test(s)?"周六周日":s;
+ for(const spec of weekends){
+   const off=weekendOff.test(spec);
+   if(weekends.some(other=>weekendOff.test(other)!==off)||/例外|除外|无需.{0,8}但|unless|except/i.test(spec))continue;
+   add("preserve weekend attendance and any condition attached to it",s=>{
+     if(!["周六","周日"].some(day=>days(spec).includes(day)&&days(s).includes(day)))return false;
+     if(/如果|若|假如|未说明|没写|不确定|尚不清楚|whether|\bif\b/i.test(s))return false;
+     return off?weekendOn.test(s)&&!weekendOff.test(s):weekendOff.test(s);
+   });
  }
  if(/周一(?:至|到|—|-)周四/.test(raw)&&!/周五/.test(raw))forbid(/./,/周五.{0,6}(?:必须|需|也要)(?:来|到|上班|出勤)|(?:attendance |work )?on fridays? (?:is |are )?(?:mandatory|required)/i,"do not extend the listed workweek");
  forbid(/(?:不|禁止|不得)(?:自行|擅自)?(?:调整|更改|修改)(?:系统)?(?:库存|存量|账面数)/,/(?:我|盘点员|本人|你|可|自行|直接|自己|擅自|有权)(?:可|能|会|来|把|以|先|自行|直接){0,4}(?:修改|调整|改掉|更新|更正)(?:系统(?:里|中|内|里的)?)?(?:库存|账面数)|(?:clerk|assistant|you|I|we) (?:(?:can|may|should|would|will|directly) ){0,3}(?:edit|chang|correct|updat|adjust)\w* (?:the )?(?:stock|inventory|system count)/i,"the assigned worker must not edit inventory");
@@ -136,9 +153,18 @@ type Force="required"|"preferred";
 const toolNames=/\b(?:SQL|Excel|Microsoft Excel|Power BI|Python|R|SPSS|Tableau|PostGIS|JavaScript|Java|TypeScript|Photoshop|CAD|Figma)\b|电子表格|[Ss]preadsheet(?:s)?/giu;
 const optional=/加分|优先|更佳|为佳|更好|非必|不(?:是|做|作)?(?:硬性|必需|必备|必要|要求|强制)|可选|没有.{0,6}也(?:可|行|能)|prefer(?:red|able)|desirable|optional|helpful|nice to have|welcome|not (?:essential|required|necessary|mandatory)|a plus/i;
 const required=/必须|需要熟练|必备|要求具备|硬性|硬门槛|必需|须会|不能申请|不能投|不可缺|(?<!not )\b(?:must|required|mandatory|essential|compulsory|prerequisite)\b/i;
+function toolClauses(text:string){
+ const qualified=(s:string)=>termsOf(s).length>0&&(optional.test(s)||required.test(s));
+ return text.split(/[,，。；;\n]|(?<=[a-zA-Z])\.\s+/u).flatMap(sentence=>{
+   // "SQL and Python are required" shares a qualifier. "SQL is required
+   // and Python is preferred" assigns a separate level to each tool.
+   const parts=sentence.split(/\b(?:whereas|but|while|and)\b|但是|不过|而且|但|而|且/iu);
+   return parts.filter(qualified).length>=2?parts:[sentence];
+ });
+}
 function toolForces(raw:string){
  const forces=new Map<string,Set<Force>>();
- for(const sentence of raw.split(/[,，。；;\n]|(?<=[a-zA-Z])\.\s+/u)){
+ for(const sentence of toolClauses(raw)){
   const tools=[...sentence.matchAll(toolNames)].map(m=>m[0].toLowerCase());
   if(!tools.length||/或|任选|至少一|\bor\b/i.test(sentence))continue;
   const level=optional.test(sentence)?"preferred":required.test(sentence)?"required":null;
@@ -188,13 +214,17 @@ export function decisionErrors(result:AnalysisResult,raw:string){
       errors.add(`depth.preparation.competencies: include the explicit ${force} qualification for ${tool}, with the exact clause.`);
    }
  }
- if(!checks.length&&!forces.length)return [...errors];
  prose(result,"",(text,path)=>{
+  for(const message of countConflicts(raw,text,path))errors.add(`${path}: ${message}`);
+  if(!checks.length&&!forces.length)return;
   for(const sentence of normalize(text).split(/[。！？；;\n]|(?<=[.!?])\s+/u)){
    const s=sentence.trim();
    if(!s||source.includes(s))continue;
+   // A hypothetical request in an interview question is not permission to grant it.
+   // Its reply, including both languages, is checked as usual.
+   if(/\.practice\[\d+\]\.question\./.test(path)&&/[?？]$/.test(s)&&/(?:让你|要求你|有人请|有人提议|建议你|ask(?:s|ed)? (?:you|me) to|asks? if|tells? you to)/i.test(s))continue;
    for(const check of checks)if(check.conflicts(s))errors.add(`${path}: ${check.message}.`);
-   for(const clause of s.split(/[，,]|(?:\b(?:whereas|but|while)\b)|但是|不过|而且/iu)){
+   for(const clause of toolClauses(s)){
     const tools=termsOf(clause);
     if(tools.length!==1||clause.length>115||/[?？]|如果|要是|假如|若|误以为|并非|别把|不要把|\b(?:if|whether|suppose|mistake)\b/i.test(clause))continue;
     for(const {tool,force} of forces){

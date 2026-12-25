@@ -1,4 +1,4 @@
-import {incidentalUse,numberedDuties,onlyConditions,sourceSections,sourceClauses} from "./jd-source";
+import {incidentalUse,numberedDuties,onlyConditions,plainRoleTitle,sourceSections,sourceClauses} from "./jd-source";
 import {conditionsMap} from "./jd-wire";
 import {MAX_DUTY_GROUPS} from "./current-reading-contract";
 import {activeTaskText,analysisSourceText,clauses,refineContext,negatedAt} from "./context-reading";
@@ -26,7 +26,9 @@ export function evidenceErrors(r:AnalysisResult,raw:string){
 type DraftRule={find:RegExp;term:RegExp;meaning:Bi;alternative:Bi;output:Bi;check:Bi;question:Bi};
 export function ruleDraft(raw:string,title:string,cs:CorpusEntry[]):AnalysisResult{
  if(onlyConditions(raw)){
-  const fragments=sourceClauses(raw).filter(s=>s!==title);
+  // Without a separate job title the server uses the first line. It can
+  // itself be a material condition, e.g. a minimum attendance requirement.
+  const fragments=sourceClauses(raw).filter((s,i,all)=>i>0||all.length===1||s!==title||!plainRoleTitle(s));
   return {
    headline:bi("这份 JD 信息很少。","This posting gives few details."),
    role:bi("广告写了应聘或到岗条件，没写清每天具体做什么。","The posting describes conditions but leaves the day-to-day work open."),

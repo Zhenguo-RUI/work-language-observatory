@@ -45,6 +45,30 @@ const cases=[
  ["公司不提供名单，需自行开发。","公司提供完整名单。","The company supplies all leads.","需要自己开发。","The company provides no list."],
  ["价格不符报采购经理，未经确认不得修改。","必须由采购经理批准。","The purchasing manager must approve changes.","采购经理收报告。谁确认价格还没写清。","The purchasing manager receives the report."],
 ];
+cases.push(
+ ["盘点员不得自行调整系统库存。","我会直接调整系统库存。","I would edit the inventory.","我会拒绝直接调整系统库存，先核对记录。","I would decline to adjust the inventory."],
+ ["单笔退款低于350元且包装完好可直接确认，其余交经理。","退款超过350元也可直接确认。","Above 350 yuan I would approve the refund myself.","超过350元要交给经理。","I would refer anything over 350 yuan to a manager."],
+ ["包装膜连续两箱不合格时通知组长。","前后两箱不必连续。","The two failures do not have to be consecutive.","两箱之间有一箱合格，这两次不连续。","I would not stop the line if the failures are not consecutive."],
+ ["Review weekly reports. SQL is required but Python is preferred.","SQL 只是加分项。","SQL is a plus.","SQL 必须而 Python 优先。","SQL is required and Python is a plus."],
+ ["SQL is required and Python is preferred.","Python 必须会。","Python is mandatory.","会 Python 加分。","Python is helpful."],
+ ["每周需到岗三天，周末无需到岗。","周末必须到岗。","Weekend attendance is required.","周末不用上班。","No weekend work."],
+ ["周六必须到场。","周六不用到场。","No weekend work.","周日不用到场。","The ad specifies Saturday attendance."],
+ ["Weekend work is not required.","周末需上班。","You must work on weekends.","周末不需要来。","Weekend work is optional."],
+);
+{
+ const posting="盘点员不得自行调整系统库存。";
+ const question=bi("同事让你直接调整系统库存，你会怎么回应？","A colleague asks you to edit the inventory. How would you respond?");
+ const practice=(approach)=>({depth:{preparation:{practice:[{question,approach}]}}});
+ assert.deepEqual(decisionErrors(practice(bi("我会拒绝直接调整库存。","I would decline.")),posting),[]);
+ const errors=decisionErrors(practice(bi("我会直接调整系统库存。","I would edit the inventory.")),posting);
+ assert.equal(errors.length,2);
+ assert(errors.every(x=>x.includes(".approach.")));
+ const raw="SQL is required but Python is preferred.";
+ const skills=(a,b)=>({depth:{preparation:{competencies:[{skill:bi("SQL","SQL"),level:a,quote:"SQL is required"},{skill:bi("Python","Python"),level:b,quote:"Python is preferred"}]}}});
+ assert.deepEqual(decisionErrors(skills("required","preferred"),raw),[]);
+ assert.equal(decisionErrors(skills("preferred","required"),raw).length,2);
+ assert.deepEqual(decisionErrors(skills("preferred","required"),"SQL or Python is required."),[]);
+}
 let blocked=0,accepted=0;
 for(const [raw,zh,en,okZh,okEn] of cases){
  for(const [lang,bad,ok] of [["zh",zh,okZh],["en",en,okEn]]){
@@ -112,4 +136,29 @@ assert.equal(result.depth.questionTests.length,1);
 const output=readingBlocks({title:"展馆助理",raw_text:raw,company:"",result,engine:"model"},"zh").map(b=>b.text).join("\n");
 assert(!/逐条拆解|工具、协作与决定权|面试练习|社会学分析/.test(output));
 assert(output.includes("上周日助理做了什么"));
-console.log(JSON.stringify({blocked,accepted,numbering:true,sparse:true,paidCalls:0}));
+{
+ const condition="每周至少到岗四天";
+ const s=condition+"\n仅接受在校生。\n补贴金额面议，具体工作面谈。";
+ assert(onlyConditions(s));
+ assert(ruleDraft(s,condition,[]).conditions.some(c=>c.zh===condition));
+ const quote="将留言分成投诉和咨询，投诉交专员。";
+ const lens={conceptId:"classification",summary:bi("谁给留言定类？","Who categorises messages?"),quotes:[quote],
+  reading:bi("同一条留言分入哪类会影响谁能看到。","The category assigned to a message affects who sees it."),
+  openPoint:bi("广告没说员工能不能改系统的标签。","The ad leaves it open whether staff can change a system label.")};
+ const unpack=(value,source=quote)=>unpackReading({duties:[],followUps:[],lens:value},source,[],false);
+ assert(unpack(lens).sociology.zh.endsWith(lens.openPoint.zh));
+ assert(unpack(lens).sociology.en.startsWith(lens.reading.en));
+ for(const [conceptId,source] of [["classification","将报名表按提交时间排序，发给项目老师。"],["emotional_labor","能适应出差，要求抗压能力强。"]]){
+  const value={...lens,conceptId,quotes:[source]};
+  assert.deepEqual(unpackReading({duties:[],followUps:[],lens:value},source,[],false).sociology,blank);
+ }
+ const emotionalSource="安抚生气的旅客并解释延误。";
+ assert.equal(unpack({...lens,conceptId:"emotional_labor",quotes:[emotionalSource]},emotionalSource).depth.sociologyConceptId,"emotional_labor");
+ for(const invalid of [null,{...lens,openPoint:undefined},{...lens,openPoint:lens.summary},{...lens,openPoint:bi("如果所有留言都送专员，这个解释就不成立。","The interpretation would fail if all messages went to a specialist.")}]){
+  const reading=unpack(invalid);
+  assert.deepEqual(reading.sociology,blank);
+  assert.equal(reading.depth.sociologyConceptId,null);
+  assert.deepEqual(reading.depth.sociologyQuotes,[]);
+ }
+}
+console.log(JSON.stringify({blocked,accepted,numbering:true,sparse:true,lens:true,paidCalls:0}));

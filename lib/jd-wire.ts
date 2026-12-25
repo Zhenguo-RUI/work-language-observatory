@@ -42,6 +42,32 @@ function alignEvidence(value:unknown,raw:string):unknown {
   }));
 }
 
+// A lens is optional. A generic counterfactual such as "if they ignored
+// the rule, the rule would no longer hold" adds no information. Keep the
+// reading with its limit or omit both. The normal evidence and language
+// checks still apply to every field that will appear in the result.
+function supportedLens(v:unknown){
+  if(!object(v)||!object(v.reading)||!object(v.openPoint)||!object(v.summary)
+    ||!Array.isArray(v.quotes)||!v.quotes.length)return null;
+  const {reading,openPoint,summary}=v;
+  const evidence=v.quotes.filter(q=>typeof q==="string").join(" ");
+  // Sorting a file does not show how a person or case is classified.
+  // A generic pressure-tolerance requirement says nothing about regulating
+  // emotional expression. Look at the cited passage, never the exercise.
+  if(v.conceptId==="classification"&&/排序|按.{0,10}(?:时间|日期|字母|编号).{0,5}(?:整理|归档)|\b(?:sort|file|order)\w* .{0,35}\b(?:date|number|time|alphabet)/i.test(evidence)
+    &&!/标准|等级|准入|门槛|分类|合格|分流|评分|评定|评级|划分|标注|分为|分成|达标|(?:criteria|classif|categories|eligib|qualif|rubric|escalat)/i.test(evidence))return null;
+  if(v.conceptId==="emotional_labor"&&!/安抚|情绪|安慰|疏导|微笑|劝解|平复|冷静|耐心|缓和|慰问|倾听|共情|reassur|de[- ]?escalat|sooth|calm|compos(?:ure|ed)|empath|patien(?:tly|ce)|emotional|smil(?:e|ing)/i.test(evidence))return null;
+  const merged={zh:"",en:""};
+  for(const lang of ["zh","en"] as const){
+    const point=openPoint[lang],claim=reading[lang];
+    if(typeof claim!=="string"||typeof point!=="string"||!point.trim()||!claim.trim())return null;
+    if(point.trim()===summary[lang]||claim.includes(point.trim()))return null;
+    if(/(?:这个|该|上述|这种|这一)(?:解释|分析|解读|结论|区分|分工|判断|推论|读法).{0,6}(?:不成立|失效|站不住)|(?:reading|interpretation|explanation) would (?:fail|not hold|break down)/i.test(point+claim))return null;
+    merged[lang]=claim.trim()+"\n\n"+point.trim();
+  }
+  return {summary,quotes:v.quotes,conceptId:v.conceptId,reading:merged};
+}
+
 // The flat transport removes duplicate references, not semantic checks.
 // Only complete JSON goes in. Each numbered quote travels with the job it
 // supports. A missing, repeated or swapped anchor fails currentReadingErrors.
@@ -57,7 +83,7 @@ export function unpackReading(value:unknown,raw:string,sources:string[],short:bo
     const literal=sources[idx]&&quote===`D${idx+1}`?sources[idx]:quote;
     return {...item,quote:literal,scenario:{kind:"hypothetical",text:scenario}};
   });
-  const lens=object(a.lens)?a.lens:null;
+  const lens=supportedLens(a.lens);
   const coverage=sources.length?deliverables.map(({quote},index)=>({quote,deliverableIndexes:[index],mergeReason:blank})):[];
   const core={
     headline:a.headline,role:a.role,conditions:a.conditions,competenceWords:a.competenceWords,

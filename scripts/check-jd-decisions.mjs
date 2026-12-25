@@ -27,6 +27,13 @@ assert(!domainNote("包装检验","对包装材料做抗压测试。"));
 assert(!domainNote("新媒体编辑","用生成式 AI 改短推文。"));
 assert(!domainNote("数据助理","标注道路类型，写测试记录。"));
 const cases=[
+ ["退费登记。单笔退款低于350元且包装完好可直接确认，其余交经理。","包装完好时，正好350元我直接确认。","At 350 yuan with intact packaging, I would confirm the refund myself.","349元且包装完好我直接确认，350元的交经理。","I would approve the 349 yuan refund directly and refer the other one."],
+ ["退款低于350元且包装完好可直接确认，其余交经理。","一笔350元的我会直接确认，300元的交经理。","I would approve the 350 yuan refund directly.","包装破损交经理，299元且包装完好可直接确认。","If the packaging is damaged, refer it to the manager. With intact packaging I can confirm 299 yuan directly."],
+ ["单笔补偿不超过150元且凭证齐全时可直接确认，其他交主管。","凭证不全也能直接确认80元。","I can approve a 120 yuan claim directly even with missing documents.","凭证齐全且不超过150元可直接确认，其他的都要交主管。","With complete proof I can approve up to 150 yuan directly, otherwise I must refer it to a supervisor."],
+ ["单笔退款低于350元且包装完好可直接确认。","包装破损也可以直接确认100元。","With damaged packaging, I can confirm the 100 yuan refund directly.","299元且包装完好可直接确认，300元包装破损交经理。","At 349 yuan with intact packaging I can confirm the refund myself, but damaged packaging requires review."],
+ ["领班确认后才可重新开机。","先重新开机，再让领班确认。","I would restart the machine before the supervisor confirms.","领班没有确认，我就不开机。","I would never restart the machine before the supervisor confirms."],
+ ["操作员须等组长确认后才能复机。","我会先复机，随后请组长确认。","I would restart first, then ask the shift lead to confirm.","不能先复机再让组长确认。","I would check first and restart only after confirmation."],
+ ["The supervisor must approve the revised guide before it is used in an interview.","先用新版提纲访谈，再请主管审批。","I would use the revised guide before obtaining approval.","获批后才用新版提纲访谈。","I would not use the new guide without approval."],
  ["备件检验员。连续四件出现气泡时通知组长。","累计四件就够，不用连续。","Four nonconsecutive failures are enough.","累计四件不够，还得看它们是不是连着出现的。","Four in total would not qualify if the sequence was broken."],
  ["一班内累计五次就登记。","必须连续五次才登记。","Only five consecutive occurrences qualify.","中途被打断也照样计入本班。","Count all five in the same shift."],
  ["单笔退款低于450元且包装完好时可直接确认。","包装完好时450元也能直接确认。","A 450 yuan return may be approved directly.","包装完好也不能直接确认450元。","I would not approve 450 yuan directly."],

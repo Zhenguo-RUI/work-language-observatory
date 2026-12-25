@@ -37,7 +37,23 @@ function priceLimit(raw:string):Limit | undefined{
   const [m]=options;
   return {amount:Number(m[1]||m[2]),inclusive:! /^(?:低于|小于(?!等于)|不到|不满|<(?![=])|under |below |less than )/i.test(m[0]),discount:/单笔优惠|折扣额|discount amount/i.test(raw)};
 }
-function amountConflict(s:string,limit:Limit) {
+// Adjacent examples can describe opposite decisions. Keep a condition and
+// its action together, and never attach the next case's damaged packaging,
+// missing receipt or manager referral to the first price.
+function amountConflict(text:string,limit:Limit) {
+  if(!/(?:元|块|¥|yuan|rmb|cny)/i.test(text)||/[?？]$/.test(text))return false;
+  const decisions=/交.{0,5}(?:主管|经理)|(?:直接|自行|独立)(?:确认|处理|批准|通过|赔付|退款)|\b(?:confirm|approve|process|refer|escalate)(?:s|red|ed|d)?\b/i;
+  const cases:string[]=[];
+  let current="";
+  for(const part of text.split(/[,，]\s*|\s+(?=(?:whereas|but|while|otherwise)\s)/i)) {
+    if(current&&decisions.test(current)&&/^(?:剩下|其[余他]|否则|另|前者|后者|(?:凡是|而|若|但|如果)?(?:凭证|包装|材料|缺|[¥\d]|金额|超过|不超过|低于))|\b(?:otherwise|but|whereas|while|other cases|if the packaging)\b/i.test(part)){
+      cases.push(current);current="";
+    }
+    current+=(current?",":"")+part;
+  }
+  return [...cases,current].some(s=>oneAmountConflict(s,limit));
+}
+function oneAmountConflict(s:string,limit:Limit) {
   const {amount,inclusive,discount}=limit;
   const threshold=String(amount).replace(".","\\.");
   const currency=String.raw`(?:(?:[¥￥]|rmb|cny)\s*\d+(?:\.\d+)?|\d+(?:\.\d+)?\s*(?:元|块|yuan|cny|rmb))`;
@@ -50,7 +66,8 @@ function amountConflict(s:string,limit:Limit) {
   const referral=/(?:必须|应当|须|得|应该|要|应|只能)(?:先|转|提交|交|转交|报|给|由|送|请){1,4}(?:给|到)?(?:值班|商务|部门)?(?:主管|经理|负责人)|\b(?:must|has to|needs? to) (?:still )?(?:be (?:sent|referred|escalated) to|go to) (?:the |a )?(?:duty )?(?:manager|supervisor)\b/i;
   const exception=/凭证不全|缺(?:少|了)?(?:凭证|材料|证明)|不齐(?:全)?|破损|损坏|破了|不完好|不完整|incomplete|without (?:complete )?(?:evidence|proof)|missing (?:evidence|documents)|damaged|not intact/i;
   const qualified=/凭证齐|材料齐|包装完好|(?:intact|undamaged) packaging|packaging (?:is )?intact|complete (?:evidence|proof)/i;
-  const direct=affirmative(s,permission);
+  const personal=/(?:我|本人|你)(?:会|可|可以|能)?(?:先|就|也)?(?:直接|自行|独立)(?:确认(?!金额|小票|是否)|办理退款|处理退款|批准|通过|赔付)|\b(?:i|we|you) (?:may|can|could|would|will) (?:directly )?(?:approve|confirm|process|grant|issue) (?:the |this |that |a |an )?(?:(?:cny |rmb |¥)?\d+(?:\.\d+)?(?: yuan)? )?(?:claim|application|case|refund|discount|compensation|request|payment|it) (?:directly|myself|on (?:my|your) own|without (?:referral|approval)|independently|yourself)\b/i;
+  const direct=affirmative(s,permission)||affirmative(s,personal);
   if(direct&&exception.test(s)&&!/[?？]|不得直接|不能直接|不可直接/.test(s))return true;
   // Two amounts can be a legitimate contrast. Do not assign the action
   // from the second half of a worked example to the first amount.
@@ -79,6 +96,14 @@ function checksFor(raw:string){
  if(accumulated.test(raw)&&!counted.test(raw))add("count all occurrences within the stated period; no extra consecutive requirement",s=>unopposed(s,sequenceRequired)||(unopposed(s,reset)&&!/(?:换班|交班|下个班|新班|班次结束|跨班|next shift|shift (?:starts?|changes?|ends?)|new shift)/i.test(s)));
  forbid(/(?:部署|生产环境|发布).{0,12}(?:只能|仅)(?:由|限).{1,14}(?:部署|发布|操作)|only .{0,28}(?:engineer|administrator).{0,20}(?:deploy|release)/i,/(?:实习生|助理|我|你)(?:可|会|负责|要|应当|需要|须|必须)(?:以|独立|直接|自行|亲自){0,2}(?:上线|部署到?生产|发布到?生产)|\b(?:intern|assistant|I|you) (?:can|may|should|will|must|would) (?:personally |directly |independently )?(?:deploy|release) (?:it |changes? )?(?:in|to) production\b/i,"keep production deployment with its explicitly authorized role");
  forbid(/(?:不承担|不负责|无需|不要求).{0,6}陌生客户.{0,5}(?:开发|外呼)|no cold calling/i,/(?:需|须|得|要|负责|应当|承担)(?:要|还需|主动)?(?:陌生客户外呼|拓展陌生客户|打陌生电话|开发陌生客户)|\b(?:must|expected to|responsible for|need to) cold[ -]call/i,"the posting explicitly excludes cold outreach");
+ // Reporting an issue and obtaining authorization are distinct. Only flag
+ // explicit reversals when the source itself prescribes the order.
+ forbid(/(?:确认|批准|同意)后才(?:能|可|允许)(?:复机|重新开机|重启设备)|restart.{0,20}only after.{0,24}(?:approval|confirmation)/i,
+   /先(?:复机|重新开机|重启设备).{0,8}(?:再|随后|然后).{0,14}(?:确认|批准|同意)|\brestart(?:ing)?(?: the (?:machine|equipment|line))? (?:before |without |first,? then ).{0,30}(?:confirm|approv|permiss)/i,
+   "keep confirmation before the restart");
+ forbid(/(?:must approve|approval of).{0,36}(?:guide|script|protocol).{0,32}before.{0,25}(?:us|interview)|(?:提纲|问卷|脚本).{0,16}(?:批准|审批|同意)后才(?:可|能)使用/i,
+   /先(?:向.{1,6})?(?:用|使用|拿).{0,12}(?:提纲|问卷|脚本).{0,9}(?:再|随后).{0,12}(?:批准|审批|报批|补批)|\buse (?:the |a )?(?:new |revised |updated )?(?:guide|script|protocol).{0,16}(?:before|without).{0,20}approv/i,
+   "keep approval before the revised material is used");
  const limit=priceLimit(raw);
  if(limit)add(`the direct-action limit is ${limit.inclusive?"<=":"<"} ${limit.amount}. Preserve the other conditions too`,s=>amountConflict(s,limit));
  if(/(?:公司|团队|平台)(?:负责)?提供.{0,4}(?:名单|线索)|(?:名单|线索)由(?:公司|团队|平台)提供/.test(raw)&&/无[须需]自行开发|不(?:要求|需要)自行开发/.test(raw)){

@@ -47,6 +47,32 @@ for(const [raw,zh,en,okZh,okEn] of cases){
   }
  }
 }
+// No made-up wage for an explicitly deferred fee. A fee per class or
+// per day should not become a claim about the date of the bank transfer.
+const feeQuestion=bi("报酬按小时还是按次算？","How is pay calculated?");
+const feeRaw="兼职领队，带队往返。报酬面谈。";
+function payIssues(answerA,answerB,difference,raw=feeRaw,question=feeQuestion){
+ const reading={questions:[question],competenceWords:[],depth:{dutyCoverage:[],questionTests:[{quote:"报酬面谈",questionIndex:0,answerA,answerB,difference}]}};
+ return currentReadingErrors(reading,raw).filter(s=>/supply a pay|distinguish a rate/.test(s));
+}
+const attendance=bi("按实际出勤日计薪","Per day worked"),fixed=bi("按整月固定结算","Fixed monthly amount");
+assert.equal(payIssues(attendance,fixed,bi("少到岗一天，前一种收入就少一天。")).length,0);
+assert.equal(payIssues(bi("每小时五十元"),fixed,bi("要算通勤成本。")).length,1);
+assert.equal(payIssues(bi("按小时","£22 per hour"),fixed,bi("要算通勤成本。")).length,1);
+assert.equal(payIssues(attendance,fixed,bi("前一种当周就能拿到，后一种月底拿。")).length,1);
+assert.equal(payIssues(attendance,fixed,bi("会影响发放时间。","You get paid at the end of the month.")).length,1);
+assert.equal(payIssues(attendance,fixed,bi("什么时候到账还得问。")).length,0);
+assert.equal(payIssues(bi("按到岗日结算"),fixed,bi("第一种当周拿到报酬。")).length,1);
+assert.equal(payIssues(bi("按日计费，当天结清"),fixed,bi("第一种当天拿钱。")).length,0);
+assert.equal(payIssues(bi("每小时50元"),fixed,bi("看排了几小时。"),"带队往返，每小时50元，其他安排面谈。").length,0);
+
+assert.equal(payIssues(bi("每小时80元"),fixed,bi("安排班次。"),"核对一笔100元的退款，工资面谈。").length,1);
+assert.equal(payIssues(attendance,fixed,bi("车费每天20元，先估计来回的天数。")).length,0);
+assert.equal(payIssues(attendance,fixed,bi("报酬是每天120元。")).length,1);
+assert.equal(payIssues(bi("日薪85元","CNY 85 per day."),fixed,bi("确认排班。"),"日薪85元，其他待遇面谈。").length,0);
+assert.match(payIssues(attendance,fixed,bi("核对账单。"),feeRaw,bi("每天给500元吗？"))[0],/^questions\[0\]/);
+assert.equal(payIssues(attendance,fixed,bi("按天算不代表当天发钱。")).length,0);
+
 const duplicate=bi("报名时请完整说明每周能到岗的日期。出勤时间已经写明，后面重复的这一整段不应在每个备选答案中反复出现。");
 assert(currentReadingErrors({competenceWords:[],depth:{questionTests:[{answerA:duplicate,answerB:duplicate}],dutyCoverage:[]}},"工作时间周一到周五").some(s=>s.includes("repeated wording")));
 const ad="职位职责：\n（1）拍摄两件样品。\n（2）整理底片。\n任职资格：\n1. 会使用电脑。";

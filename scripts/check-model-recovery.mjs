@@ -133,6 +133,67 @@ const parsedMixed=resultSchema.parse(mixed),parsedValid=resultSchema.parse(valid
 const englishPlan=planEnglishRepair(parsedMixed,deepEvidenceErrors(parsedMixed,raw,true,true,true),null);
 assert(englishPlan);
 
+const rambling=structuredClone(valid);
+rambling.depth.preparation.practice[0].approach.zh='我会先看两组素材。再查点击。然后核对成交。最后交给经理。';
+const originalReply=valid.depth.preparation.practice[0].approach;
+await check('a single long practice answer is rewritten in isolation without changing the rest of the reading',async()=>{
+ const before=JSON.stringify(rambling);
+ const r=await scenario(({index,input,body})=>{
+  if(index===0)return deep(rambling);
+  assert.deepEqual(Object.keys(input).sort(),['jd','question','repairRequirements']);
+  assert.deepEqual(input.question,rambling.depth.preparation.practice[0].question);
+  assert.ok(input.repairRequirements.every(v=>v.includes('practice[0].approach.zh')));
+  assert.equal(input.jd,raw);
+  assert.deepEqual(body.thinking,{type:'disabled'});
+  assert.equal(body.max_tokens,4000);
+  return deep(originalReply);
+ });
+ assert.equal(r.value.calls,2);
+ assert.equal(r.diagnostics[1].phase,'practice_repair');
+ assert.equal(r.budgets[1],30000);
+ assert.equal(JSON.stringify(rambling),before);corePreserved(r.value.result);
+});
+for(const [problem,payload]of [
+ ['unrelated edit',{...originalReply,role:{zh:'岗位',en:'Role'}}],
+ ['still too long',rambling.depth.preparation.practice[0].approach],
+ ['untranslated English',{zh:originalReply.zh,en:'I would compare 两组数据.'}],
+ ['no first person',{zh:'查看素材的点击和成交。',en:'Compare the creatives.'}],
+ ['missing language',{zh:originalReply.zh}]
+]){
+ await check('targeted reply is fully checked, no third call for '+problem,async()=>{
+  await assert.rejects(()=>scenario(({index})=>deep(index===0?rambling:payload)),err=>err.testRequests.length===2&&/invalid_after_one_repair/.test(err.message));
+ });
+}
+await check('a practice error with a separate evidence failure requires a full correction',async()=>{
+ const multi=structuredClone(rambling);multi.terms[0].quote='Not from the post';
+ const r=await scenario(({index})=>deep(index===0?multi:valid));
+ assert.equal(r.diagnostics[1].phase,'contract_repair');corePreserved(r.value.result);
+});
+
+const repeated=structuredClone(valid);
+const goodTest=valid.depth.questionTests[0];
+const replies={answerA:goodTest.answerA,answerB:goodTest.answerB,difference:goodTest.difference};
+const extra='岗位有明确安排。先把投放的准备、介绍、团队分工、面试准备和建议从头到尾再说一遍，最后再说不同。';
+repeated.depth.questionTests[0].answerA.zh=extra+'看点击。';
+repeated.depth.questionTests[0].answerB.zh=extra+'看成交。';
+await check('repair only the two possible replies and their effect, preserving the question and its quote',async()=>{
+ const r=await scenario(({index,input})=>{
+  if(index===0)return deep(repeated);
+  assert.deepEqual(input.question,valid.questions[0]);
+  assert(!('previousFinalJson' in input));return deep(replies);
+ });
+ assert.equal(r.diagnostics[1].phase,'followup_repair');corePreserved(r.value.result);
+});
+for(const [label,answer]of [
+ ['untrusted quote',{...replies,quote:'provider supplied this'}],
+ ['repeated reply',{...replies,answerB:replies.answerA}],
+ ['unrelated change',{...replies,conditions:[]}]
+]){
+ await check('reject '+label+' during follow-up repair',async()=>{
+  await assert.rejects(()=>scenario(({index})=>deep(index===0?repeated:answer)),err=>err.testRequests.length===2&&/invalid_after_one_repair/.test(err.message));
+ });
+}
+
 await check('English-only repair sends just two fields, preserves all other bytes, and uses a small bounded call',async()=>{
  const before=JSON.stringify(mixed);
  const r=await scenario(({index,body,input})=>{

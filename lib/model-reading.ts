@@ -1,3 +1,4 @@
+import {planReplyRepair,applyReplyRepair,replyPayload,type ReplyRepair} from "./jd-reply-repair";
 import {domainNote} from "./analysis-domain";
 import {onlyConditions,sourceSections} from "./jd-source";
 import {unpackReading} from "./jd-wire";
@@ -19,7 +20,7 @@ const briefOnlyOutputSchema={type:"object",additionalProperties:false,required:[
 export const MODEL_READING_LIMITS={totalMs:270000,firstMs:200000,recoveryMs:90000,briefRepairMs:30000,englishRepairMs:30000,firstTokens:32768,recoveryTokens:24576,briefRepairTokens:6000,englishRepairTokens:4000} as const;
 const recoverable=new Set(["model_network_error","model_timeout","model_incomplete_output","model_incomplete_stream","model_empty_response","model_invalid_response","model_invalid_stream","model_stream_error","model_http_429","model_http_500","model_http_502","model_http_503","model_http_504"]);
 
-export type ReadingCallDiagnostics=ModelRequestDiagnostics&{phase:"generation"|"transport_recovery"|"contract_repair"|"english_repair"|"company_repair";attempt:number};
+export type ReadingCallDiagnostics=ModelRequestDiagnostics&{phase:"generation"|"transport_recovery"|"contract_repair"|"practice_repair"|"followup_repair"|"english_repair"|"company_repair";attempt:number};
 type ReadingRequest={apiKey:string;model:string;provider?:ModelProvider;raw:string;title:string;company?:string;context?:CompanyContext;onProgress?:(stage:string)=>void;onDiagnostics?:(diagnostics:ReadingCallDiagnostics)=>void;comparators:CorpusEntry[];methodNote:string;request?:typeof fetch;now?:()=>number};
 function readBrief(value:unknown,context:CompanyContext|undefined):{brief:CompanyBrief|null;errors:string[]}{
  const parsed=companyBriefSchema.nullable().optional().safeParse(value);
@@ -33,7 +34,20 @@ function sourceOnlyContext(context:CompanyContext|undefined):CompanyContext|unde
 // Paths come from the application schema. Never log prompts, excerpts or model text.
 function reportValidation(attempt:number,errors:string[]){
  const fields=errors.map(error=>error.match(/^(?:reading\.|depth\.|competenceWords|headline|role|terms|questions|sociology|conditions|comparisons)[\w.[\]]*(?=[: .]|$)/)?.[0]||"evidence");
- console.info("JD validation",{attempt:attempt+1,fields:[...new Set(fields)].slice(0,8)});
+ // Only fixed categories; the provider's prose, field values, JD and
+ // verbatim validator messages are deliberately never written to logs.
+ const reasons=errors.map(e=>{
+   if(/at most three sentences/.test(e))return "reply_length";
+   if(/first-person interview/.test(e))return "reply_voice";
+   if(/untranslated Chinese/.test(e))return "english";
+   if(/\.level:/.test(e))return "qualification_level";
+   if(/do not supply a pay|distinguish a rate/.test(e))return "pay";
+   if(/consecutive|count all occurrences/.test(e))return "sequence";
+   if(/direct-action limit/.test(e))return "threshold";
+   if(/\.quote:|evidenceQuotes|source span|source anchor|contiguous/.test(e))return "evidence_span";
+   return "other";
+ });
+ console.info("JD validation",{attempt:attempt+1,fields:[...new Set(fields)].slice(0,8),reasons:[...new Set(reasons)].slice(0,8)});
 }
 export async function runModelReading(options:ReadingRequest):Promise<{result:AnalysisResult;calls:number}>{
  const request=options.request||fetch,now=options.now||Date.now,deepseek=options.provider==="deepseek";
@@ -45,7 +59,7 @@ export async function runModelReading(options:ReadingRequest):Promise<{result:An
  const schema=flat?readingWireSchema(short,includeBrief,includePeers):modelOutputSchema;
  const hints=sourceSections(options.raw);
  const deadline=now()+(deepseek?MODEL_READING_LIMITS.totalMs:52000);
- let repair:string[]=[],previousFinalJson:string|undefined,recoveryReason:string|undefined,verifiedCore:AnalysisResult|undefined,englishRepair:EnglishRepair|undefined,calls=0;
+ let repair:string[]=[],previousFinalJson:string|undefined,recoveryReason:string|undefined,verifiedCore:AnalysisResult|undefined,englishRepair:EnglishRepair|undefined,replyRepair:ReplyRepair|undefined,calls=0;
  const finish=(result:AnalysisResult,brief?:CompanyBrief|null,sourceOnly=false)=>{
   if(options.context)result.context=sourceOnly?sourceOnlyContext(options.context):attachCompanyBrief(options.context,brief);
   return {result,calls};
@@ -54,15 +68,31 @@ export async function runModelReading(options:ReadingRequest):Promise<{result:An
  // evidence repair, English-field repair and company-only repair. Never salvage partial JSON.
  for(let attempt=0;attempt<2;attempt++){
   const remaining=deadline-now();if(remaining<5000){if(verifiedCore)return finish(verifiedCore,null,true);throw new Error("analysis_deadline");}
-  const briefOnly=!!verifiedCore,englishOnly=!!englishRepair;
-  const timeoutMs=Math.min(remaining,englishOnly?MODEL_READING_LIMITS.englishRepairMs:briefOnly?MODEL_READING_LIMITS.briefRepairMs:deepseek?(attempt?MODEL_READING_LIMITS.recoveryMs:MODEL_READING_LIMITS.firstMs):remaining);
-  const phase:ReadingCallDiagnostics["phase"]=englishOnly?"english_repair":briefOnly?"company_repair":attempt?(recoveryReason?"transport_recovery":"contract_repair"):"generation";
+  const briefOnly=!!verifiedCore,englishOnly=!!englishRepair,smallPatch=!!replyRepair||englishOnly;
+  const timeoutMs=Math.min(remaining,smallPatch?MODEL_READING_LIMITS.englishRepairMs:briefOnly?MODEL_READING_LIMITS.briefRepairMs:deepseek?(attempt?MODEL_READING_LIMITS.recoveryMs:MODEL_READING_LIMITS.firstMs):remaining);
+  const phase:ReadingCallDiagnostics["phase"]=replyRepair?(replyRepair.kind==="practice"?"practice_repair":"followup_repair"):englishOnly?"english_repair":briefOnly?"company_repair":attempt?(recoveryReason?"transport_recovery":"contract_repair"):"generation";
   const onDiagnostics=(diagnostics:ModelRequestDiagnostics)=>{const entry={...diagnostics,phase,attempt:attempt+1};if(options.onDiagnostics)options.onDiagnostics(entry);else if(entry.outcome==="completed")console.info("Observatory provider request",entry);else console.warn("Observatory provider request",entry);};
   options.onProgress?.(attempt?(recoveryReason?"retrying":"repairing"):"analysis");
   let text:string;
   try{
    calls++;
-   text=await requestModelJson({provider:options.provider,apiKey:options.apiKey,model:options.model,request,timeoutMs,onDiagnostics,maxOutputTokens:englishOnly?MODEL_READING_LIMITS.englishRepairTokens:briefOnly?2000:7500,maxCompletionTokens:briefOnly?MODEL_READING_LIMITS.briefRepairTokens:attempt?MODEL_READING_LIMITS.recoveryTokens:MODEL_READING_LIMITS.firstTokens,...(englishOnly?{thinking:false}:{}),reasoningEffort:attempt?"low":"high",instructions:englishOnly?ENGLISH_REPAIR_INSTRUCTIONS:briefOnly?ANALYSIS_INSTRUCTIONS+"\nThis is a company-only repair. Return only {companyBrief: ...}; do not regenerate the JD reading. If a sourced brief cannot be supported, return companyBrief:null.":instructions,schemaName:englishOnly?"english_field_repair":briefOnly?"company_brief_repair":flat?"jd_reading_v13":"jd_context_reading_v2",schema:englishOnly?englishRepairOutputSchema(englishRepair!):briefOnly?briefOnlyOutputSchema:schema,input:englishOnly?{title:options.title,jd:options.raw,fields:englishRepair!.targets}:{title:options.title,jd:options.raw,employerLabel:options.company||null,sourceContext:options.context||null,methodNote:options.methodNote,advertisedCompetenceTerms:extractAdvertisedCompetenceTerms(options.raw),sourceDuties:sources,...(flat?{conditionsOnly:short,decisionClauses:hints.rules,eligibilityClauses:hints.eligibility,scheduleClauses:hints.schedule}:{}),comparators:briefOnly?[]:options.comparators.map(c=>({id:c.id,title:c.title,reading:c.semantic||null})),repairRequirements:repair,...(previousFinalJson?{previousFinalJson}:{}),...(recoveryReason?{recoveryReason}:{})}});
+   const payload=replyRepair?replyPayload(replyRepair,options.raw,repair):englishRepair?{
+     instructions:ENGLISH_REPAIR_INSTRUCTIONS,schemaName:"english_field_repair",schema:englishRepairOutputSchema(englishRepair),
+     input:{title:options.title,jd:options.raw,fields:englishRepair.targets}
+   }:{
+     instructions:briefOnly?ANALYSIS_INSTRUCTIONS+"\nThis is a company-only repair. Return only {companyBrief: ...}; do not regenerate the JD reading. If a sourced brief cannot be supported, return companyBrief:null.":instructions,
+     schemaName:briefOnly?"company_brief_repair":flat?"jd_reading_v13":"jd_context_reading_v2",
+     schema:briefOnly?briefOnlyOutputSchema:schema,
+     input:{title:options.title,jd:options.raw,employerLabel:options.company||null,sourceContext:options.context||null,methodNote:options.methodNote,
+       advertisedCompetenceTerms:extractAdvertisedCompetenceTerms(options.raw),sourceDuties:sources,
+       ...(flat?{conditionsOnly:short,decisionClauses:hints.rules,eligibilityClauses:hints.eligibility,scheduleClauses:hints.schedule}:{}),
+       comparators:briefOnly?[]:options.comparators.map(c=>({id:c.id,title:c.title,reading:c.semantic||null})),repairRequirements:repair,
+       ...(previousFinalJson?{previousFinalJson}:{}),...(recoveryReason?{recoveryReason}:{})}
+   };
+   text=await requestModelJson({provider:options.provider,apiKey:options.apiKey,model:options.model,request,timeoutMs,onDiagnostics,
+     maxOutputTokens:smallPatch?MODEL_READING_LIMITS.englishRepairTokens:briefOnly?2000:7500,
+     maxCompletionTokens:briefOnly?MODEL_READING_LIMITS.briefRepairTokens:smallPatch?MODEL_READING_LIMITS.englishRepairTokens:attempt?MODEL_READING_LIMITS.recoveryTokens:MODEL_READING_LIMITS.firstTokens,
+     ...(smallPatch?{thinking:false}:{}),reasoningEffort:attempt?"low":"high",...payload});
   }catch(error){
    if(verifiedCore)return finish(verifiedCore,null,true);
    const code=safeModelFailure(error);
@@ -83,7 +113,11 @@ export async function runModelReading(options:ReadingRequest):Promise<{result:An
    const candidate=data&&typeof data==="object"?(data as {companyBrief?:unknown}).companyBrief:undefined;
    const brief=readBrief(candidate,options.context);return finish(verifiedCore!,brief.errors.length?null:brief.brief,!!brief.errors.length);
   }
-  if(englishOnly){
+  if(replyRepair){
+   const merged=applyReplyRepair(replyRepair,data);
+   if(!merged)throw new Error("model_contract_invalid_after_one_repair");
+   data={...merged,companyBrief:replyRepair.companyBrief};replyRepair=undefined;
+  }else if(englishOnly){
    const merged=applyEnglishRepair(englishRepair!,data);
    if(!merged)throw new Error("model_contract_invalid_after_one_repair");
    // Preserve the original company candidate and every non-target field. The
@@ -104,8 +138,11 @@ export async function runModelReading(options:ReadingRequest):Promise<{result:An
   const candidate=data&&typeof data==="object"?(data as {companyBrief?:unknown}).companyBrief:undefined;
   if(repair.length){
    if(!options.onDiagnostics)reportValidation(attempt,repair);
-   if(attempt===0)englishRepair=planEnglishRepair(result,repair,candidate);
-   previousFinalJson=englishRepair?undefined:text.slice(0,100000);continue;
+   if(attempt===0){
+    englishRepair=planEnglishRepair(result,repair,candidate);
+    if(!englishRepair&&flat)replyRepair=planReplyRepair(result,repair,candidate);
+   }
+   previousFinalJson=englishRepair||replyRepair?undefined:text.slice(0,100000);continue;
   }
   const brief=readBrief(candidate,options.context);
   if(!brief.errors.length)return finish(result,brief.brief);

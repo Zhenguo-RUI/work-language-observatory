@@ -1,6 +1,6 @@
 "use client";
 
-import {useEffect, useRef, useState} from "react";
+import {useEffect, useRef, useState, useSyncExternalStore} from "react";
 import {ArrowUpRight, ArrowLeft, ChevronDown, ChevronRight, Copy, Check, Search, X, Menu} from "lucide-react";
 import {WloIllustration} from "./design-symbols";
 import {trackUsage} from "@/lib/usage-client";
@@ -12,6 +12,11 @@ import "./research-pages.css";
 import "./keyword-handoff.css";
 
 type Lang = "zh" | "en";
+// The directory can be painted before its click handler is connected.
+// Show its loading state only on the initial HTML, never on in-app visits.
+const subscribeToClient = () => () => {};
+const connected = () => true;
+const awaitingClient = () => false;
 type PointerLine = {path:string;endX:number;endY:number;width:number;height:number;clerkTop:number|null;visible:boolean};
 
 function PencilOval({index=false}:{index?:boolean}){
@@ -32,6 +37,7 @@ type KeywordAtlasProps={
   onSelectTerm?:(term:string)=>void;onReturn?:()=>void;hasReading?:boolean;
 };
 export function KeywordAtlas({data,lang,initialTerm="",onResearch,onSelectTerm,onReturn,hasReading}:KeywordAtlasProps) {
+  const ready=useSyncExternalStore(subscribeToClient,connected,awaitingClient);
   const [directoryOpen,setDirectoryOpen]=useState(false);
   const [query, setQuery] = useState("");
   const [group, setGroup] = useState<KeywordGroup | "">("");
@@ -172,7 +178,7 @@ export function KeywordAtlas({data,lang,initialTerm="",onResearch,onSelectTerm,o
       <span>{stat("corpus.n")} {t("份去重广告", "unique ads")}</span>
       <span>{stat("corpus.dictionary_terms")} {t("个词条 · 按工作语境读", "terms · read in context")}</span>
     </div>
-    <button ref={menu} className="text-button atlas-directory-toggle" aria-expanded={directoryOpen} aria-controls="keyword-directory" onClick={()=>{setDirectoryOpen(!directoryOpen);if(!directoryOpen)requestAnimationFrame(()=>closeMenu.current?.focus({preventScroll:true}));}}><Menu size={18}/>{t("词条目录","Term directory")}<WloIllustration name="hand" width={44} className="atlas-directory-hand"/></button><div className="atlas-layout">
+    <button ref={menu} className="text-button atlas-directory-toggle" disabled={!ready} aria-busy={!ready} aria-expanded={directoryOpen} aria-controls="keyword-directory" onClick={()=>{setDirectoryOpen(!directoryOpen);if(!directoryOpen)requestAnimationFrame(()=>closeMenu.current?.focus({preventScroll:true}));}}><Menu size={18}/>{ready?t("词条目录","Term directory"):t("正在载入目录","Loading directory…")}<WloIllustration name="hand" width={44} className="atlas-directory-hand"/></button><div className="atlas-layout">
       <aside id="keyword-directory" className={`atlas-index ${directoryOpen?"is-open":""}`} aria-label={t("关键词排名与检索", "Keyword ranking and search")}>
         <button ref={closeMenu} className="icon-button atlas-directory-close" aria-label={t("关闭目录","Close directory")} onClick={closeDirectory}><X size={18}/></button>
         <label className="atlas-search"><Search size={17}/><span className="sr-only">{t("搜索词语或岗位", "Search terms or roles")}</span>

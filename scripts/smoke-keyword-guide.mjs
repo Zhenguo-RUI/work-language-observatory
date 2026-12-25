@@ -11,13 +11,15 @@ try{
  for(const [width,fail] of [[375,false],[1366,false],[320,true]]){
   const context=await browser.newContext({isMobile:width<=900,hasTouch:width<=900,viewport:{width,height:835},reducedMotion:"reduce"});
   const page=await context.newPage(),errors=[];
-  let unblock,requested=false;
+  let unblock,resumeScripts,requested=false;
+  const scripts=new Promise(resolve=>{resumeScripts=resolve;});
   const gate=new Promise(resolve=>{unblock=resolve;});
   page.setDefaultTimeout(15000);
   page.on("pageerror",err=>errors.push(err.message.slice(0,140)));
   await context.route("**/*",async route=>{
    const req=route.request();
    if(req.method()!=="GET")return route.fulfill({status:204});
+   if(width===375&&req.resourceType()==="script")await scripts;
    if(req.resourceType()==="image"&&req.url().includes("pointer-hand")){
     requested=true;
     await gate;
@@ -35,8 +37,12 @@ try{
     fits:document.documentElement.scrollWidth===document.documentElement.clientWidth};
   });
   try{
-   await page.goto(origin+"/?lang=zh&page=keywords&term="+encodeURIComponent("自驱力"),{waitUntil:"domcontentloaded",timeout:45000});
-   await page.locator(".atlas-clerk-anchor img").waitFor({state:"attached"});
+   await page.goto(origin+"/?lang=zh&page=keywords&term="+encodeURIComponent("自驱力"),{waitUntil:"commit",timeout:45000});
+   const toggle=page.locator(".atlas-directory-toggle");
+   await toggle.waitFor({state:"attached"});
+   const busyBeforeStart=width!==375||await toggle.isDisabled()&&await toggle.getAttribute('aria-busy')==="true";
+   resumeScripts();
+   await page.locator(".atlas-directory-toggle:enabled").waitFor({state:"attached"});
    await page.waitForTimeout(250);
    const requestedOnEntry=requested;
    if(width<=900)await page.locator(".atlas-directory-toggle").click();
@@ -47,10 +53,10 @@ try{
    await page.waitForFunction(()=>document.querySelector(".atlas-clerk-anchor img")?.complete);
    await page.waitForTimeout(180);
    const after=await state();
-   const pass=requestedOnEntry&&!during.ready&&!during.line&&!during.shown&&during.row&&during.fits&&after.row&&after.fits&&
+   const pass=busyBeforeStart&&requestedOnEntry&&!during.ready&&!during.line&&!during.shown&&during.row&&during.fits&&after.row&&after.fits&&
     after.ready===!fail&&after.line===!fail&&after.shown===!fail&&(fail||after.gap<=1.1)&&!errors.length;
-   results.push({width,fail,requestedOnEntry,during,after,errors,pass});
-  }finally{unblock();await context.close();}
+   results.push({width,fail,busyBeforeStart,requestedOnEntry,during,after,errors,pass});
+  }finally{resumeScripts();unblock();await context.close();}
  }
 }finally{await browser.close();console.log(JSON.stringify(results));}
 assert(results.length===3&&results.every(x=>x.pass),"A pointer was detached, hidden or not requested early.");

@@ -4,7 +4,7 @@ import dynamic from "next/dynamic";
 import {documentTitle,previousIssue} from "@/lib/communication-issue";
 import {publicPageForView} from "@/lib/page-routes";
 import {displayTerm,localizeError} from "@/lib/localization";
-import {useEffect,useRef,useState} from "react";
+import {useEffect,useLayoutEffect,useRef,useState} from "react";
 import {ArrowRight,ArrowUpRight,BookOpen,Check,CheckCircle2,ChevronLeft,ChevronRight,Clock3,Database,Download,ExternalLink,FileText,Globe2,LayoutDashboard,MessageSquare,Plus,Quote,Search,Settings,ShieldCheck,X} from "lucide-react";
 import "./home-handoff.css";
 import {SiteFooter} from "./site-footer";
@@ -61,6 +61,8 @@ export default function Observatory({admin=false,initialLanguage="zh",initialVie
  const [translations,setTranslations]=useState<Record<string,SourceTranslation>>({}),[translating,setTranslating]=useState(false),[translationError,setTranslationError]=useState(""),[localTranslator,setLocalTranslator]=useState(false);
  const generationController=useRef<AbortController|null>(null);
  const [generationError,setGenerationError]=useState("");
+ const draftTitle=useRef<HTMLInputElement>(null),draftCompany=useRef<HTMLInputElement>(null),draftUrl=useRef<HTMLInputElement>(null);
+ const [draftReady,setDraftReady]=useState(false);
  const translationRun=useRef(0),jdInput=useRef<HTMLTextAreaElement>(null),focusJdInput=useRef(false);
  const t=(zh:string,en:string)=>lang==="zh"?zh:en;
  const allReadings=admin?boot?.analyses||[]:mergeReadings(localReadings,boot?.analyses||[]);
@@ -165,8 +167,34 @@ export default function Observatory({admin=false,initialLanguage="zh",initialVie
  async function rememberReading(a:Analysis){setLocalReadings(old=>mergeReadings(old,[a]));try{await saveLocalReading(a);return true;}catch{setNotice(t("结果已生成，但浏览器未能保存。请先下载结果，避免关闭页面后丢失。","Your result is ready, but browser storage failed. Download it before closing the page."));return false;}}
  async function removeLocalReading(a:Analysis){try{await deleteLocalReading(a.id);setLocalReadings(old=>old.filter(x=>x.id!==a.id));if(preview?.id===a.id)setPreview(null);setNotice(t("本机记录已删除。","Local reading deleted."));}catch{setNotice(t("删除未完成，请重试。","Deletion failed. Please retry."));}}
 
- useEffect(()=>{if(admin)return;const frame=requestAnimationFrame(()=>{try{const saved=JSON.parse(localStorage.getItem("wlo-input-draft-v1")||"null");if(saved&&typeof saved.raw==="string"&&!new URLSearchParams(location.search).has("analysis")){setRaw(saved.raw.slice(0,24000));setTitle(typeof saved.title==="string"?saved.title:"");setCompany(typeof saved.company==="string"?saved.company:"");setUrl(typeof saved.url==="string"?saved.url:"");}}catch{}});return()=>{cancelAnimationFrame(frame);generationController.current?.abort()};},[admin]);
- useEffect(()=>{if(admin||loading||view!=="analyze")return;try{if(raw.trim())localStorage.setItem("wlo-input-draft-v1",JSON.stringify({raw,title,company,url}));else localStorage.removeItem("wlo-input-draft-v1");}catch{}},[raw,title,company,url,view,admin,loading]);
+ // The server renders an editable form before the client handlers attach.
+ // Capture a paste during that interval before a bootstrap or route update
+ // commits the empty initial state. Keep one coherent form, never a new JD
+ // combined with the employer, title or link from an older saved draft.
+ useLayoutEffect(()=>{
+  if(admin)return;
+  let active=true;
+  const pending={
+   raw:jdInput.current?.value??"",title:draftTitle.current?.value??"",
+   company:draftCompany.current?.value??"",url:draftUrl.current?.value??""
+  };
+  if(!Object.values(pending).some(Boolean)&&!new URLSearchParams(location.search).has("analysis")){
+   try{
+    const saved=JSON.parse(localStorage.getItem("wlo-input-draft-v1")||"null");
+    if(typeof saved?.raw==="string"){
+     pending.raw=saved.raw.slice(0,24000);
+     for(const field of ["title","company","url"] as const)if(typeof saved[field]==="string")pending[field]=saved[field];
+    }
+   }catch{/* Browser storage is optional. A typed JD can stay in memory. */}
+  }
+  queueMicrotask(()=>{
+   if(!active)return;
+   setRaw(pending.raw);setTitle(pending.title);setCompany(pending.company);setUrl(pending.url);
+   setDraftReady(true);
+  });
+  return()=>{active=false;generationController.current?.abort();};
+ },[admin]);
+ useEffect(()=>{if(admin||loading||!draftReady||view!=="analyze")return;try{if(raw.trim())localStorage.setItem("wlo-input-draft-v1",JSON.stringify({raw,title,company,url}));else localStorage.removeItem("wlo-input-draft-v1");}catch{}},[raw,title,company,url,view,admin,loading,draftReady]);
  useEffect(()=>{document.title=documentTitle(lang,currentIssue);document.documentElement.lang=lang==="zh"?"zh-CN":"en";try{localStorage.setItem("observatory-language",lang)}catch{}},[lang,currentIssue]);
  useEffect(()=>{const onFocus=()=>{if(!document.hidden&&!busy&&view!=="edit")void refresh().catch(()=>{});};window.addEventListener("focus",onFocus);const timer=admin?setInterval(onFocus,20000):undefined;return ()=>{window.removeEventListener("focus",onFocus);if(timer)clearInterval(timer)}},[admin,busy,view]);
  useEffect(()=>{if(!["corpus"].includes(view))return;let alive=true;const timer=setTimeout(()=>{setCorpusLoading(true);const p=new URLSearchParams({q:corpusQuery,platform,term,offset:String(offset)});api<{total:number;items:CorpusRow[]}>(`/api/corpus?${p}`).then(d=>{if(alive)setCorpus(d)}).catch(e=>alive&&setNotice(e.message)).finally(()=>alive&&setCorpusLoading(false));},180);return ()=>{alive=false;clearTimeout(timer)}},[view,corpusQuery,platform,term,offset,corpusRefresh]);
@@ -235,8 +263,8 @@ export default function Observatory({admin=false,initialLanguage="zh",initialVie
  <section className="panel input-panel" aria-label={t("分析岗位描述","Analyse a job description")}>
  <div className="jd-input-wrap"><WloIllustration name="ladder" width={110} className="home-ladder" alt={t("站在梯子上整理招聘文字的小人","A person on a ladder arranging job-description notes")}/><label className="sr-only" htmlFor="jd-text">{t("完整岗位描述","Complete job description")}</label><textarea ref={jdInput} id="jd-text" className="jd-input" readOnly={generating} placeholder={t("把职责、任职要求和工作条件整段贴进来。\n例如：负责跨部门推进需求实施，具备较强的自驱力……","Paste the JD, including responsibilities, requirements and working conditions.")} value={raw} maxLength={24000} onChange={e=>setRaw(e.target.value)}/></div>
  <div className="input-footer"><svg className="example-curve" viewBox="0 0 54 44" aria-hidden="true"><path d="M49 36C21 40 11 33 13 10M7 17l6-9 7 8"/><circle cx="13" cy="8" r="2"/></svg><button className="text-button demo-button" disabled={busy} onClick={()=>{setTitle(t(PUBLIC_DEMO.titleZh,PUBLIC_DEMO.titleEn));setCompany("");setUrl("");setRaw(lang==="zh"?PUBLIC_DEMO.rawZh:PUBLIC_DEMO.rawEn);jdInput.current?.focus();}}>{t("试试示例（假设）","Try an example (hypothetical)")}</button><a className="text-button" href={`/?page=sample&lang=${lang}`}>{t("直接看一份分析结果","View a complete sample")}</a><span className="t-mono">{raw.length.toLocaleString()} / 24,000</span>{<button className="text-button clear-input" disabled={busy||!raw} onClick={()=>{setRaw("");setTitle("");setCompany("");setUrl("");setGenerationError("");jdInput.current?.focus();}}>{t("清空","Clear")}</button>}{generating&&<span className="pill pill--draft">{t("已保留","Input kept")}</span>}</div>
- <div className="input-meta"><label>{t("岗位名称","Role title")}<span className="optional-label">{t("（可选）"," (optional)")}</span><input readOnly={generating} placeholder={t("如：高级产品经理","e.g. Senior product manager")} value={title} onChange={e=>setTitle(e.target.value)}/></label><div className="home-company-field"><label htmlFor="home-company">{t("公司名称","Company")}<span className="optional-label">{t("（可选）"," (optional)")}</span></label><div className="home-company-row"><input id="home-company" readOnly={generating} placeholder={t("如：星云科技","e.g. Acme Technology")} value={company} onChange={e=>setCompany(e.target.value)}/><CompanyLookupPreview company={company} lang={lang} disabled={busy||generating} compact/></div></div></div>
- <details className="source-details"><summary>{t("来源链接与更多分析选项","Source link and analysis options")}</summary><label>{t("来源链接（可选）","Source URL (optional)")}<input readOnly={generating} placeholder="https://…" type="url" value={url} onChange={e=>setUrl(e.target.value)}/></label><label className="model-choice"><input type="checkbox" checked={useModel} disabled={loading||!boot.settings.modelConnected||generating} onChange={e=>setUseModel(e.target.checked)}/>{t("使用 AI 分析","Use AI analysis")}</label><p className="small muted">{t("关闭后仅生成规则辅助的证据草稿。","Turn off to create a rule-assisted evidence draft only.")}</p></details>
+ <div className="input-meta"><label>{t("岗位名称","Role title")}<span className="optional-label">{t("（可选）"," (optional)")}</span><input ref={draftTitle} readOnly={generating} placeholder={t("如：高级产品经理","e.g. Senior product manager")} value={title} onChange={e=>setTitle(e.target.value)}/></label><div className="home-company-field"><label htmlFor="home-company">{t("公司名称","Company")}<span className="optional-label">{t("（可选）"," (optional)")}</span></label><div className="home-company-row"><input ref={draftCompany} id="home-company" readOnly={generating} placeholder={t("如：星云科技","e.g. Acme Technology")} value={company} onChange={e=>setCompany(e.target.value)}/><CompanyLookupPreview company={company} lang={lang} disabled={busy||generating} compact/></div></div></div>
+ <details className="source-details"><summary>{t("来源链接与更多分析选项","Source link and analysis options")}</summary><label>{t("来源链接（可选）","Source URL (optional)")}<input ref={draftUrl} readOnly={generating} placeholder="https://…" type="url" value={url} onChange={e=>setUrl(e.target.value)}/></label><label className="model-choice"><input type="checkbox" checked={useModel} disabled={loading||!boot.settings.modelConnected||generating} onChange={e=>setUseModel(e.target.checked)}/>{t("使用 AI 分析","Use AI analysis")}</label><p className="small muted">{t("关闭后仅生成规则辅助的证据草稿。","Turn off to create a rule-assisted evidence draft only.")}</p></details>
  {!generating&&<div className="home-submit-area"><div className="home-submit-actions"><button className="button primary" disabled={loading||busy||raw.trim().length<40} onClick={()=>void submit()}>{loading?t("正在准备…","Preparing…"):t(useModel?"分析一份 JD":"生成证据草稿",useModel?"Analyse a JD":"Create draft")}<ArrowRight size={20}/></button><button className="text-button" onClick={()=>setView("lexicon")}>{t("从一个关键词开始","Start with a keyword")}</button></div><div className="home-submit-note"><div className="wlo-promises"><p>{loading?t("可以先粘贴 JD，正在准备分析服务。","Paste your JD while the analysis service connects."):useModel?t("JD 发送至 AI 服务分析，不向其他访客公开。","Your JD goes to the AI service, not to other visitors."):t("当前生成规则辅助草稿。","A rule-assisted draft will be generated.")}</p><p className="save-note">{t("结果存到这台设备的「我的分析」。","Saved in My Analyses on this device.")}</p></div><WloIllustration name="pair" width={220} className="home-pair" alt={t("两人举着标出同一个词的不同工作说明","Two people comparing the same word in different job descriptions")}/></div></div>}
  {generating&&<><WloIllustration name="reader" width={110} className="home-loading-figure"/><GenerationProgress stage={generationStage} startedAt={generationStarted} model={useModel} lang={lang}/><button className="text-button cancel-generation" onClick={()=>generationController.current?.abort()}>{t("取消并保留草稿","Cancel and keep draft")}</button></>}
  {generationError&&<div className="wlo-generation-failure" role="alert"><WloIllustration name="torn" width={85}/><div><strong>{t("分析未完成","Analysis unfinished")}</strong><p>{generationError}</p><p>{t("输入已保留，无需重贴。可以再试一次，或先看完整示例。","Your input is kept. Retry, or read the complete sample.")}</p><button className="button secondary" disabled={busy} onClick={()=>void submit()}>{t("重试","Retry")}</button> <button className="text-button" onClick={()=>setView("history")}>{t("查看草稿","View drafts")}</button> <a className="text-button" href={`/?page=sample&lang=${lang}`}>{t("查看完整示例","Read the complete sample")}</a></div></div>}

@@ -254,3 +254,5 @@
  .public-reader .keyword-atlas .atlas-index-note,.public-reader .keyword-atlas .atlas-list-label { display:none }
  .public-reader .keyword-atlas .atlas-index-track { height:max(66px,calc(100dvh - 225px - env(safe-area-inset-bottom))) }
 }
+
+.public-reader .keyword-atlas .atlas-back-reading { display:inline-flex; align-items:center; gap:6px; min-height:42px; margin:0 0 12px; font-size:14px }

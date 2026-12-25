@@ -180,6 +180,7 @@ export function KeywordAtlas({data,lang,initialTerm="",onResearch,onSelectTerm,o
         <p className="atlas-index-note">{stat("corpus.candidate_terms")} {t("项候选词 · 每份广告计一次", "candidate terms · counted once per ad")}</p>
       </aside>
       <section className="atlas-detail" ref={detail} aria-labelledby="atlas-detail-title">
+        {hasReading&&onReturn&&<button className="text-button atlas-back-reading" onClick={onReturn}><ArrowLeft size={15}/> {t("回到刚才的分析","Back to your reading")}</button>}
         {selected ? <TermDetail key={selected.term} entry={selected} lang={lang} corpusN={data.methods.uniqueN} query={query} /> :
           <div className="atlas-missing"><h2 id="atlas-detail-title" tabIndex={-1}>{t("还没收录这个词","This term isn't in the dictionary yet")}</h2>
           <p>{term}</p><button className="text-button" onClick={()=>{setQuery(term);setGroup("");setDirectoryOpen(true);requestAnimationFrame(()=>search.current?.focus());}}>{t("在词条和岗位里搜索","Search terms and roles")}</button></div>}

@@ -1,6 +1,6 @@
 import {planReplyRepair,applyReplyRepair,replyPayload,type ReplyRepair} from "./jd-reply-repair";
 import {domainNote} from "./analysis-domain";
-import {onlyConditions,sourceSections} from "./jd-source";
+import {onlyConditions,scopeInstructions,sourceSections} from "./jd-source";
 import {unpackReading} from "./jd-wire";
 import {jobInstructions,FLAT_LAYOUT} from "./jd-instructions";
 import {MAX_DUTY_GROUPS,currentReadingErrors,extractAdvertisedCompetenceTerms,extractNumberedDuties} from "./current-reading-contract";
@@ -55,7 +55,8 @@ export async function runModelReading(options:ReadingRequest):Promise<{result:An
  // Long lists still need the explicit, many-to-one coverage protocol.
  const flat=deepseek&&sources.length<=MAX_DUTY_GROUPS;
  const includeBrief=options.context?.lookup?.status==="matched",includePeers=options.comparators.length>0;
- const instructions=flat?[jobInstructions(short,includeBrief,includePeers),short?"":domainNote(options.title,options.raw)].filter(Boolean).join("\n"):ANALYSIS_INSTRUCTIONS;
+ const scope=scopeInstructions(options.raw);
+ const instructions=flat?[jobInstructions(short,includeBrief,includePeers),scope,short?"":domainNote(options.title,options.raw)].filter(Boolean).join("\n"):ANALYSIS_INSTRUCTIONS;
  const schema=flat?readingWireSchema(short,includeBrief,includePeers):modelOutputSchema;
  const hints=sourceSections(options.raw);
  const deadline=now()+(deepseek?MODEL_READING_LIMITS.totalMs:52000);
@@ -77,7 +78,7 @@ export async function runModelReading(options:ReadingRequest):Promise<{result:An
   try{
    calls++;
    const payload=replyRepair?replyPayload(replyRepair,options.raw,repair):englishRepair?{
-     instructions:ENGLISH_REPAIR_INSTRUCTIONS,schemaName:"english_field_repair",schema:englishRepairOutputSchema(englishRepair),
+     instructions:[ENGLISH_REPAIR_INSTRUCTIONS,scope].filter(Boolean).join("\n"),schemaName:"english_field_repair",schema:englishRepairOutputSchema(englishRepair),
      input:{title:options.title,jd:options.raw,fields:englishRepair.targets}
    }:{
      instructions:briefOnly?ANALYSIS_INSTRUCTIONS+"\nThis is a company-only repair. Return only {companyBrief: ...}; do not regenerate the JD reading. If a sourced brief cannot be supported, return companyBrief:null.":instructions,

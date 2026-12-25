@@ -4,7 +4,7 @@ import {decisionErrors} from "./jd-decisions";
 
 export const MAX_DUTY_GROUPS=8;
 // Server-owned generation provenance; saved readings without it remain valid.
-export const ANALYSIS_CONTRACT_REVISION="source-and-decision-v5" as const;
+export const ANALYSIS_CONTRACT_REVISION="source-and-decision-v6" as const;
 
 export {advertisedAbilities as extractAdvertisedCompetenceTerms,numberedDuties as extractNumberedDuties} from "./jd-source";
 import {advertisedAbilities as extractAdvertisedCompetenceTerms,numberedDuties as extractNumberedDuties,incidentalUse} from "./jd-source";
@@ -14,9 +14,9 @@ import {advertisedAbilities as extractAdvertisedCompetenceTerms,numberedDuties a
 const payTerm=/底薪|薪资|薪酬|报酬|工资|[时日月年]薪|补贴|课酬|提成|待遇|\b(?:salary|pay|compensation|stipend|commission|wages?|allowance|remuneration|fee)\b/i;
 const deferred=/面谈|另谈|面议|待定|面试|另行说明|\b(?:negotiable|at (?:the )?interview|to be (?:discussed|agreed))\b/i;
 const amount=/(?:\d[\d,.]*|[一二两三四五六七八九十百千万]+)\s*(?:元|块钱|人民币|英镑|美元|%|％)|(?:[£$¥￥€]|\b(?:rmb|cny|usd|gbp)\s*)\s*\d[\d,.]*|\d[\d,.]*\s*(?:yuan|dollars?|pounds?|RMB|CNY|GBP|USD)\b/gi;
-const perUnit=/按(?:实际)?(?:出勤|到岗|天|月|日|小时|课|次|场|周)|按整月|每(?:月|天|小时)固定|计薪|\b(?:per (?:day|session|hour|class)|flat monthly|days? (?:worked|attended))\b/i;
-const payday=/到账|当(?:天|日|周|月).{0,6}(?:拿|发|结清)|月底.{0,6}(?:领|拿|发|结)|发(?:薪|放)(?:日|时间)|(?:日结|周结)(?!算)|(?:pay|money|payment).{0,15}(?:arrives?|received|hits|credited)|paid (?:on|at the end of|the same) |payday/i;
-const unsure=/另(?:问|确认)|还得问|不能推|未说明|不代表|还需|无法判断|没(?:有)?写|不一定|并不|does not (?:say|tell)|check (?:the (?:payment|pay)|when)|ask when|not specified|unconfirmed/i;
+const perUnit=/按(?:实际)?(?:完成的?)?(?:出勤|到岗|天|月|日|小时|课|次|场|周|项目|件数?|单数?)|按整月|每(?:月|天|小时)固定|计薪|\b(?:(?:per|by) (?:completed )?(?:day|session|hour|class|project|piece|task)s?|flat monthly|days? (?:worked|attended))\b/i;
+const payday=/(?:交付|完工|验收|结项|交件)(?:之?后|了|时)(?:才|就|再)(?:可|可以|能)?(?:拿钱|收钱|付款|发钱|收款|有收入)|(?:等|待|要到|须到).{0,12}(?:完工|完成|交付|验收|结项).{0,6}(?:有收入|收款|发钱|拿到钱|付款|拿钱)|(?:项目|工作|任务|订单)(?:完成|完工|交付|验收|结束)后.{0,5}(?:才有收入|结清|付款|拿到钱|收款|发钱)|\b(?:paid|payment|income|money|paycheck|pay)\b.{0,22}\b(?:after|upon|once|until|when)\b.{0,32}\b(?:complet\w*|finish\w*|approv\w*|deliver\w*)\b|到账|当(?:天|日|周|月).{0,6}(?:拿|发|结清)|月底.{0,6}(?:领|拿|发|结)|发(?:薪|放)(?:日|时间)|(?:日结|周结)(?!算)|(?:pay|money|payment).{0,15}(?:arrives?|received|hits|credited)|paid (?:on|at the end of|the same) |payday/i;
+const unsure=/另(?:问|确认)|还得问|不能推|未说明|不代表|不等于|不能说明|不能确定|不意味着|未必|还需|无法判断|没(?:有)?写|不一定|并不|(?:does not|doesn['’]t|cannot|can't) (?:say|tell|mean|imply|infer|conclude|assume)|check (?:the (?:payment|pay)|when)|ask when|not specified|unconfirmed/i;
 function followupErrors(result:AnalysisResult,raw:string){
  const errors:string[]=[];
  const undisclosed=raw.split(/[。；;\n]/).some(s=>payTerm.test(s)&&deferred.test(s));
@@ -40,8 +40,8 @@ function followupErrors(result:AnalysisResult,raw:string){
    // A rate per shift or attendance allowance says nothing about the payday.
    const basis=[a,b,answerA.en,answerB.en].join(" ");
    if(perUnit.test(basis)&&!payday.test(basis+" "+raw)&&
-      [difference?.zh,difference?.en].some(s=>s&&payday.test(s)&&!unsure.test(s)))
-    errors.push(`${path}.difference: distinguish a rate per day or month from the payment date. Discuss what missing one shift would change without inferring a payday.`);
+      [difference?.zh,difference?.en].some(s=>s&&s.split(/[，,;；。]|(?<=[.!?])\s+/).some(clause=>payday.test(clause)&&!unsure.test(clause))))
+    errors.push(`${path}.difference: distinguish a rate or unit of work from a payment date. Explain how the total varies with attendance or work completed. Do not infer when money arrives.`);
   }
   if(a.length>46&&b.length>46&&(a.slice(-32)===b.slice(-32)||a.slice(0,32)===b.slice(0,32)))
    errors.push(`${path}: remove the repeated wording from both replies. Keep just the different answers, one short sentence each.`);

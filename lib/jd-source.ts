@@ -99,6 +99,46 @@ export function onlyConditions(raw:string){
   return hasCondition;
 }
 
+// A line in a responsibilities list can document use of a tool without
+// requiring prior experience. Only flag unambiguous, separately headed
+// sections; many short ads mix qualifications with unnumbered tasks.
+export function taskOnlyQuote(raw:string,quote:string){
+  const start=raw.search(dutyHeading);
+  if(start<0||!quote.trim())return false;
+  const end=raw.slice(start).search(nextHeading);
+  if(end<0)return false;
+  const tasks=raw.slice(start,start+end);
+  const elsewhere=raw.slice(0,start)+"\n"+raw.slice(start+end);
+  if(!tasks.includes(quote)||elsewhere.includes(quote))return false;
+  const lines=sourceClauses(tasks).filter(s=>s.includes(quote));
+  if(lines.length!==1)return false;
+  const line=lines[0];
+  return !qualification.test(line)&&!/(?:应聘者|候选人|求职者|入职前|须有|需有|须会|需会|得会|需用过|须用过|用过|精通|善于|经验|要求|掌握|熟悉|优先|擅长|学历|证照|持有|能力|会用|能独立|愿意|接受|\b(?:applicants?|candidates?|ability|knowledge|proficiency|background|must (?:have|know|be able|be proficient)|need to (?:have|know)|prior|familiar|welcome|desired|necessary|helpful|qualification)\b)/i.test(line);
+}
+
+// Keep translation hints in the same place as the source conditions that
+// activate them. Only fixed text may go into the instruction channel.
+export function scopeHints(raw:string){
+  // A statement about obtaining consent later does not establish prior consent.
+  const interviewConsent=/\b(?:agreed|consented) to (?:participat\w*|be(?:ing)? interviewed|(?:an |the )?interview)|(?:已经|已|事先|此前)?同意(?:受访|参与研究|参加访谈|接受访谈)/gi;
+  const participation=[...raw.matchAll(interviewConsent)].some(m=>
+    !/(?:未|不等于|尚未|是否|如果|假如|若|待确认|未必|不代表|不意味着|不能推断|不$|\b(?:if|not|whether|never|unless|haven't|hasn't))[^,，。;；.\n]{0,28}$/i.test(raw.slice(Math.max(0,m.index-48),m.index)));
+  const contactOnly=!participation&&/(?:agreed|consented) to (?:be(?:ing)? contacted|contact\b)|opted in to (?:further )?contact|同意(?:被|接受)(?:后续)?联系/i.test(raw);
+  const certificates=/毕业证(?:书)?[ \t]*(?:及|和|与|、|以及|或)[ \t]*(?:本科)?学位证/.test(raw);
+  const packaging=/(?:包装(?:袋)?(?:有)?破损|damaged packaging|packaging (?:is )?damaged)/i.test(raw)
+    &&!/(?:原料|食材|商品|货物|产品)(?:本身)?(?:损坏|破损)|(?:破损|损坏)的?(?:原料|食材|商品|货物|产品)|damaged (?:ingredients?|goods|products?)\b/i.test(raw.replace(/包装(?:袋)?(?:有)?破损/g,""));
+  return {contactOnly,certificates,packaging};
+}
+
+export function scopeInstructions(raw:string){
+  const {contactOnly,certificates,packaging}=scopeHints(raw);
+  return [
+    contactOnly&&"同意被联系只涉及联系这一步。中英两栏都别写成已同意受访、参会或参加研究。保留两次决定的区别。",
+    certificates&&"毕业证用 graduation certificate，学位证用 degree certificate。保留原文对两份材料的要求和连接词。",
+    packaging&&"包装破损指外包装有问题。保留受损的对象，比如 goods with damaged packaging，不要写成货品本身损坏。"
+  ].filter(Boolean).join("\n");
+}
+
 export type SourceSections={eligibility:string[];schedule:string[];rules:string[];duties:string[]};
 // Return whole source spans, without piecing together figures from different clauses.
 // A refund, voucher or sales target alone never becomes a wage.

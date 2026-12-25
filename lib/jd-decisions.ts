@@ -1,8 +1,8 @@
 import type {AnalysisResult} from "./observatory-types";
 import {countConflicts} from "./jd-count-constraints";
-import {onlyConditions} from "./jd-source";
+import {onlyConditions,scopeHints,taskOnlyQuote} from "./jd-source";
 
-type Check = {message:string; conflicts:(s:string)=>boolean};
+type Check = {message:string; conflicts:(s:string,path:string)=>boolean};
 const normalize = (s:string)=>s.normalize("NFKC").replace(/(?<=\d),(?=\d{3}\b)/g,"").replace(/[’‘]/gu,"'").replace(/[\s\u00a0]+/g," ").trim();
 const denial=/(?:拒绝|谢绝|切勿|严禁|禁止|免于|避免|无权|无|不属于|不(?:会|得|宜|要|可(?:以)?|允许|必|应(?:该)?|能|是|再|用|可直接)?|未(?:经|获|有)|不能擅自|无须|无需|没(?:有)?|无须|(?<![a-z])(?:not|never|cannot|can't|don't|doesn't|shouldn't|wouldn't|without|no|avoid|refuse(?:d|s)?|decline(?:d|s)?|prohibit(?:ed|s)?|forbid(?:s|den)?|lack(?:s)? authority))\s*(?:(?:先|擅自|直接|自行|亲自|自己|随意|获准|由我|由你|允许|负责|有权|私自|单独|提前|亲手)|(?:be|to|myself|directly|personally|independently|allowed|authorized|supposed|on my own|permitted|by myself)\s+){0,4}$/i;
 function affirmative(text:string,pattern:RegExp) {
@@ -96,6 +96,18 @@ function checksFor(raw:string){
  function forbid(trigger:RegExp,pattern:RegExp,message:string){
    if(trigger.test(raw))add(message,s=>affirmative(s,pattern));
  }
+ // An interview or training example may explicitly add a later step.
+ // Check what the analysis says the employer has already supplied or agreed to.
+ const {contactOnly,certificates,packaging}=scopeHints(raw);
+ const describesJob=(path:string)=>!/questions\[|\.questionTests\[|\.practice\[|\.materials\[|\.scenario\.|\.example\./.test(path);
+ if(contactOnly)add("preserve consent to be contacted only. Do not assume agreement to participate or be interviewed",(s,path)=>
+   describesJob(path)&&s.split(/[,，;；]/u).some(clause=>
+    !/(?:如果|若|假如|再确认|是否|等到|须先|除非|尚未|未必|不等于|不意味|不代表|不说明|不能推|并非|还没|\b(?:if|once|whether|unless|hasn't|haven't|doesn't mean|does not mean)\b)/i.test(clause)&&
+    affirmative(clause,/(?:已经|已|事先|预先|此前)同意(?:受访|接受访谈|参与研究|参加访谈)|\b(?:agreed|consented) to (?:be(?:ing)? interviewed|participate|(?:an |the )?interview)\b/i)));
+ if(certificates)add("translate 毕业证 as graduation certificate and 学位证 as degree certificate",s=>
+   /\bdegree certificate\s+(?:and|or)\s+(?:(?:a |the )?(?:bachelor's )?)?degree certificate\b/i.test(s));
+ if(packaging)add("the packaging is damaged. Keep packaging distinct from its contents in both languages",(s,path)=>
+   describesJob(path)&&affirmative(s.replace(/包装(?:袋)?(?:有)?(?:破损|损坏)/gu,"包装异常"),/(?:破损|损坏)的?(?:原料|食材|商品|货物|产品)(?!的?(?:内|外)?包装)|(?:原料|食材|商品|货物|产品)(?:已|本身|过期或)?(?:损坏|破损)|\b(?:damaged (?:ingredients?|goods|products?)(?! (?:outer )?(?:packaging|packages?|wrappers?|containers?)\b)|(?:ingredients?|goods|products?) (?:is |are )?(?:expired or )?damaged)\b/i));
  if(counted.test(raw)&&!accumulated.test(raw))add("keep consecutive occurrences; an interruption cannot count toward that same run",s=>
   unopposed(s,noSequence)||unopposed(s,accumulated)&&!reset.test(s)&&!/不够|不能|不足|不算|不建|不触发|does not qualify|would not qualify/i.test(s));
  if(accumulated.test(raw)&&!counted.test(raw))add("count all occurrences within the stated period; no extra consecutive requirement",s=>unopposed(s,sequenceRequired)||(unopposed(s,reset)&&!/(?:换班|交班|下个班|新班|班次结束|跨班|next shift|shift (?:starts?|changes?|ends?)|new shift)/i.test(s)));
@@ -166,7 +178,7 @@ function toolForces(raw:string){
  const forces=new Map<string,Set<Force>>();
  for(const sentence of toolClauses(raw)){
   const tools=[...sentence.matchAll(toolNames)].map(m=>m[0].toLowerCase());
-  if(!tools.length||/或|任选|至少一|\bor\b/i.test(sentence))continue;
+  if(!tools.length||/或|任选|至少一|\bor\b/i.test(sentence)||taskOnlyQuote(raw,sentence.trim()))continue;
   const level=optional.test(sentence)?"preferred":required.test(sentence)?"required":null;
   if(!level)continue;
   for(const tool of tools){
@@ -193,8 +205,24 @@ function prose(value:unknown,path:string,read:(text:string,path:string)=>void) {
 export function decisionErrors(result:AnalysisResult,raw:string){
  const source=normalize(raw),checks=checksFor(source),forces=toolForces(raw),errors=new Set<string>();
  const skills=result.depth?.preparation?.competencies||[];
+ // In a conditions-only reading there is no separate section for entry
+ // requirements. A waiver can decide whether someone applies.
+ if(result.depth?.basis==="model"&&onlyConditions(raw)){
+   const zh=(result.conditions||[]).map(c=>c.zh).join("。");
+   const en=(result.conditions||[]).map(c=>c.en).join(". ");
+   const majorZH=/(?:不限|不限制|任何|各[个类]?|所有|一切|无需|哪[个种]|什么|无论|不挑|不看|不论|不要求|不限定).{0,8}(?:学科|专业)|(?:学科|专业).{0,9}(?:不限|不作要求|都[可行能]|没有要求|无要求|没(?:有)?限制|无限制|均[可行能]|不设限|都能|也[可行])/.test(zh);
+   const majorEN=/\b(?:all|whatever|every|any|regardless|across|without|no|unrestricted)\b.{0,32}\b(?:major|discipline|degree|subject|field|speciali[sz]ation|area of study|programme|program|academic background|course)s?\b|\b(?:majors?|disciplines?|subjects?|fields? of study|academic background) (?:is |are |does |do )?(?:not (?:matter|restricted|required|limited|a requirement)|do(?:es)?n['’]t matter|unrestricted|open|of your choice|welcome|accepted)\b/i.test(en);
+   if(/不限专业|专业不限/.test(raw)&&(!majorZH||!majorEN))
+     errors.add("conditions: explicitly retain that all majors are eligible in both languages.");
+   const waiverZH=/(?:无[须需]?|不需要?|不要求|没有|没|不必|不用|不看|不限|不强求|不限制|免)[^。，、,.；;]{0,19}(?:经验|经历|工作过|做过|背景)|(?:经验|经历|背景).{0,9}(?:不限|不要求|不作要求|不限制|非必|没有要求|无要求|也可|也行|也能|不必|没有限制|并非必|不是必|不需要)/.test(zh);
+   const waiverEN=/\b(?:no|without|not|never|needn't|don't|doesn't|haven't|regardless|lack(?:ing)?)\b[^.,;]{0,48}\b(?:experience|background|worked|employment|work history|prior work)\b|\b(?:experience|background|prior work|employment)\b[^.,;]{0,44}\b(?:not|isn't|unnecessary|optional|doesn't matter)\b/i.test(en.replaceAll("’","'"));
+   if(/(?:无[须需]|不要求)[^，。；;\n]{0,15}(?:经历|经验)/.test(raw)&&(!waiverZH||!waiverEN))
+     errors.add("conditions: keep the explicit experience waiver in both languages, including its scope.");
+ }
  for(const [i,item] of skills.entries()){
    const path=`depth.preparation.competencies[${i}].level`;
+   if((item.level==="required"||item.level==="preferred")&&item.quote&&taskOnlyQuote(raw,item.quote))
+     errors.add(`${path}: a duty alone does not establish an entry qualification. Cite an explicit applicant requirement or keep this under duties or suggested practice.`);
    const names=termsOf(item.skill.en+" "+item.skill.zh);
    for(const {tool,force} of forces){
     if(names.includes(tool)&&(item.level==="required"||item.level==="preferred")&&item.level!==force)
@@ -223,7 +251,7 @@ export function decisionErrors(result:AnalysisResult,raw:string){
    // A hypothetical request in an interview question is not permission to grant it.
    // Its reply, including both languages, is checked as usual.
    if(/\.practice\[\d+\]\.question\./.test(path)&&/[?？]$/.test(s)&&/(?:让你|要求你|有人请|有人提议|建议你|ask(?:s|ed)? (?:you|me) to|asks? if|tells? you to)/i.test(s))continue;
-   for(const check of checks)if(check.conflicts(s))errors.add(`${path}: ${check.message}.`);
+   for(const check of checks)if(check.conflicts(s,path))errors.add(`${path}: ${check.message}.`);
    for(const clause of toolClauses(s)){
     const tools=termsOf(clause);
     if(tools.length!==1||clause.length>115||/[?？]|如果|要是|假如|若|误以为|并非|别把|不要把|\b(?:if|whether|suppose|mistake)\b/i.test(clause))continue;

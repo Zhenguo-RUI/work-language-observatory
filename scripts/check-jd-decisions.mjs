@@ -20,6 +20,12 @@ const {runModelReading}=load(out+"/model-reading.js");
 const {readingBlocks}=load(out+"/reading-export.js");
 const bi=(zh,en="Check the original wording.")=>({zh,en});
 const blank=bi("","");
+const {domainNote}=load(out+"/analysis-domain.js");
+assert(domainNote("大模型评测助理","比较检索结果，标注相关程度。"));
+assert(domainNote("LLM assessment","Test grading rubrics."));
+assert(!domainNote("包装检验","对包装材料做抗压测试。"));
+assert(!domainNote("新媒体编辑","用生成式 AI 改短推文。"));
+assert(!domainNote("数据助理","标注道路类型，写测试记录。"));
 const cases=[
  ["备件检验员。连续四件出现气泡时通知组长。","累计四件就够，不用连续。","Four nonconsecutive failures are enough.","累计四件不够，还得看它们是不是连着出现的。","Four in total would not qualify if the sequence was broken."],
  ["一班内累计五次就登记。","必须连续五次才登记。","Only five consecutive occurrences qualify.","中途被打断也照样计入本班。","Count all five in the same shift."],
@@ -41,6 +47,8 @@ for(const [raw,zh,en,okZh,okEn] of cases){
   }
  }
 }
+const duplicate=bi("报名时请完整说明每周能到岗的日期。出勤时间已经写明，后面重复的这一整段不应在每个备选答案中反复出现。");
+assert(currentReadingErrors({competenceWords:[],depth:{questionTests:[{answerA:duplicate,answerB:duplicate}],dutyCoverage:[]}},"工作时间周一到周五").some(s=>s.includes("repeated wording")));
 const ad="职位职责：\n（1）拍摄两件样品。\n（2）整理底片。\n任职资格：\n1. 会使用电脑。";
 const duties=numberedDuties(ad);
 assert.deepEqual(duties,["拍摄两件样品。","整理底片。"]);

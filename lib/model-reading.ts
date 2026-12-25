@@ -1,3 +1,4 @@
+import {domainNote} from "./analysis-domain";
 import {onlyConditions,sourceSections} from "./jd-source";
 import {unpackReading} from "./jd-wire";
 import {jobInstructions,FLAT_LAYOUT} from "./jd-instructions";
@@ -40,7 +41,7 @@ export async function runModelReading(options:ReadingRequest):Promise<{result:An
  // Long lists still need the explicit, many-to-one coverage protocol.
  const flat=deepseek&&sources.length<=MAX_DUTY_GROUPS;
  const includeBrief=options.context?.lookup?.status==="matched",includePeers=options.comparators.length>0;
- const instructions=flat?jobInstructions(short,includeBrief,includePeers):ANALYSIS_INSTRUCTIONS;
+ const instructions=flat?[jobInstructions(short,includeBrief,includePeers),short?"":domainNote(options.title,options.raw)].filter(Boolean).join("\n"):ANALYSIS_INSTRUCTIONS;
  const schema=flat?readingWireSchema(short,includeBrief,includePeers):modelOutputSchema;
  const hints=sourceSections(options.raw);
  const deadline=now()+(deepseek?MODEL_READING_LIMITS.totalMs:52000);

@@ -76,7 +76,9 @@ function checksFor(raw:string){
  }
  if(counted.test(raw)&&!accumulated.test(raw))add("keep consecutive occurrences; an interruption cannot count toward that same run",s=>
   unopposed(s,noSequence)||unopposed(s,accumulated)&&!reset.test(s)&&!/不够|不能|不足|不算|不建|不触发|does not qualify|would not qualify/i.test(s));
- if(accumulated.test(raw)&&!counted.test(raw))add("count all occurrences within the stated period; no extra consecutive requirement",s=>unopposed(s,sequenceRequired)||unopposed(s,reset));
+ if(accumulated.test(raw)&&!counted.test(raw))add("count all occurrences within the stated period; no extra consecutive requirement",s=>unopposed(s,sequenceRequired)||(unopposed(s,reset)&&!/(?:换班|交班|下个班|新班|班次结束|跨班|next shift|shift (?:starts?|changes?|ends?)|new shift)/i.test(s)));
+ forbid(/(?:部署|生产环境|发布).{0,12}(?:只能|仅)(?:由|限).{1,14}(?:部署|发布|操作)|only .{0,28}(?:engineer|administrator).{0,20}(?:deploy|release)/i,/(?:实习生|助理|我|你)(?:可|会|负责|要|应当|需要|须|必须)(?:以|独立|直接|自行|亲自){0,2}(?:上线|部署到?生产|发布到?生产)|\b(?:intern|assistant|I|you) (?:can|may|should|will|must|would) (?:personally |directly |independently )?(?:deploy|release) (?:it |changes? )?(?:in|to) production\b/i,"keep production deployment with its explicitly authorized role");
+ forbid(/(?:不承担|不负责|无需|不要求).{0,6}陌生客户.{0,5}(?:开发|外呼)|no cold calling/i,/(?:需|须|得|要|负责|应当|承担)(?:要|还需|主动)?(?:陌生客户外呼|拓展陌生客户|打陌生电话|开发陌生客户)|\b(?:must|expected to|responsible for|need to) cold[ -]call/i,"the posting explicitly excludes cold outreach");
  const limit=priceLimit(raw);
  if(limit)add(`the direct-action limit is ${limit.inclusive?"<=":"<"} ${limit.amount}. Preserve the other conditions too`,s=>amountConflict(s,limit));
  if(/(?:公司|团队|平台)(?:负责)?提供.{0,4}(?:名单|线索)|(?:名单|线索)由(?:公司|团队|平台)提供/.test(raw)&&/无[须需]自行开发|不(?:要求|需要)自行开发/.test(raw)){

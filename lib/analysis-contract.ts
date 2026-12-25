@@ -38,7 +38,7 @@ export const modelOutputSchema=object({competenceWords:array(object({term:str,qu
 export function readingWireSchema(conditionsOnly:boolean,includeBrief:boolean,includePeers:boolean){
  const {headline,role,conditions,competenceWords,terms,comparisons}=modelOutputSchema.properties as Record<string,unknown>;
  const {workMap}=depthSchema.properties as Record<string,unknown>;
- const followUps={...array(object({question:bilingual,quote:str,answerA:bilingual,answerB:bilingual,difference:bilingual})),minItems:1,maxItems:3};
+ const followUps={...array(object({question:bilingual,quote:str,answerA:bilingual,answerB:bilingual,difference:bilingual})),minItems:1,maxItems:2};
  const lens={anyOf:[{type:"null"},object({conceptId:{type:"string",enum:[...SOCIOLOGY_CONCEPT_IDS]},quotes:array(str),summary:bilingual,reading:bilingual})]};
  const duties={...array(object({quote:str,task:bilingual,object:bilingual,action:bilingual,purpose:bilingual,scenario:bilingual,output:bilingual,check:bilingual})),minItems:1,maxItems:MAX_DUTY_GROUPS};
  return object({headline,role,conditions,competenceWords,

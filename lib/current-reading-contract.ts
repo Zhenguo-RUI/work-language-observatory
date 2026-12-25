@@ -43,6 +43,12 @@ export function currentReadingErrors(result:AnalysisResult,raw:string):string[]{
   }
   if(duties.length>MAX_DUTY_GROUPS&&duties.length!==items.length&&!coverage?.some(c=>c.mergeReason.zh.trim()&&c.mergeReason.en.trim()))errors.push("depth.dutyCoverage: source/output duty counts differ; provide a bilingual merge/split explanation.");
  }
+ // Retain the decision, not a copy of the conditions after each reply.
+ for(const [i,pair] of (result.depth?.questionTests||[]).entries()){
+  const a=pair.answerA.zh.trim(),b=pair.answerB.zh.trim();
+  if(a.length>46&&b.length>46&&(a.slice(-32)===b.slice(-32)||a.slice(0,32)===b.slice(0,32)))
+   errors.push(`depth.questionTests[${i}]: remove the repeated wording from both replies. Keep just the different answers, one short sentence each.`);
+ }
  errors.push(...unsupportedProcedureErrors(result,raw),...decisionErrors(result,raw));
  // This narrow direction guard supplements, never replaces, existing evidence checks.
  if(/外呼|呼出|主动(?:拨打|致电)|outbound/i.test(raw)&&!/接听|来电|呼入|inbound|incoming calls?/i.test(raw)){

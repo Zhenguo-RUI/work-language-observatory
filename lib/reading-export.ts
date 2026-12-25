@@ -29,6 +29,7 @@ export function readingBlocks(a:Analysis,lang:"zh"|"en"):ReadingBlock[]{
   if(d.deliverables.length){add("heading",t("逐条拆解工作职责","The work, step by step"));
    for(const [index,x] of d.deliverables.entries()){
     add("subheading",`${index+1}. ${x.task[lang]}`);add("quote",x.quote);
+    if(a.engine==="rules"&&d.dutyCoverage?.length)continue;
     add("meta",t("以下做法、示例与交付供准备时参考。","The approaches, examples and outputs below are suggestions for preparation."));
     if(x.object)add("body",`${t("对象","Object")}: ${x.object[lang]}`);
     if(x.action)add("body",`${t("具体做什么","What you do")}: ${x.action[lang]}`);
@@ -42,7 +43,7 @@ export function readingBlocks(a:Analysis,lang:"zh"|"en"):ReadingBlock[]{
     }
    }
   }
-  if(d.preparation){
+  if(d.preparation&&(d.preparation.competencies.length||d.preparation.materials.length||d.preparation.practice.length)){
    add("heading",t("能力与准备","Skills and preparation"));
    const labels={required:t("明确要求","Required"),preferred:t("优先考虑","Preferred"),suggested:t("准备建议","Suggested"),clarify:t("待确认","Clarify")};
    for(const item of d.preparation.competencies){add("subheading",`${labels[item.level]} · ${item.skill[lang]}`);add("body",item.application[lang]);if(item.quote)add("quote",item.quote);}

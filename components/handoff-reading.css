@@ -38,3 +38,11 @@
 .handoff-evidence button{display:flex;align-items:baseline;justify-content:space-between;gap:12px;width:100%;padding:9px 2px;text-align:left;border:0;border-top:1px solid var(--hairline);color:var(--ink);background:none;font:400 14px/1.75 var(--f-sans);overflow-wrap:anywhere;cursor:pointer}
 .handoff-evidence button svg{flex:none;color:var(--slate)}
 .handoff-evidence button:hover{color:var(--slate)}
+
+/* Keep the original clause and the follow-up close to their interpretation. */
+.handoff-standalone {margin-block:16px}
+.handoff-term-explanation {min-width:0;overflow-wrap:anywhere}
+.handoff-term-explanation + .handoff-term-explanation {border-top:1px solid var(--rule);margin-top:14px;padding-top:12px}
+.handoff-term-explanation .handoff-term-question {margin-block:10px 6px;font-weight:500}
+.handoff-sociology h3 {margin:18px 0 4px;font:600 14px/1.5 var(--f-sans);color:var(--grey)}
+.handoff-sociology .small a {overflow-wrap:anywhere}

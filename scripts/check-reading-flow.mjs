@@ -26,3 +26,61 @@ console.log(JSON.stringify({competence_ui_and_exports:true,legacy_compatible:tru
  for(const lang of ['zh','en']){const html=render(a,lang).split('class="handoff-task"')[1].split('</article>')[0];const note=lang==='zh'?'以下做法、示例与交付供准备时参考。':'The approaches, examples and outputs below are suggestions for preparation.';assert.equal(html.split(note).length-1,1);assert(!html.includes('class="slip"'));assert(html.includes(task.action[lang]));assert(html.includes(task.scenario.text[lang]));const blocks=readingBlocks(a,lang);assert.equal(blocks.filter(b=>b.text===note).length,1);assert(!blocks.some(b=>/（参考做法）|（情境示例）|\(suggested approach\)|\(illustrative scenario\)/.test(b.text)));}
 }
 console.log(JSON.stringify({one_preparation_note_per_task:true,screen_export_parity:true,passed:true}));
+
+{
+ const {readingBlocks}=local('lib/reading-export.ts');
+ const a=fixture();
+ const term=(word,quote,value)=>({term:word,quote,meaning:bi('工作里的含义','Meaning'),alternative:bi('也可能的情况','Alternative'),question:bi(value,value)});
+ a.result.terms=[term('SQL','必须会SQL','Query example?'),term('Unlisted codeword','英语优先','Translation example?')];
+ a.result.conditions=[bi('录用条件的中文概括','A summary of the conditions')];
+ a.result.depth.workMap.quotes=['可练习Excel','可练习Excel','not verbatim'];
+ for(const lang of ['zh','en']){
+  const html=render(a,lang),blocks=readingBlocks(a,lang);
+  for(const word of ['Query example?','Translation example?']){
+   assert.equal(html.split(word).length-1,1);
+   assert.equal(blocks.filter(b=>b.text===word).length,1);
+  }
+  assert.equal(blocks.filter(b=>b.kind==='quote'&&b.text==='可练习Excel').length,1);
+  assert(!html.includes('not verbatim'));
+  assert(!html.includes(encodeURIComponent('Unlisted codeword')));
+  assert(!blocks.some(b=>b.text.includes('Original condition:')));
+  assert(!blocks.some(b=>b.kind==='quote'&&b.text.includes('中文概括')));
+ }
+ a.engine='rules';
+ assert(!render(a,'zh').includes('class="handoff-section handoff-sociology"'));
+ const draft=readingBlocks(a,'zh');
+ assert.match(draft[1].text,/草稿/);
+ assert(!draft.some(b=>b.text===a.result.sociology.zh));
+}
+console.log(JSON.stringify({term_questions_and_quotes:true,draft_labelling:true,export_sources:true}));
+
+{
+ const {readingBlocks}=local("lib/reading-export.ts");
+ const a=fixture(),quote="把咨询和投诉分开，投诉交专员。";
+ const assigned=bi("分类影响谁看到留言。","The label changes who sees the message.");
+ const limit=bi("广告没说谁能修改系统标签。","The ad leaves it open who can change a label.");
+ a.raw_text=quote;
+ a.result.analysisVersion="work-language-v13";
+ a.result.depth.sociologyQuotes=[quote];
+ a.result.depth.sociologyConceptId="classification";
+ a.result.sociology=bi(assigned.zh+"\n\n"+limit.zh,assigned.en+"\n\n"+limit.en);
+ for(const lang of ["zh","en"]){
+  const screen=section(render(a,lang)),paper=readingBlocks(a,lang).map(x=>x.text).join("\n");
+  for(const version of [screen,paper]){
+   assert(version.indexOf(quote)>=0&&version.indexOf(quote)<version.indexOf(assigned[lang]));
+   assert(version.indexOf(assigned[lang])<version.indexOf(limit[lang]));
+   assert(version.indexOf(limit[lang])<version.indexOf("Bowker"));
+  }
+ }
+ a.engine="rules";
+ const duty=a.result.depth.deliverables[0];
+ duty.quote="发现差异先上报，收到确认后才能改。";
+ a.raw_text=duty.quote;
+ a.result.depth.dutyCoverage=[{quote:duty.quote,deliverableIndexes:[0],mergeReason:bi("")}];
+ for(const version of [render(a),readingBlocks(a,"zh").map(x=>x.text).join("\n")]){
+  assert(version.includes("先核对这句")&&version.includes(duty.quote));
+  assert(!version.includes("社会学分析"));
+  assert(!version.includes("工具、协作与决定权"));
+ }
+}
+console.log(JSON.stringify({lens_source_limit_and_reference:true,draft_preserves_decisions:true}));

@@ -3,6 +3,7 @@ import {useRef,useState,type ReactNode} from "react";
 import {ArrowRight,ArrowUpRight} from "lucide-react";
 import type {Analysis} from "@/lib/observatory-types";
 import {sourceSections,onlyConditions} from "@/lib/jd-source";
+import {dutyLabels,lensSections,readingSections} from "@/lib/reading-sections";
 import {dictionaryTerm} from "@/lib/competence-links";
 import {displayTerm} from "@/lib/localization";
 import {sociologyReference} from "@/lib/sociology-references";
@@ -26,15 +27,35 @@ export function HandoffReading({analysis,lang,title,selectedQuote,onEvidence,onT
  const sectionId=sparse&&active==="work"?"overview":active;
  const keyQuestion=r.questions.find(question=>question[lang]?.trim())?.[lang];
  const conditions=!!r.conditions.length&&<div className="handoff-conditions" aria-label={t("工作条件","Advertised conditions")}>{r.conditions.map((condition,i)=><p key={i}>{condition[lang]}</p>)}</div>;
- const hasSociology=Boolean(r.sociology[lang].trim()),concept=sociologyReference(depth?.sociologyConceptId);
+ const {attached,standalone,mapQuotes,priority,draftDuties,showReading}=readingSections(analysis);
+ const lens=lensSections(analysis,lang),duty=dutyLabels(analysis,lang);
+ const hasSociology=showReading&&Boolean(r.sociology[lang].trim()),concept=sociologyReference(depth?.sociologyConceptId);
  const shortSociology=Array.from(r.sociology.zh.trim()||r.sociology[lang].trim()).length<=250;
  const providedSummary=depth?.sociologySummary?.[lang]?.trim()||"";
  const distinctSummary=providedSummary&&!r.sociology[lang].includes(providedSummary)?providedSummary:"";
  function sourceLabel(quote:string){const index=r.sourceTranslation?.paragraphs.findIndex(p=>p.source.includes(quote))??-1;return index>=0?`¶${String(index+1).padStart(2,"0")}`:t("原文","Source");}
  function markedQuote(quote:string){const words=r.terms.map(term=>term.term).filter(term=>term&&quote.includes(term));if(!words.length)return quote;const word=words.sort((a,b)=>b.length-a.length)[0];const at=quote.indexOf(word);return <>{quote.slice(0,at)}<mark>{word}</mark>{quote.slice(at+word.length)}</>; }
+ const lensContent=hasSociology&&<>
+  {depth?.sociologyQuotes.map((quote,i)=><button key={i} className="handoff-quote quote" onClick={()=>showSource(quote)}>{quote}</button>)}
+  {lens.limit&&<h3>{t("一种读法","One interpretation")}</h3>}
+  <p>{lens.reading}</p>
+  {lens.limit&&<><h3>{t("还缺哪条信息","What the ad leaves open")}</h3><p>{lens.limit}</p></>}
+  {concept&&<p className="small"><a href={concept.url} target="_blank" rel="noreferrer">{concept.concept[lang]} · {concept.citation} ↗</a></p>}
+ </>;
  function showSource(quote:string){
   onEvidence(quote);
   if(window.matchMedia("(max-width: 900px)").matches){readPosition.current=window.scrollY;setTab("source");requestAnimationFrame(()=>sourceRef.current?.scrollIntoView({block:"start"}));}
+ }
+ function termDetails(term:typeof r.terms[number],index:number){
+  const canonical=dictionaryTerm(term.term);
+  return <div key={index} className="handoff-term-explanation">
+   <h4>{displayTerm(term.term,lang)}</h4>
+   {term.quote&&<button className="handoff-quote quote" onClick={()=>showSource(term.quote)}>{term.quote}</button>}
+   <p>{term.meaning[lang]}</p>
+   <p className="muted">{term.alternative[lang]}</p>
+   {term.question[lang]?.trim()&&<p className="handoff-term-question">{term.question[lang]}</p>}
+   {canonical&&<button type="button" className="text-button" onClick={()=>onTerm(canonical)}>{t("查词典","Look up")} · {displayTerm(canonical,lang)} <ArrowRight size={14}/></button>}
+  </div>;
  }
  function changeTab(next:"reading"|"source"){
   if(next==="source")readPosition.current=window.scrollY;
@@ -49,7 +70,8 @@ export function HandoffReading({analysis,lang,title,selectedQuote,onEvidence,onT
     {(!current||!!requiredSkills.length)&&<div><dt>{t("明确要求","Required")}</dt><dd>{requiredSkills.length?requiredSkills.join(t("；","; ")):t("这份结果未提取到明确要求，请核对原文。","No explicit requirements were extracted in this result; check the source.")}</dd></div>}
     {current&&!!preferred.length&&<div><dt>{t("优先考虑","Preferred")}</dt><dd>{preferred.join(t("；","; "))}</dd></div>}
     {current&&!!r.conditions.length&&<div><dt>{t("工作条件","Conditions")}</dt><dd>{r.conditions.map((condition,i)=><span key={i} className="handoff-condition">{condition[lang]}</span>)}</dd></div>}
-    <div><dt>{t("最值得问","A key question")}</dt><dd>{keyQuestion||t("当前结果没有列出需追问的事项。","This result does not include a follow-up question.")}</dd></div>
+    {priority?<div><dt>{t("先核对这句","Check this clause")}</dt><dd><button className="text-button" onClick={()=>showSource(priority)}>{priority}</button></dd></div>:
+    <div><dt>{t("最值得问","A key question")}</dt><dd>{keyQuestion||t("当前结果没有列出需追问的事项。","This result does not include a follow-up question.")}</dd></div>}
    </dl>
    <details className="handoff-intro-details" key={`role-${analysis.id}`}><summary>{t("岗位概览","Role overview")}</summary><p className="handoff-role">{r.role[lang]}</p></details>
    {!!r.competenceWords?.length&&<section className="handoff-competence-words" aria-label={t("这份 JD 里的能力词","Competence words in this JD")}><h2>{t("这份 JD 里的能力词","Competence words in this JD")}</h2>{r.competenceWords.map((word,i)=>{const canonical=dictionaryTerm(word.term);return <article key={i}><h3>{word.term}</h3><button className="handoff-quote quote" onClick={()=>showSource(word.quote)}>{word.quote}</button><p>{word.meaning[lang]}</p>{!!word.evidenceQuotes.length&&<details><summary>{t("依据的职责与条件","Duties and conditions behind this reading")}</summary>{word.evidenceQuotes.map((quote,j)=><button key={j} className="handoff-quote quote" onClick={()=>showSource(quote)}>{quote}</button>)}</details>}{word.question[lang]?.trim()&&<p>{word.question[lang]}</p>}{canonical&&<a className="text-button" href={`/?page=keywords&lang=${lang}&term=${encodeURIComponent(canonical)}`} onClick={event=>{
@@ -76,19 +98,29 @@ export function HandoffReading({analysis,lang,title,selectedQuote,onEvidence,onT
       {task.object&&<div><dt>{t("对象","Object")}</dt><dd>{task.object[lang]}</dd></div>}
       {task.action&&<div><dt>{t("具体做什么","What you do")}</dt><dd>{task.action[lang]}</dd></div>}
       {task.purpose&&<div><dt>{t("为什么要做","Why it matters")}</dt><dd>{task.purpose[lang]}</dd></div>}
-      {task.scenario&&<div className="handoff-duty-example"><dt>{t("举个例子","An example")}</dt><dd>{task.scenario.text[lang]}</dd></div>}
-      <div><dt>{t("最后交什么","What you hand over")}</dt><dd>{task.output[lang]}</dd></div><div><dt>{t("做到什么算好","What good work looks like")}</dt><dd>{task.check[lang]}</dd></div></dl></>}
-     {r.terms.some(term=>term.quote===task.quote||task.quote.includes(term.quote)||term.quote.includes(task.quote))&&<details className="handoff-task-terms"><summary>{t("这项里的行业用语","Industry terms in this task")}</summary>{r.terms.filter(term=>term.quote===task.quote||task.quote.includes(term.quote)||term.quote.includes(task.quote)).map((term,j)=><div key={j}><h4>{displayTerm(term.term,lang)}</h4><p>{term.meaning[lang]}</p><p className="muted">{term.alternative[lang]}</p><button className="text-button" onClick={()=>onTerm(term.term)}>{t("对照其他用法","Compare other uses")} <ArrowRight size={14}/></button></div>)}</details>}
-    </details></article>):r.terms.map((term,i)=><article className="handoff-task" key={i}><details className="handoff-task-body" open={defaultExpanded}><summary><h3>{displayTerm(term.term,lang)}</h3><span className="task-expand-label">{t("查看拆解","Read this task")} <ArrowRight size={14}/></span></summary><button className="handoff-quote quote" onClick={()=>showSource(term.quote)}>{term.quote}</button><p>{term.meaning[lang]}</p><details><summary>{t("另一种读法","Another reading")}</summary><p>{term.alternative[lang]}</p></details></details></article>)}
+      {task.scenario&&<div className="handoff-duty-example"><dt>{duty.scenario}</dt><dd>{task.scenario.text[lang]}</dd></div>}
+      <div><dt>{duty.output}</dt><dd>{task.output[lang]}</dd></div><div><dt>{duty.check}</dt><dd>{task.check[lang]}</dd></div></dl></>}
+     {!!attached[i].length&&<details className="handoff-task-terms"><summary>{t("这项里的行业用语","Industry terms in this task")}</summary>{attached[i].map(termDetails)}</details>}
+    </details></article>):null}
+    {!!standalone.length&&<details className="handoff-task-terms handoff-standalone" open={defaultExpanded||!tasks.length}>
+     <summary>{t("原文里的行业用语","Other terms in the ad")}</summary>
+     {standalone.map(termDetails)}
+    </details>}
    </section>}
    <div className="handoff-mobile-character"><WloIllustration name="ladder" width={156}/></div>
    {depth?.example&&<details className="handoff-example"><summary>{t("举例：把工作串起来看","Example: how the work fits together")} <span className="slip">{t("假设","Hypothetical")}</span></summary><p>{depth.example.scenario[lang]}</p><ol>{depth.example.steps.map((step,i)=><li key={i}>{step[lang]}</li>)}</ol><p>{depth.example.lesson[lang]}</p></details>}
-   {sparse?<div id="prepare"><QuestionsPanel questions={r.questions} tests={depth?.questionTests} lang={lang} onEvidence={showSource}/></div>:<section id="prepare" className="handoff-section handoff-preparation"><details className="handoff-module" open={defaultExpanded}><summary><h2>{t("能力与准备","Skills and preparation")}</h2></summary>
-    {preparation&&<><ul className="handoff-competencies">{preparation.competencies.map((item,i)=><li key={i}><span className={`requirement-level ${item.level}`}>{levelLabel[item.level]}</span><div><strong>{item.skill[lang]}</strong><p>{item.application[lang]}</p>{item.quote&&<button className="text-button small" onClick={()=>showSource(item.quote)}>{t("查看依据","See source")} ↗</button>}</div></li>)}</ul>{!!preparation.materials.length&&<div className="handoff-materials"><h3>{t("可以准备的材料","Materials you could prepare")} <span className="slip">{t("建议","Suggested")}</span></h3><ul>{preparation.materials.map((item,i)=><li key={i}>{item[lang]}</li>)}</ul></div>}{!!preparation.practice.length&&<div className="handoff-practice"><h3>{t("面试可以练什么","Practice for the interview")} <span className="slip">{t("练习","Practice")}</span></h3>{preparation.practice.map((item,i)=><div key={i}><h4>{item.question[lang]}</h4><p>{item.approach[lang]}</p></div>)}</div>}</>}{depth&&<details className="handoff-work-map-details"><summary>{t("工具、协作与决定权","Tools, collaboration and decisions")}</summary><dl className="handoff-work-map"><div><dt>{t("面对什么工作","What you work on")}</dt><dd>{depth.workMap.object[lang]}</dd></div><div><dt>{t("用到的工具","Tools involved")}</dt><dd>{depth.workMap.tools[lang]}</dd></div><div><dt>{t("与谁协作","Who you work with")}</dt><dd>{depth.workMap.partners[lang]}</dd></div><div><dt>{t("哪些决定要确认","Decisions to clarify")}</dt><dd>{depth.workMap.authority[lang]}</dd></div></dl></details>}
+   {sparse?<div id="prepare"><QuestionsPanel questions={r.questions} tests={depth?.questionTests} lang={lang} onEvidence={showSource}/></div>:<section id="prepare" className="handoff-section handoff-preparation"><details className="handoff-module" open={defaultExpanded}><summary><h2>{draftDuties?t("可以问清楚的事","What to ask"):t("能力与准备","Skills and preparation")}</h2></summary>
+    {preparation&&<><ul className="handoff-competencies">{preparation.competencies.map((item,i)=><li key={i}><span className={`requirement-level ${item.level}`}>{levelLabel[item.level]}</span><div><strong>{item.skill[lang]}</strong><p>{item.application[lang]}</p>{item.quote&&<button className="text-button small" onClick={()=>showSource(item.quote)}>{t("查看依据","See source")} ↗</button>}</div></li>)}</ul>{!!preparation.materials.length&&<div className="handoff-materials"><h3>{t("可以准备的材料","Materials you could prepare")} <span className="slip">{t("建议","Suggested")}</span></h3><ul>{preparation.materials.map((item,i)=><li key={i}>{item[lang]}</li>)}</ul></div>}{!!preparation.practice.length&&<div className="handoff-practice"><h3>{t("面试可以练什么","Practice for the interview")} <span className="slip">{t("练习","Practice")}</span></h3>{preparation.practice.map((item,i)=><div key={i}><h4>{item.question[lang]}</h4><p>{item.approach[lang]}</p></div>)}</div>}</>}{depth&&!draftDuties&&<details className="handoff-work-map-details"><summary>{t("工具、协作与决定权","Tools, collaboration and decisions")}</summary><dl className="handoff-work-map"><div><dt>{t("面对什么工作","What you work on")}</dt><dd>{depth.workMap.object[lang]}</dd></div><div><dt>{t("用到的工具","Tools involved")}</dt><dd>{depth.workMap.tools[lang]}</dd></div><div><dt>{t("与谁协作","Who you work with")}</dt><dd>{depth.workMap.partners[lang]}</dd></div><div><dt>{t("哪些决定要确认","Decisions to clarify")}</dt><dd>{depth.workMap.authority[lang]}</dd></div></dl>
+     {!!mapQuotes.length&&<details className="handoff-intro-details handoff-evidence"><summary>{t("查看分工原文","See the wording on this division of work")}</summary>
+      {mapQuotes.map(quote=><button type="button" key={quote} onClick={()=>showSource(quote)}><span>{quote}</span><ArrowUpRight aria-hidden="true" size={15}/></button>)}
+     </details>}</details>}
     {!preparation&&!!tasks.length&&!depth?.dutyCoverage?.length&&<details className="handoff-prepare-material"><summary>{t("可以准备的材料","Materials you could prepare")} <span className="slip">{t("建议","Proposed")}</span></summary><p className="small muted">{t("从上面的交付建议中挑一项，用自己的真实经历展示做法。","Choose an output above and use your own experience to show your approach.")}</p><ul>{tasks.slice(0,2).map((task,i)=><li key={i}>{task.output[lang]}</li>)}</ul></details>}
     <QuestionsPanel questions={r.questions} tests={depth?.questionTests} lang={lang} onEvidence={showSource}/>
    </details></section>}
-   {hasSociology&&<section id="understand" className="handoff-section handoff-sociology"><h2>{t("社会学分析","A sociological reading")}</h2>{shortSociology?<><p>{r.sociology[lang]}</p>{concept&&<p className="small"><a href={concept.url} target="_blank" rel="noreferrer">{concept.concept[lang]} · {concept.citation} ↗</a></p>}{depth?.sociologyQuotes.map((quote,i)=><button key={i} className="handoff-quote quote" onClick={()=>showSource(quote)}>{quote}</button>)}</>:<details><summary>{distinctSummary}<span className="text-button">{t("阅读 / 收起完整分析","Read / close the full analysis")}</span></summary><p>{r.sociology[lang]}</p>{concept&&<p className="small"><a href={concept.url} target="_blank" rel="noreferrer">{concept.concept[lang]} · {concept.citation} ↗</a></p>}{depth?.sociologyQuotes.map((quote,i)=><button key={i} className="handoff-quote quote" onClick={()=>showSource(quote)}>{quote}</button>)}</details>}</section>}
+   {hasSociology&&<section id="understand" className="handoff-section handoff-sociology">
+    <h2>{t("社会学分析","A sociological reading")}</h2>
+    {shortSociology?lensContent:<details><summary>{distinctSummary}<span className="text-button">{t("阅读 / 收起完整分析","Read / close the full analysis")}</span></summary>{lensContent}</details>}
+   </section>}
    {!!r.comparisons.length&&<details className="handoff-comparisons"><summary>{t("对照相近岗位","Compare related roles")}</summary>{r.comparisons.map(c=><article key={c.id}><h3>{lang==="en"?(c.titleEn||c.title):c.title}</h3><p>{c.reading[lang]}</p></article>)}</details>}
    {!!r.gaps.length&&<details className="handoff-limits"><summary>{t("还有哪些信息不清楚","What remains unclear")}</summary>{r.gaps.map((gap,i)=><p key={i}>{gap[lang]}</p>)}</details>}
    {feedbackPanel}

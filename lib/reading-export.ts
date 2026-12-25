@@ -1,3 +1,4 @@
+import {dutyLabels,lensSections,readingSections} from "./reading-sections";
 import {displayTerm} from "./localization";
 import {sociologyReference} from "./sociology-references";
 import type {Analysis} from "./observatory-types";
@@ -7,11 +8,14 @@ export type ReadingBlock={kind:"title"|"heading"|"subheading"|"body"|"quote"|"me
 /** Shared content keeps PDF and Markdown exports faithful to the reading on screen. */
 export function readingBlocks(a:Analysis,lang:"zh"|"en"):ReadingBlock[]{
  const r=a.result,t=(zh:string,en:string)=>lang==="zh"?zh:en,translation=r.sourceTranslation;
- const blocks:ReadingBlock[]=[],attachedTerms=new Set<number>();
+ const blocks:ReadingBlock[]=[];
+ const {attached,standalone,mapQuotes,priority,draftDuties,showReading}=readingSections(a),labels=dutyLabels(a,lang);
  const add=(kind:ReadingBlock["kind"],text:string|undefined)=>{if(text?.trim())blocks.push({kind,text:text.trim()});};
  add("title",lang==="en"&&translation?translation.titleEn:a.title);
+ if(a.engine==="rules")add("meta",t("本页是原文核对草稿，完整分析尚未生成。","Source review draft. The full analysis is unavailable."));
  if(lang==="en")add("meta",`${translation?"Original job title":"Original job title (full translation not yet generated)"}: ${a.title}`);
  add("subheading",r.headline[lang]);add("body",r.role[lang]);
+ if(priority){add("subheading",t("先核对这句","Check this clause"));add("quote",priority);}
  if(r.competenceWords?.length){add("heading",t("这份 JD 里的能力词","Competence words in this JD"));for(const word of r.competenceWords){add("subheading",word.term);add("quote",word.quote);add("body",word.meaning[lang]);for(const q of word.evidenceQuotes)add("quote",q);add("body",word.question[lang]);}}
  if(a.company!==undefined&&!a.company.trim())add("body",t("未填写公司，本次只依据 JD 原文","No company was entered; this reading uses the JD only."));
  if((a.company===undefined||a.company.trim())&&r.context){
@@ -34,11 +38,12 @@ export function readingBlocks(a:Analysis,lang:"zh"|"en"):ReadingBlock[]{
     if(x.object)add("body",`${t("对象","Object")}: ${x.object[lang]}`);
     if(x.action)add("body",`${t("具体做什么","What you do")}: ${x.action[lang]}`);
     if(x.purpose)add("body",`${t("为什么要做","Why it matters")}: ${x.purpose[lang]}`);
-    if(x.scenario)add("body",`${t("举个例子","An example")}: ${x.scenario.text[lang]}`);
-    add("body",`${t("最后交什么","What you hand over")}: ${x.output[lang]}`);
-    add("body",`${t("做到什么算好","What good work looks like")}: ${x.check[lang]}`);
-    for(const [termIndex,term] of r.terms.entries())if(term.quote===x.quote||x.quote.includes(term.quote)||term.quote.includes(x.quote)){
-     attachedTerms.add(termIndex);add("subheading",`${t("这项里的行业用语","Industry terms in this task")} · ${displayTerm(term.term,lang)}`);
+    if(x.scenario)add("body",`${labels.scenario}: ${x.scenario.text[lang]}`);
+    add("body",`${labels.output}: ${x.output[lang]}`);
+    add("body",`${labels.check}: ${x.check[lang]}`);
+    for(const term of attached[index]){
+     add("subheading",`${t("这项里的行业用语","Industry terms in this task")} · ${displayTerm(term.term,lang)}`);
+     if(term.quote!==x.quote)add("quote",term.quote);
      add("body",term.meaning[lang]);add("body",term.alternative[lang]);add("body",term.question[lang]);
     }
    }
@@ -50,25 +55,29 @@ export function readingBlocks(a:Analysis,lang:"zh"|"en"):ReadingBlock[]{
    if(d.preparation.materials.length){add("subheading",t("可以准备的材料（建议）","Materials you could prepare (suggested)"));for(const item of d.preparation.materials)add("body",item[lang]);}
    if(d.preparation.practice.length){add("subheading",t("面试练习","Interview practice"));for(const item of d.preparation.practice){add("body",item.question[lang]);add("body",item.approach[lang]);}}
   }
-  if(d.deliverables.length){
+  if(d.deliverables.length&&!draftDuties){
   add("heading",t("工具、协作与决定权","Tools, collaboration and decisions"));
   for(const key of ["object","tools","partners","authority"] as const){
    const label={object:t("工作对象","Work object"),tools:t("工具","Tools"),partners:t("协作对象","Participants"),authority:t("权限","Authority")}[key];
    add("body",`${label}: ${d.workMap[key][lang]}`);
   }
+  for(const quote of mapQuotes)add("quote",quote);
   }
   if(d.example){add("heading",t("虚构案例（非实测）","Fictional example — not measured"));add("body",d.example.scenario[lang]);d.example.steps.forEach((s,i)=>add("body",`${i+1}. ${s[lang]}`));add("body",d.example.lesson[lang]);}
  }
- for(const [index,x] of r.terms.entries()){
-  if(attachedTerms.has(index))continue;
+ for(const x of standalone){
   add("heading",displayTerm(x.term,lang));if(lang==="en")add("meta",`Original term: ${x.term}`);
   add("body",x.meaning[lang]);add("quote",x.quote);
   add("body",x.alternative[lang]);add("body",x.question[lang]);
  }
- if(r.sociology[lang].trim()){
- add("heading",t(a.engine==="rules"?"规则辅助观察":"社会学分析",a.engine==="rules"?"Rule-assisted observations":"Sociological reading"));
- if(r.depth?.sociologySummary)add("subheading",r.depth.sociologySummary[lang]);
- add("body",r.sociology[lang]);for(const q of r.depth?.sociologyQuotes||[])add("quote",q);
+ if(showReading&&r.sociology[lang].trim()){
+ add("heading",t("社会学分析","Sociological reading"));
+ const {reading,limit}=lensSections(a,lang);
+ for(const q of r.depth?.sociologyQuotes||[])add("quote",q);
+ if(limit)add("subheading",t("一种读法","One interpretation"));
+ else if(r.depth?.sociologySummary)add("subheading",r.depth.sociologySummary[lang]);
+ add("body",reading);
+ if(limit){add("subheading",t("还缺哪条信息","What the ad leaves open"));add("body",limit);}
  const concept=sociologyReference(r.depth?.sociologyConceptId);if(concept)add("meta",`${concept.concept[lang]} · ${concept.citation}\n${concept.url}`);
  }
  if(r.questions.length){
@@ -83,7 +92,7 @@ export function readingBlocks(a:Analysis,lang:"zh"|"en"):ReadingBlock[]{
    }
   });
  }
- if(r.conditions.length){add("heading",t("工作条件","Advertised conditions"));for(const c of r.conditions){add("body",c[lang]);if(lang==="en"&&c.zh!==c.en)add("quote",`Original condition: ${c.zh}`);}}
+ if(r.conditions.length){add("heading",t("工作条件","Advertised conditions"));for(const c of r.conditions){add("body",c[lang]);}}
  if(r.comparisons.length){add("heading",t("放在相近岗位旁边看","Read beside another role"));for(const c of r.comparisons){add("subheading",lang==="en"?(c.titleEn||c.title):c.title);add("body",c.reading[lang]);}}
  if(r.gaps.length){add("heading",t("解释范围","Scope"));for(const g of r.gaps)add("body",g[lang]);}
  if(translation){add("heading",t("附录：JD全文英文译文","Appendix: full English job description"));for(const p of translation.paragraphs)add("body",p.en);}

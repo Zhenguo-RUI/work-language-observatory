@@ -68,6 +68,7 @@ check('all twenty-one keyword pages render their three roles and questions in bo
  for(const lang of ['zh','en'])for(const k of data.keywords){const html=renderToStaticMarkup(React.createElement(KeywordAtlas,{data,lang,initialTerm:k.term}));assert(!html.includes('{{stat:'));for(const e of k.examples){contains(html,fillStats(e.role[lang],lang));contains(html,fillStats(e.question[lang],lang));}assert(!/模型草稿|AI编辑复核|AI editorial review|model draft/i.test(plain(html)));contains(html,lang==='zh'?'归档广告改写':'paraphrase de-identified ads');assert.equal((html.match(/class="atlas-scenario"/g)||[]).length,3);assert.equal((html.match(/class="atlas-context-detail"/g)||[]).length,3);contains(html,lang==='zh'?'准备与追问':'How to prepare');}
 });
 check('published copy matches the bilingual dictionary for all 63 cards',()=>{
+ assert.deepEqual(read('public/work-language-study-aggregates.json'),data,'Update the aggregate download with the reading copy');
  const {keywordContexts}=local('lib/keyword-contexts.ts');
  const leads=new Set(),activities=new Set();
  for(const k of data.keywords){

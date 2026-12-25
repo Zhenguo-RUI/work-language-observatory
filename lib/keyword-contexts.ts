@@ -69,8 +69,8 @@ export const keywordContexts: Record<string, KeywordContextEntry> = {
       },
       {
         "task": {
-          "zh": "换了场地，哪些人还没收到消息？",
-          "en": "Who still has the old venue?"
+          "zh": "活动换了场地，谁还没确认收到通知？",
+          "en": "Who hasn’t acknowledged the venue change yet?"
         },
         "expertTake": {
           "zh": "来宾要找对门，工作人员要知道去哪儿签到、谁来引路。这两圈人需要的通知不同。",
@@ -398,8 +398,8 @@ export const keywordContexts: Record<string, KeywordContextEntry> = {
           "en": "Who reviews a discrepancy you find?"
         },
         "expertTake": {
-          "zh": "要求里写独立学习，核算、审核和归档前却都写着协助。可以先问清，自己要核到哪一步才交出去。",
-          "en": "The ad asks for independent learning and describes the intern as assisting with accounts, review and filing. Find out where the intern hands the work over."
+          "zh": "广告要求独立学习和工作，核算、审核和归档却都写着“协助”。哪些步骤需要交回复核？",
+          "en": "The ad asks interns to learn and work independently, yet lists accounting, review and filing as tasks they assist with. When does someone else check their work?"
         },
         "scenario": {
           "zh": "准备五张模拟票据，故意放入一个重复编号。对完账，把疑点标在原行旁边，写给复核人看。",
@@ -471,8 +471,8 @@ export const keywordContexts: Record<string, KeywordContextEntry> = {
           "en": "Sales knows what the customer expects. The installation team knows what the site still needs. They may disagree about when delivery is complete."
         },
         "scenario": {
-          "zh": "客户说下周要用设备，报价单只写了到货时间。把送达、安装、试运行拆开，分别写出该向谁确认。",
-          "en": "A customer needs the machine next week. The quote lists only a shipping date. Identify who can confirm delivery, installation and the first test run."
+          "zh": "客户说下周要用设备，报价单上只有预计到货日。把送达、安装、试运行拆开，分别写出该向谁确认。",
+          "en": "A customer needs the machine next week. The quote gives only the expected arrival date. Identify who can confirm delivery, installation and the first test run."
         },
         "deliverable": {
           "zh": "一份交付时间表，注明各日期由谁确认。",
@@ -536,8 +536,8 @@ export const keywordContexts: Record<string, KeywordContextEntry> = {
           "en": "Reschedule an interview for an urgent vacancy"
         },
         "expertTake": {
-          "zh": "招聘负责人可以改约面试，候选人什么时候接受报价、能否按期到岗，还取决于其他人。",
-          "en": "The recruiter can rearrange an interview. The candidate’s decision and start date also depend on other people."
+          "zh": "面试改期后，谁能重新安排面试，谁能把到岗日期往后推？这两个决定可能要找不同的人。",
+          "en": "Who can reschedule the interview and who can move the target start date? These decisions may rest with different people."
         },
         "scenario": {
           "zh": "还有两周要补人，最后一轮面试推迟了三天。重排余下的步骤，标出哪一天再晚就会影响入职。",
@@ -572,8 +572,8 @@ export const keywordContexts: Record<string, KeywordContextEntry> = {
       }
     ],
     "short": {
-      "zh": "直播间里几件事一起发生。投标岗则把加班直接写进了广告。",
-      "en": "A livestream brings several demands at once. The bid role explicitly mentions overtime."
+      "zh": "直播要兼顾观众和主播，招聘要赶补员期限，需求分析师的广告明写了投标加班。",
+      "en": "Livestream assistants juggle viewers’ questions and the host’s needs. Recruiters face urgent vacancies. The HR systems analyst ad explicitly mentions overtime on bids."
     }
   },
   "责任心": {
@@ -865,20 +865,20 @@ export const keywordContexts: Record<string, KeywordContextEntry> = {
     "examples": [
       {
         "task": {
-          "zh": "沿着一笔外币交易查到账簿",
-          "en": "Trace a foreign currency transaction through the books"
+          "zh": "两笔出口订单，哪一笔还缺退税凭据？",
+          "en": "Which export order is missing evidence for a tax rebate?"
         },
         "expertTake": {
-          "zh": "同一笔业务会在交易单、收款记录和账簿中出现。能不能从一边查回另一边，是检查思路的一种办法。",
-          "en": "A single sale can appear on an invoice, a payment record and a ledger. Try tracing it in both directions."
+          "zh": "同一条退税规则，要在每张单据里找证据。缺了凭据，能说的是哪一项还没查清。",
+          "en": "Try to match each condition for a tax rebate to a record. If a document is missing, say which condition you still need to check."
         },
         "scenario": {
-          "zh": "给一笔模拟出口订单配上两次收款。标明各笔的币种、日期和对应单号，找出还缺哪项记录才能核对余额。",
-          "en": "Match two payments to a fictional export order. Note the currency, date and reference for each. Identify the missing record needed to check the balance."
+          "zh": "练习时约定一条规则：订单号一致、金额相符，两项都要有记录。做两笔模拟出口订单，一笔少一张单据，逐项写出判断依据。",
+          "en": "Use a made-up rule that requires a matching order number and amount. Prepare two sample export orders and leave one document out. Show the evidence for each check."
         },
         "deliverable": {
-          "zh": "一张可按订单号核对的外币收款记录。",
-          "en": "A foreign currency receipt log indexed by order number."
+          "zh": "一张退税条件核对表，注明依据和缺件。",
+          "en": "A rebate checklist showing the evidence and any missing documents."
         },
         "reviewStatus": "ai_reviewed",
         "sourceRoleZh": "外贸会计"
@@ -1311,8 +1311,8 @@ export const keywordContexts: Record<string, KeywordContextEntry> = {
           "en": "Explain a human takeover to the model team"
         },
         "expertTake": {
-          "zh": "接管率告诉你人接手了多少次。要找出模型哪里需要改，还得看接管前系统做了什么、人随后改了哪一步。",
-          "en": "The takeover rate counts interventions. Developers also need the last action taken by the system and what the operator changed."
+          "zh": "接管率反映人工介入有多频繁。想找出原因，还得看接管前系统做了什么，接手的人改了哪一步。",
+          "en": "The intervention rate shows how often people step in. To investigate a case, compare the system’s last action with what the operator changed."
         },
         "scenario": {
           "zh": "写三条模拟任务记录，其中一条由人接手。标出接手前最后一个动作，再写出改版后要重试的那一步。",
@@ -1466,8 +1466,8 @@ keywordContexts["自驱"] = {
         "en": "Who decides what to investigate?"
       },
       "expertTake": {
-        "zh": "有人已经指出哪一步流失了用户，你可以直接查原因。只拿到一份使用记录时，第一件事可能是找出值得追的变化。",
-        "en": "If someone identifies a drop in sign-ups, you can investigate it. With only a usage log, you may first have to decide which change warrants a closer look."
+        "zh": "同事指出注册完成率下降时，你可以追查原因。若只拿到一份使用记录，你会先看哪个变化？",
+        "en": "If a colleague flags a fall in the sign-up completion rate, you can investigate why. With only the logs, which change would you examine first?"
       },
       "scenario": {
         "zh": "给一款产品编一张两周的使用表。第一周 100 人开始注册、80 人完成，第二周 120 人开始、84 人完成。写出你会先查的一个问题和还缺的记录。",

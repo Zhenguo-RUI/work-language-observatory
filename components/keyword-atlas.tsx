@@ -250,7 +250,7 @@ function TermDetail({entry,lang,corpusN,query}:{entry:KeywordEntry;lang:Lang;cor
         </p>
       </div>
     </header>
-    <div className="atlas-contexts-heading"><h3>{t("出现在哪些岗位","Where it appears")}</h3><span>{n(entry.examples.length)} {t("个例子","examples")}</span></div>
+    <div className="atlas-contexts-heading"><h3>{entry.exploratory?t("同篇广告还提到什么？","What else do the ads mention?"):t("出现在哪些岗位","Where it appears")}</h3><span>{n(entry.examples.length)} {t("个例子","examples")}</span></div>
     <div className="atlas-jump">
       {entry.examples.map(({role},i)=>{
         const hit=!!searchKey(query)&&[role.zh,role.en].some(v=>searchKey(v).includes(searchKey(query)));
@@ -264,7 +264,7 @@ function TermDetail({entry,lang,corpusN,query}:{entry:KeywordEntry;lang:Lang;cor
         {allOpen?t("全部收起","Close all"):t("全部展开","Open all")}<ChevronDown size={16} aria-hidden style={{transform:allOpen?"rotate(180deg)":undefined}}/>
       </button>
     </div>
-    <p className="atlas-note">{t("工作内容据招聘广告改写。展开卡片，看看可以怎么练、怎么问。","The descriptions paraphrase job ads. Open a card for a practice task and a question to ask.")}</p>
+    <p className="atlas-note">{entry.exploratory?t("这三组按广告里一起出现的词归类。谁定目标、谁能批准调整，可以用卡片里的例子追问。","We grouped words that appeared together in the ads. Use the exercises to ask who sets goals and who can approve changes."):t("工作内容据招聘广告改写。展开卡片，看看可以怎么练、怎么问。","The descriptions paraphrase job ads. Open a card for a practice task and a question to ask.")}</p>
     <div className="atlas-examples">{entry.examples.map((example,i)=>{
       const added=context?.examples[i];
       const extra=added?.sourceRoleZh===example.role.zh?added:undefined;

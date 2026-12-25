@@ -67,8 +67,8 @@
         "en": "Working with others"
       },
       "short": {
-        "zh": "把信息讲清楚，让对方知道下一步要做什么。",
-        "en": "Explain information clearly enough for someone else to act on it."
+        "zh": "同一句“情况有变”，接班人、供应商和来宾各要听到什么？",
+        "en": "What changes when the listener is the next shift, a supplier or a guest?"
       },
       "examples": [
         {
@@ -81,8 +81,8 @@
             "en": "Adjust injection parameters, handle trial faults and document results."
           },
           "reading": {
-            "zh": "沟通要把现场看到的异常和试过的调整说清，让下一位处理者知道从哪里接手。",
-            "en": "Communication connects the observed defect with the adjustments already tried, so the next person knows where to start."
+            "zh": "接手的人得知道，缺陷在哪里，哪个参数已经调过，调完有没有好转。漏一项，他可能就要重试一遍。",
+            "en": "The next shift needs to know where the defect appeared, what changed and whether it helped. A missing detail can mean repeating the trial."
           },
           "question": {
             "zh": "试模异常记录由谁接收，何时需要升级？",
@@ -100,8 +100,8 @@
             "en": "Select suppliers, negotiate prices, manage contracts and secure complete material supply."
           },
           "reading": {
-            "zh": "采购沟通要同时处理价格、质量和到货安排，让供应商承诺能接上用料需求。",
-            "en": "Procurement communication brings price, quality and delivery into an agreement that fits the material requirement."
+            "zh": "供应商给了低价，车间还得等料。采购要问到具体到货日，才知道这份报价能不能用。",
+            "en": "A cheap quote can still leave the factory waiting for parts. The buyer needs a delivery date to judge the offer."
           },
           "question": {
             "zh": "价格和交期发生冲突时，谁决定取舍？",
@@ -119,8 +119,8 @@
             "en": "Support organizational events, on-site arrangements and talent-policy implementation."
           },
           "reading": {
-            "zh": "这里的沟通围绕活动执行，把时间、地点、参与者和现场安排传达到位。",
-            "en": "Here, communication makes an event plan usable by the people attending and running it."
+            "zh": "来宾要找对门，工作人员要知道去哪儿签到、谁来引路。这两圈人需要的通知不同。",
+            "en": "Guests need directions. Staff need to know where to set up registration and who will guide people there."
           },
           "question": {
             "zh": "实习生负责通知、协调，还是也能调整活动方案？",
@@ -148,8 +148,8 @@
         "en": "Skills and tools"
       },
       "short": {
-        "zh": "用记录、数据或模型解释问题，提出有依据的判断。",
-        "en": "Use records, data or models to explain a problem and support a judgment."
+        "zh": "会计追一笔差额，销售要挑推广对象，工程师要解释一条轨迹。",
+        "en": "An accountant traces a discrepancy, a salesperson chooses a market, an engineer explains a trajectory."
       },
       "examples": [
         {
@@ -162,8 +162,8 @@
             "en": "Analyse receivables ageing, reconcile revenue and prepare statements."
           },
           "reading": {
-            "zh": "分析围绕应收账款和收入展开，要把报表中的差异对应回具体交易与核对材料。",
-            "en": "Analysis connects receivables and revenue figures back to the transactions and records that explain a discrepancy."
+            "zh": "报表里看见的是总数。要解释差额，得一直查到具体的应收款和回款记录。",
+            "en": "The report shows a total. To explain a discrepancy, trace it to individual invoices and payments."
           },
           "question": {
             "zh": "账龄异常需核对哪些单据，由谁确认处理？",
@@ -181,8 +181,8 @@
             "en": "Analyse the market and product characteristics to develop marketing plans."
           },
           "reading": {
-            "zh": "这里分析市场和产品特点，是为了选择推广方向，并讲清选择的依据。",
-            "en": "Market and product analysis supports a choice of promotional direction and an explanation for that choice."
+            "zh": "产品特点只有放进客户的使用场景里，才看得出哪一点值得在推广时先讲。",
+            "en": "A feature becomes a selling point when it solves a problem a particular customer faces."
           },
           "question": {
             "zh": "市场判断最终要转成客户名单、方案还是预算建议？",
@@ -200,8 +200,8 @@
             "en": "Analyse robot-arm performance through kinematic and dynamic modelling and simulation."
           },
           "reading": {
-            "zh": "分析要把机械臂的运动表现转成模型、参数和可检查的仿真结果。",
-            "en": "Analysis turns robot-arm behaviour into models, parameters and simulation results that can be examined."
+            "zh": "模型给出一条预计轨迹。哪一段偏得最多、改了参数能否重现，是检验模型的两个办法。",
+            "en": "Compare the predicted path with the observed one. Locate the largest deviation and check whether it recurs when a parameter changes."
           },
           "question": {
             "zh": "模型效果按哪些误差或性能指标验收？",
@@ -229,8 +229,8 @@
         "en": "Skills and tools"
       },
       "short": {
-        "zh": "按用途记录和整理信息，支持核对、解释或改进。",
-        "en": "Record and organize information for checking, explanation or improvement."
+        "zh": "一行记录可以是一种墨水的测试结果，也可以是一位候选人等了几天。",
+        "en": "One row might record how ink dries. Another might show how long an applicant waited."
       },
       "examples": [
         {
@@ -243,8 +243,8 @@
             "en": "Record ink-printing tests for flow, colour, drying and fastness."
           },
           "reading": {
-            "zh": "数据来自打印测试，需要把流畅性、颜色、干燥和牢度的结果与测试条件对应起来，便于比较。",
-            "en": "The data come from printing tests. Flow, colour, drying and fastness results need to be recorded alongside test conditions so they can be compared."
+            "zh": "同一种墨水换了纸也可能干得更快。测试结果旁边留有纸张和环境信息，两次结果才好比较。",
+            "en": "The same ink can dry faster on a different paper. Details of the paper and test conditions help explain a difference between runs."
           },
           "question": {
             "zh": "测试记录怎样支持下一轮配方验证？",
@@ -262,8 +262,8 @@
             "en": "Review recruitment data to improve hiring efficiency and candidate experience."
           },
           "reading": {
-            "zh": "招聘数据要连回筛选、面试和入职步骤，解释效率与候选人体验出了什么问题。",
-            "en": "Recruitment data link back to screening, interviews and onboarding to explain problems with speed or candidate experience."
+            "zh": "从投简历到入职的总天数看不出谁在等谁。把面试通知、面试和决定的日期分开记，延误才有地方查。",
+            "en": "Total time to hire hides who is waiting for whom. Separate dates for invitations, interviews and decisions reveal where to investigate."
           },
           "question": {
             "zh": "数据异常会触发哪个招聘环节的调整？",
@@ -281,8 +281,8 @@
             "en": "Analyse complaints, produce quality reports, classify cases and coordinate product fixes."
           },
           "reading": {
-            "zh": "数据工作把分散的客诉归类、找出重复问题，再让技术部门看懂需要改什么。",
-            "en": "The work groups complaints, identifies recurring issues and gives the technical team enough detail to investigate them."
+            "zh": "客户描述的是遇到的麻烦，技术同事要知道故障怎么重现。归类时保留几句原话，方便回头查有没有分错。",
+            "en": "Customers describe the inconvenience. Engineers need to reproduce the fault. Keeping a few original descriptions makes it possible to revisit a classification."
           },
           "question": {
             "zh": "客诉分类怎样进入技术改进的排期？",
@@ -310,8 +310,8 @@
         "en": "Working with others"
       },
       "short": {
-        "zh": "核对各方安排，处理影响工作进展的分歧。",
-        "en": "Check the parties’ arrangements and address disagreements that affect progress."
+        "zh": "换材料能省钱，现有工序用得了吗？谈妥方案前，得找谁核实？",
+        "en": "A cheaper material looks promising. Who can check whether the current process can use it?"
       },
       "examples": [
         {
@@ -324,8 +324,8 @@
             "en": "Coordinate manufacturing cost improvements and maintain BOM work-order systems."
           },
           "reading": {
-            "zh": "协调要把成本改善放回制造现场，核对方案能否在现有物料和工序中实施。",
-            "en": "Coordination tests a cost-improvement proposal against the materials and processes used in production."
+            "zh": "报价单能算出材料差价。车间知道换料后要多做哪道工序，两边合起来才算得出净节省。",
+            "en": "A quote gives the price difference. The factory can tell you whether a change adds a processing step that eats into the savings."
           },
           "question": {
             "zh": "成本目标与生产限制冲突时由谁调整方案？",
@@ -343,8 +343,8 @@
             "en": "Organize facility projects, purchasing, asset records and maintenance."
           },
           "reading": {
-            "zh": "设备协调贯穿立项、采购、登记和保养，关键是每一步的信息能交到下一步。",
-            "en": "Equipment coordination carries information through project setup, purchasing, asset registration and maintenance."
+            "zh": "采购时谈好的保养条件，负责登记设备和安排维修的人也得拿得到。少一份记录，维修时就要重新找人问。",
+            "en": "The person booking a service needs the maintenance terms agreed at purchase. A missing record can mean chasing the buyer again."
           },
           "question": {
             "zh": "设备停机后，维修、采购和使用方如何接续？",
@@ -362,8 +362,8 @@
             "en": "Develop regional markets, communicate sales policies and maintain channels."
           },
           "reading": {
-            "zh": "协调发生在公司销售政策与区域渠道之间，需要把执行疑问与反馈整理清楚。",
-            "en": "Coordination links company sales policy with regional channels by clarifying implementation questions and feedback."
+            "zh": "公司发一份政策，各地碰到的情况可能不同。先问清经销商卡在哪笔业务，才能判断要解释条文还是申请调整。",
+            "en": "A policy can affect regions differently. A specific order helps distinguish a misunderstanding from a request for an exception."
           },
           "question": {
             "zh": "渠道无法执行统一政策时，向谁申请调整？",
@@ -391,8 +391,8 @@
         "en": "Skills and tools"
       },
       "short": {
-        "zh": "用指定工具准确完成常见任务，处理必要的修改。",
-        "en": "Use the specified tools accurately for routine tasks and necessary revisions."
+        "zh": "同样写着会用办公软件，前台要登记来宾，视频编辑要核对财报里的数字。",
+        "en": "The role might involve logging visitors or checking figures in a financial video. Both ads mention office software."
       },
       "examples": [
         {
@@ -405,8 +405,8 @@
             "en": "Use office software to register, accommodate and direct visitors."
           },
           "reading": {
-            "zh": "办公软件在这里服务于来访登记、等候和引导，熟练体现在信息准确、安排清楚。",
-            "en": "Office software supports visitor registration, waiting and directions. Proficiency means keeping the information and arrangements accurate."
+            "zh": "人到了前台，登记表得能回答三个问题。来的是谁，约了谁，现在该往哪儿走？",
+            "en": "When a visitor arrives, the register should tell reception whom they are meeting and where to direct them."
           },
           "question": {
             "zh": "日常主要使用哪些表格和系统，错误怎样核对？",
@@ -424,8 +424,8 @@
             "en": "Use AI and video-editing tools to support communications and social content."
           },
           "reading": {
-            "zh": "AI 与剪辑工具的熟练度，要落到传播内容的制作、修改和交付上。",
-            "en": "Fluency with AI and editing tools matters when it supports producing, revising and handing over communications material."
+            "zh": "会剪第一版只是起点。改了活动时间，字幕、片尾和随视频发布的文字都得跟着改。",
+            "en": "Editing continues after the first cut. A changed event time may affect the subtitles, the end card and the accompanying post."
           },
           "question": {
             "zh": "AI 生成的材料由谁核实并审核发布？",
@@ -443,8 +443,8 @@
             "en": "Edit financial news videos and slides, use office tools and understand compliance."
           },
           "reading": {
-            "zh": "这里把剪辑、PPT 与商业合规放在一起，产物既要能看懂，也要能核对其表达。",
-            "en": "Editing, presentation work and commercial compliance meet in material that needs to be understandable and checkable."
+            "zh": "剪掉一句时间范围，季度增幅就容易被听成年增幅。审核的人还得知道数字出自哪页。",
+            "en": "Cutting a time reference can make quarterly growth sound annual. Reviewers also need to find the source of each figure."
           },
           "question": {
             "zh": "内容制作与商业合规分别由谁验收？",
@@ -472,8 +472,8 @@
         "en": "Qualities and ways of working"
       },
       "short": {
-        "zh": "自行推进指定工作，并弄清需要协助或确认的事项。",
-        "en": "Take assigned work forward and clarify where assistance or confirmation is needed."
+        "zh": "零件可以自己检。检出不合格，谁能决定这批货怎么处理？",
+        "en": "You can inspect the parts yourself. Who decides what happens to a batch that fails?"
       },
       "examples": [
         {
@@ -486,8 +486,8 @@
             "en": "Inspect parts independently while assisting the supervisor with quality management."
           },
           "reading": {
-            "zh": "这里的独立指自己完成零件检验，同时协助主管管理品质；是否有处置决定权，需要另行确认。",
-            "en": "Here, working independently means completing the parts inspection while assisting the supervisor with quality management. Who decides what happens to defective parts still needs clarification."
+            "zh": "广告把零件检验交给组长，又写了协助主管管理品质。检验结果由谁签字、谁决定放行，得分开问。",
+            "en": "The lead inspects parts and assists a supervisor with quality management. Signing off a measurement and releasing a batch may be separate decisions."
           },
           "question": {
             "zh": "发现不合格件时，谁可以决定隔离、返工或放行？",
@@ -502,11 +502,11 @@
           },
           "context": {
             "zh": "强调独立学习和工作，但具体核算、审核、归档职责均写为协助。",
-            "en": "Ask for independent learning and work while describing accounting, review and filing as assistance."
+            "en": "The ad calls for independent learning and work. It describes the intern as assisting with accounting, review and filing."
           },
           "reading": {
-            "zh": "这里强调自己安排学习和工作，具体核算、审核与归档仍以协助身份参与。",
-            "en": "The role emphasizes organizing your own learning and work while contributing to accounting, review and filing in a supporting capacity."
+            "zh": "广告要求独立学习和工作，核算、审核和归档却都写着“协助”。哪些步骤需要交回复核？",
+            "en": "The ad asks interns to learn and work independently, yet lists accounting, review and filing as tasks they assist with. When does someone else check their work?"
           },
           "question": {
             "zh": "哪些事项可以自行完成，哪些必须交给财务人员复核？",
@@ -524,8 +524,8 @@
             "en": "Handle assigned recovery cases, litigation and mediation while liaising with several departments."
           },
           "reading": {
-            "zh": "独立办案落在专业处理能力上，案件分配与跨部门配合仍然是工作的一部分。",
-            "en": "Independent case handling concerns professional execution within a workflow that also includes case allocation and cross-department coordination."
+            "zh": "客户资料由公司分配。接下来要联系谁、还缺什么材料，可以自己梳理。是否接受和解条件，广告没有写。",
+            "en": "The firm assigns the accounts. The case manager can identify missing documents and contacts. The ad leaves settlement authority open."
           },
           "question": {
             "zh": "诉讼策略、和解条件与案件分配分别由谁决定？",
@@ -553,8 +553,8 @@
         "en": "Working with others"
       },
       "short": {
-        "zh": "和相关人员共同完成任务，交清各自需要的信息与材料。",
-        "en": "Work with others and provide the information and materials each person needs."
+        "zh": "销售和客户谈过的交期，实施团队来得及吗？谁在承诺前核实？",
+        "en": "Can the delivery team meet the date sales discussed with the customer? Who checks before a commitment is made?"
       },
       "examples": [
         {
@@ -567,8 +567,8 @@
             "en": "Combine product introduction, production troubleshooting and process improvement with training and coordination."
           },
           "reading": {
-            "zh": "协作连接工艺文件、现场操作和培训，让改进后的做法能够被共同理解和执行。",
-            "en": "Collaboration connects process documentation, shop-floor practice and training so an improvement can be understood and used."
+            "zh": "工程师改了工艺文件，操作员最先知道哪一步照着做有困难。培训时收回来的问题，能帮工程师把说明补全。",
+            "en": "An operator trying a revised process can spot gaps the engineer missed. Questions raised in training can guide the next revision."
           },
           "question": {
             "zh": "新工艺从文件转到产线，由哪些岗位共同确认？",
@@ -586,8 +586,8 @@
             "en": "Coordinate internal implementation and delivery while pursuing sales targets."
           },
           "reading": {
-            "zh": "机器人销售需要和实施团队配合，把客户承诺转成可以推进的项目事项。",
-            "en": "Robotics sales works with implementation teams to turn customer commitments into specific delivery tasks."
+            "zh": "销售人员知道客户想拿到什么，实施团队知道现场还缺什么。两边对“交付完成”的意思可能不同。",
+            "en": "Sales knows what the customer expects. The installation team knows what the site still needs. They may disagree about when delivery is complete."
           },
           "question": {
             "zh": "承诺的交付范围无法实现时，谁重定范围和目标？",
@@ -605,8 +605,8 @@
             "en": "Work with hiring teams on channels and technical-talent mapping."
           },
           "reading": {
-            "zh": "与用人团队核对需要什么人才，再把需求用于渠道拓展和人才寻访。具体筛选标准怎样确定，还可以继续问。",
-            "en": "Check what talent the hiring team needs, then use that information to develop channels and source candidates. How selection criteria are agreed remains a useful question."
+            "zh": "同一个岗位名下可能有几种工作。用人团队说清第一项任务，招聘人员才知道往哪些团队去找人。",
+            "en": "The same title can cover different work. Knowing the first assignment helps the recruiter decide which teams to search."
           },
           "question": {
             "zh": "招聘标准出现分歧时，用人团队和招聘方如何定案？",
@@ -634,8 +634,8 @@
         "en": "Qualities and ways of working"
       },
       "short": {
-        "zh": "在时限、突发情况或多任务要求下继续处理工作。",
-        "en": "Continue handling work under deadlines, unexpected events or competing demands."
+        "zh": "直播要兼顾观众和主播，招聘要赶补员期限，需求分析师的广告明写了投标加班。",
+        "en": "Livestream assistants juggle viewers’ questions and the host’s needs. Recruiters face urgent vacancies. The HR systems analyst ad explicitly mentions overtime on bids."
       },
       "examples": [
         {
@@ -648,8 +648,8 @@
             "en": "Manage the live session, respond to viewers, assist the host and prepare props."
           },
           "reading": {
-            "zh": "抗压出现在控场、观众回应和物料准备旁边，指向实时互动中不断切换任务的要求。",
-            "en": "Pressure sits beside live-session control, audience responses and prop preparation, pointing to switching between tasks in real time."
+            "zh": "直播没有暂停键。观众要听答复，主播也在等样品。压力有多大，跟现场有没有人能分头处理有关。",
+            "en": "Viewers want an answer while the host waits for a sample. The workload depends partly on who else is available to help."
           },
           "question": {
             "zh": "直播突发状况怎样分工，谁负责接管？",
@@ -667,8 +667,8 @@
             "en": "Handle urgent hiring, source technical candidates and progress interviews, offers and onboarding."
           },
           "reading": {
-            "zh": "招聘时限要靠寻访、面试、谈薪与入职多个步骤配合，推进结果受多方安排影响。",
-            "en": "An urgent hire depends on sourcing, interviews, offer discussions and onboarding, with progress affected by several parties' schedules."
+            "zh": "面试改期后，谁能重新安排面试，谁能把到岗日期往后推？这两个决定可能要找不同的人。",
+            "en": "Who can reschedule the interview and who can move the target start date? These decisions may rest with different people."
           },
           "question": {
             "zh": "面试官或候选人延期时，招聘目标由谁调整？",
@@ -686,8 +686,8 @@
             "en": "Gather HR requirements, organize reviews and follow development; bid-related overtime is explicitly mentioned."
           },
           "reading": {
-            "zh": "这例既要求跟进需求评审和研发，也明确提到投标加班，时间安排应单独核实。",
-            "en": "This example combines requirements reviews and development follow-up with explicitly stated bid-related overtime, making the time arrangements a concrete question."
+            "zh": "这里明确写了投标加班。评审还有几项没定、研发能否及时答复，都会影响你怎么安排那几天。",
+            "en": "The ad specifies overtime during bids. Outstanding review decisions and replies from developers can shape those days."
           },
           "question": {
             "zh": "投标加班的频率、轮换和补偿怎样安排？",
@@ -715,8 +715,8 @@
         "en": "Qualities and ways of working"
       },
       "short": {
-        "zh": "核对自己负责的事项，跟进差错与未完成的工作。",
-        "en": "Check the work assigned to you and follow up errors and unfinished tasks."
+        "zh": "货架少一件衣服，活动页写错一个日期。谁来查，又查到哪一步？",
+        "en": "A garment is missing. An event page shows the wrong date. Who follows up, and how far?"
       },
       "examples": [
         {
@@ -729,8 +729,8 @@
             "en": "Serve customers, maintain stock and assist sales, checkout and stocktaking."
           },
           "reading": {
-            "zh": "接待、货品整理、收银和盘点都在职责中，责任心可以具体问到货品差异怎样核对、未结事项怎样交接。",
-            "en": "The duties include service, stock handling, checkout and stocktaking. Responsibility can be clarified through questions about checking stock differences and handing over unfinished work."
+            "zh": "盘点没对上，下一班要知道已经查过哪些地方。只留下一个差额，接手的人还得重新数。",
+            "en": "The next shift needs to know what has already been checked. A discrepancy with no explanation can mean counting everything again."
           },
           "question": {
             "zh": "盘点差异和交接问题由谁核对处理？",
@@ -748,8 +748,8 @@
             "en": "Check campaign copy, maintain pages and support temporary configuration and testing."
           },
           "reading": {
-            "zh": "这里的责任心有具体落点：活动文案、页面和临时配置需要一致，测试问题要留下记录。",
-            "en": "Responsibility has a concrete object here: campaign copy, pages and temporary configurations need to agree, with test issues recorded."
+            "zh": "活动文案和页面设置可能分两次改。只读文案，容易漏掉按钮实际开放的时间。",
+            "en": "The copy and page settings may be revised separately. Reading the announcement alone can miss when the button actually becomes available."
           },
           "question": {
             "zh": "上线前谁做最终审核，临时配置有无检查清单？",
@@ -767,8 +767,8 @@
             "en": "Develop channels, execute regional strategy and communicate sales policy."
           },
           "reading": {
-            "zh": "渠道责任围绕市场维护、策略落实和政策传达，需要持续记录执行情况与反馈。",
-            "en": "Channel responsibility covers market relationships, strategy execution and policy communication, with ongoing attention to progress and feedback."
+            "zh": "发出通知可以查发送记录。要知道政策有没有执行，还要看经销商怎么处理到手的订单。",
+            "en": "A delivery receipt confirms that the message arrived. An order shows how the distributor interpreted it."
           },
           "question": {
             "zh": "区域策略中哪些事项可以自行调整，哪些需要确认？",
@@ -796,8 +796,8 @@
         "en": "Qualities and ways of working"
       },
       "short": {
-        "zh": "根据现场条件、任务变化或出差要求安排工作。",
-        "en": "Arrange work around site conditions, changing tasks or travel requirements."
+        "zh": "工地环境、每天变动的优先顺序、频繁出差，哪一项会改变你的日常安排？",
+        "en": "A construction site, shifting priorities or frequent travel can each change the working day in a different way."
       },
       "examples": [
         {
@@ -810,8 +810,8 @@
             "en": "Measure, inspect materials and manage handovers in a construction-site environment."
           },
           "reading": {
-            "zh": "适应工地对应测量、验收和工序交接，重点是现场条件怎样影响这些工作。",
-            "en": "Adapting to the site concerns measurement, inspection and process handovers under the conditions where those tasks take place."
+            "zh": "广告把测量、材料验收和工序交接放在工地环境里。想知道一天怎么过，可以从最早到场和最晚交接的时间问起。",
+            "en": "The ad places surveying, material checks and handovers on site. Arrival and handover times give a clearer sense of the working day."
           },
           "question": {
             "zh": "现场作业环境和必要防护具体是什么？",
@@ -829,8 +829,8 @@
             "en": "Respond to business needs and deliver organization and talent work at a fast pace."
           },
           "reading": {
-            "zh": "适应快节奏落在组织与人才工作的多项需求上，需要不断明确先做哪件事。",
-            "en": "Adapting to pace concerns multiple organization and talent requests, with repeated clarification of what should happen first."
+            "zh": "临时需求一多，原有安排就要让出时间。谁有权决定哪件事往后挪，会影响你每天怎么排工作。",
+            "en": "A new request displaces work already scheduled. It matters who can decide which commitment to postpone."
           },
           "question": {
             "zh": "多项紧急需求相撞时，谁决定优先级？",
@@ -848,8 +848,8 @@
             "en": "Handle regional sales, collections and professional promotion with frequent travel."
           },
           "reading": {
-            "zh": "适应在这里有明确地点维度：销售、回款和推广活动伴随频繁出差。",
-            "en": "Adaptation has a geographic dimension here: sales, collections and professional promotion involve frequent travel."
+            "zh": "广告点明频繁出差。一次外出要跑哪些城市，回来后有没有时间处理回款，比单问出不出差更有用。",
+            "en": "The ad specifies frequent travel. Ask how many cities a trip covers and when payment follow-ups fit into the week."
           },
           "question": {
             "zh": "出差范围、频率和费用安排分别怎样？",
@@ -877,8 +877,8 @@
         "en": "Management language"
       },
       "short": {
-        "zh": "围绕指定结果安排工作，并按约定标准检查进展。",
-        "en": "Organize work around specified results and review progress against agreed criteria."
+        "zh": "有的广告写明要卖产品，有的只写“目标导向”。到底哪一步算业绩？",
+        "en": "One ad specifies product sales. Another asks for a results focus. What will the employer actually count?"
       },
       "examples": [
         {
@@ -891,8 +891,8 @@
             "en": "Provide care services while recommending products and meeting sales targets."
           },
           "reading": {
-            "zh": "这份工作同时提供护理服务和推荐产品，需要兼顾顾客的服务体验与销售结果。",
-            "en": "The role combines care services with product recommendations, bringing the customer experience and sales results into the same job."
+            "zh": "这份广告明确要求推荐产品、完成销售目标。服务做得好能否抵消销量不足，现有文字回答不了。",
+            "en": "The ad sets a sales target alongside client care. It leaves open how good service is weighed against a shortfall in sales."
           },
           "question": {
             "zh": "服务质量与产品销售分别怎样考核？",
@@ -910,8 +910,8 @@
             "en": "Oversee regional sales, store development, product operations and staff training."
           },
           "reading": {
-            "zh": "片区销售、建店和培训都在职责内，需要分别整理各店的经营进展、待办和问题。",
-            "en": "The role covers regional sales, store openings and training. It involves keeping track of each store's progress, outstanding tasks and problems."
+            "zh": "有的门店已经在卖货，有的还在筹备。建店、培训花掉的时间怎么算，会影响你怎么安排跑店。",
+            "en": "Some stores are trading while others are preparing to open. How the company credits training and setup affects how you spend time across sites."
           },
           "question": {
             "zh": "销售目标之外，建店和培训是否也有独立评价？",
@@ -929,8 +929,8 @@
             "en": "Develop equipment vendors and progress financing business, with target orientation and fieldwork."
           },
           "reading": {
-            "zh": "渠道开发的结果要接到具体客户的融资办理，工作需要衔接厂商、客户信息与业务进度。",
-            "en": "Channel development connects equipment vendors with specific customer financing needs, linking contact information to transaction progress."
+            "zh": "从联系厂商到客户办完融资，中间有好几步。广告写了目标导向，没把哪一步算作个人业绩讲清楚。",
+            "en": "Finding a manufacturer and completing a customer’s financing are separate milestones. The ad leaves individual credit for those stages unclear."
           },
           "question": {
             "zh": "融资办理中哪些进度由我负责，审批和风险判断由谁负责？",
@@ -958,8 +958,8 @@
         "en": "Working with others"
       },
       "short": {
-        "zh": "回应使用者的需要，完成接待、说明或问题处理。",
-        "en": "Respond to users’ needs through reception, explanation or problem handling."
+        "zh": "结构工程师服务的是制造现场，副店长要教店员接待顾客。谁最先用到你的工作？",
+        "en": "An engineer supports the factory floor. A deputy manager coaches shop staff. Who uses your work first?"
       },
       "examples": [
         {
@@ -972,8 +972,8 @@
             "en": "Produce designs and technical documentation supporting machine-tool manufacturing."
           },
           "reading": {
-            "zh": "这里的服务是把设计与技术说明交给制造环节，使现场能据此理解结构、处理技术问题。",
-            "en": "Here, service means supplying designs and technical explanations that manufacturing teams can use to understand the structure and address technical questions."
+            "zh": "图纸上的一个标注，可能决定车间接下来怎样理解装配要求。问清对方看的版本，才好解释具体位置。",
+            "en": "A single annotation can change how someone reads an assembly instruction. First establish which drawing revision the workshop has."
           },
           "question": {
             "zh": "制造现场如何提出技术问题，怎样确认已解决？",
@@ -991,8 +991,8 @@
             "en": "Train store staff in service standards and improve the customer experience."
           },
           "reading": {
-            "zh": "副店长要把消费者体验转成店员可以学习、练习和改进的接待做法。",
-            "en": "The deputy manager translates the desired customer experience into reception practices that staff can learn, rehearse and improve."
+            "zh": "副店长还得把自己的接待经验讲给别人听。观察新人怎样开口、什么时候追问，比说态度要好更容易练习。",
+            "en": "A deputy manager has to teach the work. An opening question and the timing of a follow-up are skills a trainee can practise."
           },
           "question": {
             "zh": "服务标准由谁制定，店员能否提出修改？",
@@ -1010,8 +1010,8 @@
             "en": "Handle overseas requests, assist remote troubleshooting and feed satisfaction results to delivery teams."
           },
           "reading": {
-            "zh": "售后支持在线协助客户排查故障，并把处理过程和满意度反馈给交付团队。问题是否解决，需要核对处理结果。",
-            "en": "After-sales support helps customers investigate faults remotely and passes the handling record and satisfaction feedback to the delivery team. Whether a fault is resolved needs to be checked."
+            "zh": "故障记录和满意度回答的是两个问题。功能可能恢复了，客户却还在为多次转接耽误的时间不满。",
+            "en": "A fault report and a satisfaction rating capture different things. A feature can work again while a customer remains unhappy about repeated transfers."
           },
           "question": {
             "zh": "技术问题解决与满意度评分不一致时怎样处理？",
@@ -1039,8 +1039,8 @@
         "en": "Skills and tools"
       },
       "short": {
-        "zh": "讲清判断的步骤、依据和条件，让别人能够检查。",
-        "en": "Make the steps, evidence and conditions of a judgment clear enough to check."
+        "zh": "一笔账怎么算，一段程序怎么走，营收为什么变。哪一步最容易被人追问？",
+        "en": "Which step would someone challenge in a calculation, a piece of code or an explanation for falling revenue?"
       },
       "examples": [
         {
@@ -1053,8 +1053,8 @@
             "en": "Understand export-tax-refund rules, foreign-currency accounting and account ledgers."
           },
           "reading": {
-            "zh": "外贸会计需要把交易、外币金额和往来记录对应起来，理解各项业务怎样进入账务处理。",
-            "en": "A trade accountant connects transactions, foreign-currency amounts and account records, understanding how the underlying business enters the books."
+            "zh": "同一条退税规则，要在每张单据里找证据。缺了凭据，能说的是哪一项还没查清。",
+            "en": "Try to match each condition for a tax rebate to a record. If a document is missing, say which condition you still need to check."
           },
           "question": {
             "zh": "最需要掌握哪些退税与结汇规则？",
@@ -1072,8 +1072,8 @@
             "en": "Design platform modules, implement code and improve system performance."
           },
           "reading": {
-            "zh": "软件岗位的逻辑要体现在模块怎样接收输入、处理不同情况并输出结果。",
-            "en": "In software development, reasoning appears in how a module accepts inputs, handles different cases and produces a result."
+            "zh": "同一项功能遇到空值、重复输入或正常输入，结果可能不同。代码里的分支需要能解释这些差别。",
+            "en": "A missing value, a duplicate and a valid entry may each produce a different outcome. Trace each one through the program."
           },
           "question": {
             "zh": "开发前需要提交哪些流程或接口说明，由谁评审？",
@@ -1091,8 +1091,8 @@
             "en": "Analyse customer and revenue changes, explain exceptions and propose improvements."
           },
           "reading": {
-            "zh": "运营分析需要把客户和营收的变化连接起来，说明异常出在哪里，并提出有依据的改进方向。",
-            "en": "Operations analysis connects changes in customers and revenue, locates the anomaly and develops a supported direction for improvement."
+            "zh": "客户数不变，人均购买次数和每次购买金额仍可能变化。先把两种解释拆开，再看哪一种有记录支持。",
+            "en": "With a stable customer count, purchase frequency and spend per order can still move. Check which change the records support."
           },
           "question": {
             "zh": "解释营收变化前，需要核对哪些统计定义和计算方法？",
@@ -1120,8 +1120,8 @@
         "en": "Qualities and ways of working"
       },
       "short": {
-        "zh": "掌握当前任务所需的知识与方法，并用于具体工作。",
-        "en": "Acquire the knowledge and methods needed for current tasks and use them at work."
+        "zh": "实习生学一道工序，设计经理试一种新方法。学完以后，谁能看出变化？",
+        "en": "An intern learns a process. A design manager tries a new technique. Who can tell what changed?"
       },
       "examples": [
         {
@@ -1134,8 +1134,8 @@
             "en": "Learn production techniques while assisting production tasks and workplace organization."
           },
           "reading": {
-            "zh": "生产实习把技术学习与现场辅助放在一起，需要把学到的要求用于当下的生产和整理工作。",
-            "en": "This internship combines technical learning with production support, applying what is learned to current shop-floor tasks and workplace organization."
+            "zh": "学习技术和辅助生产写在同一份职责里。看看带教安排里有没有时间让你试做、提问、再做一遍。",
+            "en": "The role combines training with production support. Find out when a supervisor can demonstrate a task, watch you try it and answer questions."
           },
           "question": {
             "zh": "学习带教与实际生产分别占多少时间？",
@@ -1153,8 +1153,8 @@
             "en": "Build a visual system and communication designs while improving working methods."
           },
           "reading": {
-            "zh": "设计经理的学习要服务于视觉体系与传播制作，让方法更新在具体作品上体现出来。",
-            "en": "For a design manager, learning supports the visual system and communications work, with updated methods demonstrated through actual designs."
+            "zh": "广告要求持续改进工作方法。拿同一品牌的两版作品比较，别人就能看出你改了哪个决定。",
+            "en": "The employer asks for improvements in working methods. Two versions of a design for the same brand can show which decision changed."
           },
           "question": {
             "zh": "方法改进有无评审、反馈与可安排的学习时间？",
@@ -1172,8 +1172,8 @@
             "en": "Progress domestic and overseas hiring, learn the business and pass an oral-English test."
           },
           "reading": {
-            "zh": "招聘专员需要把业务知识转成能理解岗位、沟通候选人的内容，并用于海内外招聘。",
-            "en": "The recruiter turns business knowledge into an understanding of roles and explanations that can be used with candidates in domestic and overseas hiring."
+            "zh": "招聘专员要学的是所招团队具体做什么。广告另写了英语口语测试，可以问测试会不会用到实际岗位介绍。",
+            "en": "The recruiter needs to understand the hiring team’s work. The ad also mentions a spoken English test. Check whether it includes a role briefing."
           },
           "question": {
             "zh": "业务学习由谁带教，英语测试对应哪些真实任务？",
@@ -1201,8 +1201,8 @@
         "en": "Working with others"
       },
       "short": {
-        "zh": "把多个工序、项目或资源需求排出可执行的安排。",
-        "en": "Organize stages, projects or resource needs into a workable schedule."
+        "zh": "染色工程师盯的是同一批布的颜色，美术经理要排的是几个项目的人手。",
+        "en": "A dyeing engineer tracks colour through production. An art manager allocates people across projects."
       },
       "examples": [
         {
@@ -1215,8 +1215,8 @@
             "en": "Coordinate colour approval, monitoring and correction through production."
           },
           "reading": {
-            "zh": "染色工程师需要贯通首样批色、过程监控与调整，让颜色要求在生产过程中持续可检查。",
-            "en": "The dyeing engineer connects initial sample approval, process monitoring and adjustments so colour requirements remain checkable throughout production."
+            "zh": "首样定下参照色，后面每道工序都可能出现变化。按先后留下对照，才看得到偏差从哪一步开始。",
+            "en": "The approved sample gives a reference colour. A comparison at successive stages can reveal when a shade first began to drift."
           },
           "question": {
             "zh": "色差异常时谁可以调整配方或暂停流转？",
@@ -1234,8 +1234,8 @@
             "en": "Coordinate project delivery, government and business relationships, and activities."
           },
           "reading": {
-            "zh": "区域项目经理同时处理项目交付和政企协作，需要把不同事项的节点、依赖与进展理清。",
-            "en": "The regional manager handles both project delivery and government or enterprise relationships, organizing milestones, dependencies and progress across these commitments."
+            "zh": "项目交付和政企活动共用一个人的时间。要改其中一项，先看外部单位和内部团队各要多久才能重新安排。",
+            "en": "Delivery work and external events compete for the manager’s time. Moving either may involve different lead times for partners and internal teams."
           },
           "question": {
             "zh": "多个项目争用资源时，谁确定次序？",
@@ -1253,8 +1253,8 @@
             "en": "Map talent and external suppliers and set priorities for resource allocation across projects."
           },
           "reading": {
-            "zh": "美术资源管理要把内部人才、外包能力和项目需求放在一起，为资源调度建立可比较的依据。",
-            "en": "Art-resource management brings together internal talent, outsourcing capacity and project needs to provide a basis for comparing allocation options."
+            "zh": "这里要建立分配人手的先后规则。同一名画师被两个项目看中时，负责人得能说明先排谁的理由。",
+            "en": "The job includes setting priorities for staffing. When two projects request the same artist, the manager needs a reason for the order chosen."
           },
           "question": {
             "zh": "资源经理能决定调配，还是只提出调配建议？",
@@ -1282,8 +1282,8 @@
         "en": "Qualities and ways of working"
       },
       "short": {
-        "zh": "及时发现需要处理的事项，跟进或向相关人员反馈。",
-        "en": "Notice matters that need attention, follow up or inform the relevant people."
+        "zh": "销售要先联系客户。跟单员可能已经有订单，要抢在发货出问题前开口。",
+        "en": "A salesperson starts a conversation. An order coordinator may need to raise a delay before the customer calls."
       },
       "examples": [
         {
@@ -1296,8 +1296,8 @@
             "en": "Promote products, maintain channels and collect market and customer feedback."
           },
           "reading": {
-            "zh": "主动落实在接触渠道、收集市场信息和客户反馈。收集之后交给谁、怎样处理，需要把后续步骤问清。",
-            "en": "Initiative involves contacting channels and collecting market information and customer feedback. Ask who receives that information and what happens next."
+            "zh": "广告写了收集意见，没说收到意见后由谁改产品。了解反馈交到谁手里，才看得出这件事做到哪里算完。",
+            "en": "The ad asks for feedback. Find out who receives it and who can change the product in response."
           },
           "question": {
             "zh": "主动获取的反馈怎样进入产品或渠道决策？",
@@ -1315,8 +1315,8 @@
             "en": "Execute the sales process, understand customers and maintain relationships, with commission in pay."
           },
           "reading": {
-            "zh": "汽车销售的主动需要围绕客户需求推进咨询和后续联系，并与实际销售流程衔接。",
-            "en": "In car sales, initiative means moving the conversation and follow-up forward around the customer’s needs within the sales process."
+            "zh": "售前咨询和长期跟进都写进了职责。公司有没有现成名单，哪次跟进能算进提成，还得另问。",
+            "en": "The role covers initial enquiries and later contact. The source of leads and the rules for crediting a sale remain open questions."
           },
           "question": {
             "zh": "线索由谁提供，跟进及提成归属怎样确认？",
@@ -1334,8 +1334,8 @@
             "en": "Track orders, shipping and payment, and proactively report customer issues."
           },
           "reading": {
-            "zh": "跟单岗位的主动，是在订单、出货和回款之间持续检查进展，把问题及时送到相关处理环节。",
-            "en": "For an order coordinator, initiative means monitoring orders, dispatch and payments, then getting emerging problems to the relevant part of the process."
+            "zh": "一笔订单从接单到回款，可能在好几个地方停下来。客户问之前看出哪一步晚了，处理的人就多一点时间。",
+            "en": "An order can stall between booking and payment. Flagging a missed step early gives the person handling it time to respond."
           },
           "question": {
             "zh": "哪些问题应主动上报，哪些可以直接处理？",
@@ -1363,8 +1363,8 @@
         "en": "Skills and tools"
       },
       "short": {
-        "zh": "用英语完成岗位涉及的阅读、写作或交流任务。",
-        "en": "Use English for the reading, writing or conversations required by the role."
+        "zh": "读懂一条法规，写一份故障说明，跟供应商谈交期。你最常做哪一件？",
+        "en": "Will you spend most of your time reading regulations, documenting faults or negotiating delivery dates?"
       },
       "examples": [
         {
@@ -1377,8 +1377,8 @@
             "en": "Read regulations, prepare submissions and communicate with overseas assessors and clients."
           },
           "reading": {
-            "zh": "海外注册需要用英语读专业要求、组织申报材料，并与审核机构和客户说明相关问题。",
-            "en": "Overseas registration uses English to read technical requirements, organize submission materials and discuss related questions with reviewers and customers."
+            "zh": "审核机构关心每一条要求能在哪份文件里找到。英文回复写清材料名称和位置，对方才能接着审。",
+            "en": "A reviewer needs to match each requirement to a document. A precise title and page reference can save a further exchange."
           },
           "question": {
             "zh": "能否用一项注册任务说明口语与书面材料标准？",
@@ -1396,8 +1396,8 @@
             "en": "Develop debugging tools and maintain tests, issue responses and documentation, with English reading and writing."
           },
           "reading": {
-            "zh": "系统工程师的英语读写要能支持技术文档、测试用例和问题说明，使技术信息准确传递。",
-            "en": "English reading and writing support technical documentation, test cases and issue explanations, allowing technical information to be communicated accurately."
+            "zh": "广告把英语读写和技术文档放在一起。看一位没参加测试的同事能否照说明重现问题，就能检验有没有写清楚。",
+            "en": "The role calls for written English alongside technical documentation. A colleague who missed the test should be able to reproduce a problem from the notes."
           },
           "question": {
             "zh": "英语主要用于读资料、写文档还是跨国协作？",
@@ -1415,8 +1415,8 @@
             "en": "Source suppliers, negotiate, reconcile logistics and work in English."
           },
           "reading": {
-            "zh": "海外采购把英语用于询价、谈判和物流对账，需要把口头沟通落成可核对的商务信息。",
-            "en": "Overseas procurement uses English for quotations, negotiations and logistics reconciliation, translating conversations into business information that can be checked."
+            "zh": "谈价时一句“含运费”，到了对账时还要知道含到哪一站。采购的英语既用来谈条件，也用来留下核对依据。",
+            "en": "A price may include freight only as far as a particular destination. The buyer needs a written record clear enough to check against the invoice."
           },
           "question": {
             "zh": "谈判、合同与对账分别要求怎样的语言能力？",
@@ -1444,8 +1444,8 @@
         "en": "Qualities and ways of working"
       },
       "short": {
-        "zh": "核对关键细节并保留依据，让错误和修改能够追查。",
-        "en": "Check important details and retain evidence so errors and revisions can be traced."
+        "zh": "样品改过配方，合同改过交期，报表调过数字。下一位复核的人能查回去吗？",
+        "en": "Can a reviewer trace a changed formula, a revised delivery date or an adjusted figure back to its source?"
       },
       "examples": [
         {
@@ -1458,8 +1458,8 @@
             "en": "Test samples, troubleshoot and retain process data and technical records."
           },
           "reading": {
-            "zh": "工艺工程师需要把样品变化、过程数据与客户技术档案对应起来，方便后续核对和继续调整。",
-            "en": "The process engineer connects sample changes, process data and customer technical records so subsequent checks and adjustments have a traceable basis."
+            "zh": "样品编号能把配方、试做条件和结果连起来。只留最后一版，试样失败时就很难判断哪次改动有影响。",
+            "en": "Sample IDs connect formulations, conditions and results. Keeping earlier versions helps a colleague investigate why a trial failed."
           },
           "question": {
             "zh": "哪些过程参数与修改记录必须保留？",
@@ -1477,8 +1477,8 @@
             "en": "Compare suppliers, manage contracts and process purchasing through information systems."
           },
           "reading": {
-            "zh": "采购中的严谨，要把供应商条件、合同和系统流程相互核对，减少同一事项出现不同版本。",
-            "en": "Rigor in procurement means checking supplier terms, contracts and system records against one another so the same commitment is represented consistently."
+            "zh": "合同、订单和系统里可能各有一份交货日。有人改了一处，另两处就值得再核一次。",
+            "en": "The contract, purchase order and buying system can each hold a delivery date. A change to one calls for a check of the others."
           },
           "question": {
             "zh": "合同、采购单与交期变化如何同步核对？",
@@ -1496,8 +1496,8 @@
             "en": "Allocate costs, consolidate statements and support audit and tax filing."
           },
           "reading": {
-            "zh": "总账工作需要把成本、合并报表和相关资料连起来，让复核人员能追查数字及调整的来由。",
-            "en": "General-ledger work connects costs, consolidated statements and supporting material so reviewers can trace reported figures and adjustments."
+            "zh": "审计同事拿到的是合并后的数字。他要能顺着调整记录，找到每一次增减的原因。",
+            "en": "An auditor sees the consolidated figure. The adjustment records should explain each change that produced it."
           },
           "question": {
             "zh": "合并调整由谁复核，差异如何留痕？",
@@ -1525,8 +1525,8 @@
         "en": "Management language"
       },
       "short": {
-        "zh": "把问题或反馈接回处理流程，检查后续结果。",
-        "en": "Feed issues or feedback back into the relevant process and check subsequent results."
+        "zh": "车间要追查故障有没有再犯。算法岗关心的是数据怎样回到系统里。",
+        "en": "On the shop floor the question is whether a fault recurs. In the algorithm role it concerns how data returns to a system."
       },
       "examples": [
         {
@@ -1539,8 +1539,8 @@
             "en": "Arrange staffing, implement production plans and follow up logged exceptions."
           },
           "reading": {
-            "zh": "班组长要把生产异常从记录带到改善跟进，让问题的后续处理和结果能够被核对。",
-            "en": "The shift lead carries a production issue from its initial record into improvement follow-up, keeping the response and eventual result available for checking."
+            "zh": "记录异常只是第一步。后面谁跟进、拿什么判断改动有没有用，决定班组长要追到什么时候。",
+            "en": "Recording an incident starts the work. The person assigned to follow it up needs to know what evidence will count as a resolution."
           },
           "question": {
             "zh": "谁定义异常关闭，谁能批准工艺或资源变更？",
@@ -1558,8 +1558,8 @@
             "en": "Track intervention and task-success rates and translate field problems into model-improvement requirements."
           },
           "reading": {
-            "zh": "AI 交付运营要把接管和失败案例整理成模型团队能够定位的问题，再跟进后续表现。",
-            "en": "AI delivery operations organizes interventions and failures into problems the model team can investigate, then follows subsequent performance."
+            "zh": "接管率反映人工介入有多频繁。想找出原因，还得看接管前系统做了什么，接手的人改了哪一步。",
+            "en": "The intervention rate shows how often people step in. To investigate a case, compare the system’s last action with what the operator changed."
           },
           "question": {
             "zh": "什么证据足以把现场问题纳入模型改进，并验证已改善？",
@@ -1577,8 +1577,8 @@
             "en": "Improve compression specifications for an autonomous-driving data loop under power, performance and area constraints."
           },
           "reading": {
-            "zh": "算法工程师要把数据回路的需求转成压缩规格，并同时检查功耗、性能和面积约束。",
-            "en": "The algorithm engineer translates data-cycle needs into compression specifications while checking power, performance and area constraints."
+            "zh": "这里讲的是自动驾驶数据怎样回到后续处理环节。压缩规格要考虑画面能否用，也要顾及功耗、性能和芯片面积。",
+            "en": "The role concerns video in an autonomous driving data pipeline. Useful detail must survive compression within power, performance and silicon area limits."
           },
           "question": {
             "zh": "压缩规格和功耗、性能、面积要求分别怎样验收？",
@@ -1606,8 +1606,8 @@
         "en": "Management language"
       },
       "short": {
-        "zh": "按要求推进具体事项，处理阻碍并跟进完成情况。",
-        "en": "Carry out assigned actions, address obstacles and follow progress to completion."
+        "zh": "商户方案要有人去办，机器修完要看会不会再坏。两份工作到哪一步才算做完？",
+        "en": "A promotion has to run. A machine has to keep working after a repair. What counts as done in each case?"
       },
       "examples": [
         {
@@ -1620,8 +1620,8 @@
             "en": "Develop merchants, design platform marketing plans and execute sales strategy."
           },
           "reading": {
-            "zh": "本地生活运营需要围绕商户情况制定营销方案，再把方案变成可以逐项推进的工作。",
-            "en": "Local-services operations develops a marketing plan around a merchant’s situation and turns it into actions that can be followed through."
+            "zh": "商户说愿意参加，离活动开始还有几件事。先弄清平台和商户各管哪部分，才排得出顺序。",
+            "en": "A merchant’s agreement leaves practical work to schedule. Find out which steps belong to the platform and which the merchant handles."
           },
           "question": {
             "zh": "能调整哪些商户方案，哪些规则需要审批？",
@@ -1639,8 +1639,8 @@
             "en": "Handle equipment faults, propose prevention and improve efficiency and production stability."
           },
           "reading": {
-            "zh": "设备工程师的执行，包含处理异常、提出预防措施，并跟进机台表现是否得到改善。",
-            "en": "Execution for an equipment engineer includes handling faults, proposing preventive measures and tracking whether machine performance improves."
+            "zh": "岗位还要求提出预防措施。要知道一次改动有没有用，可以比较前后两段同样长的运行记录。",
+            "en": "The role includes preventing repeat faults. Compare equally long operating periods before and after a change to see what happened."
           },
           "question": {
             "zh": "设备异常时谁能停机、改参数或批准恢复？",
@@ -1658,8 +1658,8 @@
             "en": "Oversee orders and vehicle quality and safety under specified SOPs and government-relations procedures."
           },
           "reading": {
-            "zh": "城市业务主管要把订单、车辆质量安全等事务放进既定 SOP 和对接流程中处理。",
-            "en": "The city operations supervisor handles orders and vehicle quality or safety matters through established procedures and external coordination processes."
+            "zh": "广告点名了公司的标准操作规程。订单进度和车辆安全同时有问题时，最好分开问清谁负责处理、谁有权决定。",
+            "en": "The ad refers to company procedures. Ask separately who handles an order delay and who decides how a vehicle safety concern is resolved."
           },
           "question": {
             "zh": "SOP 不适用现场情况时，如何申请例外？",
@@ -1692,8 +1692,8 @@
             "en": "The same ad also mentions customers, channels and account maintenance."
           },
           "reading": {
-            "zh": "广告把自驱与客户、渠道与维护放在一起，具体需要主动到什么程度还要问清楚。",
-            "en": "The ad places self-direction alongside customers, channels and account maintenance. Ask how much initiative the role actually permits and requires."
+            "zh": "维护老客户和开拓新渠道都需要主动联系。前一种要拿到已有的记录，后一种得先知道能从哪里找人。",
+            "en": "Following up with existing customers takes a contact history. Finding new ones depends on which channels you can use."
           },
           "question": {
             "zh": "需要自己拓展哪些客户，现有名单和渠道由谁提供？",
@@ -1711,8 +1711,8 @@
             "en": "The same ad also mentions products, data, design and analytical reports."
           },
           "reading": {
-            "zh": "广告把自驱与产品、数据、设计与分析报告放在一起，具体需要主动到什么程度还要问清楚。",
-            "en": "The ad places self-direction alongside products, data, design and analytical reports. Ask how much initiative the role actually permits and requires."
+            "zh": "同事指出注册完成率下降时，你可以追查原因。若只拿到一份使用记录，你会先看哪个变化？",
+            "en": "If a colleague flags a fall in the sign-up completion rate, you can investigate why. With only the logs, which change would you examine first?"
           },
           "question": {
             "zh": "分析题目由谁确定，资料和数据是否已经准备好？",
@@ -1730,8 +1730,8 @@
             "en": "The same ad also mentions operations, channels, market work and data analysis."
           },
           "reading": {
-            "zh": "广告把自驱与运营、渠道、市场与数据分析放在一起，具体需要主动到什么程度还要问清楚。",
-            "en": "The ad places self-direction alongside operations, channels, market work and data analysis. Ask how much initiative the role actually permits and requires."
+            "zh": "发现渠道表现有变、提出调整、实际挪动预算，分属不同的决定。读到“自驱”，可以沿着这三步问清楚。",
+            "en": "Spotting a change, proposing a response and reallocating a budget can involve different people. Ask where your responsibility ends."
           },
           "question": {
             "zh": "需要主动提出新方案，还是按现有计划持续跟进？",
@@ -1741,8 +1741,8 @@
         }
       ],
       "short": {
-        "zh": "自己发起工作时，也要问清目标、资料和决定权。",
-        "en": "Taking initiative still depends on goals, information and decision rights."
+        "zh": "是自己找题目，还是目标定了、下一步自己想？",
+        "en": "Do you choose the problem or decide how to tackle one someone else has set?"
       },
       "rank": 21,
       "documents": 93,

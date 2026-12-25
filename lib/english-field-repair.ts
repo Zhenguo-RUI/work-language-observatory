@@ -1,4 +1,5 @@
 import {hasChinese} from "./localization";
+import {joinLens,lensParts} from "./reading-sections";
 import type {AnalysisResult} from "./observatory-types";
 
 type EnglishTarget={path:string;zh:string;en:string};
@@ -18,6 +19,17 @@ export function planEnglishRepair(result:AnalysisResult,errors:string[],companyB
  if(!targets.length||!errors.length)return;
  const expected=new Set(targets.map(target=>`reading.${target.path} contains untranslated Chinese; translate prose and retain original text only in source fields.`));
  if(errors.some(error=>!expected.has(error))||expected.size!==new Set(errors).size)return;
+ // Validation sees one field, but the translator must not be responsible for
+ // preserving a display boundary. Repair only the affected piece(s) of a lens.
+ const index=targets.findIndex(target=>target.path==="sociology.en");
+ if(index>=0&&result.depth?.sociologyOpenPointAt){
+  const zh=lensParts(result,"zh"),en=lensParts(result,"en");
+  if(!zh.limit||!en.limit)return;
+  targets.splice(index,1,...[
+   {path:"lens.reading.en",zh:zh.reading,en:en.reading},
+   {path:"lens.openPoint.en",zh:zh.limit,en:en.limit}
+  ].filter(target=>hasChinese(target.en)));
+ }
  return {result,targets,companyBrief};
 }
 
@@ -55,5 +67,13 @@ export function applyEnglishRepair(plan:EnglishRepair,patch:unknown):AnalysisRes
   }));
   return value;
  }
- return rebuild(plan.result,"") as AnalysisResult;
+ const result=rebuild(plan.result,"") as AnalysisResult;
+ if(values.has("lens.reading.en")||values.has("lens.openPoint.en")){
+  const en=lensParts(result,"en");
+  if(!result.depth?.sociologyOpenPointAt||!en.limit)return;
+  const joined=joinLens(values.get("lens.reading.en")??en.reading,values.get("lens.openPoint.en")??en.limit);
+  result.sociology.en=joined.text;
+  result.depth.sociologyOpenPointAt.en=joined.openPointAt;
+ }
+ return result;
 }

@@ -1,4 +1,4 @@
-import type {Analysis} from "./observatory-types";
+import type {Analysis,AnalysisResult} from "./observatory-types";
 
 // A word in a qualification may have no matching duty. Give it a home of
 // its own on screen and in exports; never append untrusted text to a URL.
@@ -19,11 +19,27 @@ export function readingSections(analysis:Analysis){
   return {attached,standalone,mapQuotes,priority,draftDuties,showReading:engine!=="rules"};
 }
 
+// Preserve the full prose for validation and editing. Only the flat protocol
+// supplies two distinct fields. Both can contain their own paragraph breaks.
+const separator="\n\n";
+export function joinLens(reading:string,openPoint:string){
+  const prefix=reading.trim()+separator;
+  return {text:prefix+openPoint.trim(),openPointAt:prefix.length};
+}
+
+export function lensParts(result:AnalysisResult,lang:"zh"|"en"){
+  const prose=result.sociology[lang],at=result.depth?.sociologyOpenPointAt?.[lang];
+  // A legacy reading, a long-list response, or an edit that moved the
+  // separator has no reliable boundary. Keep every word under the one heading.
+  if(at!==undefined&&Number.isInteger(at)&&at>separator.length&&at<prose.length&&prose.slice(at-separator.length,at)===separator){
+    const reading=prose.slice(0,at-separator.length).trim(),limit=prose.slice(at).trim();
+    if(reading&&limit)return {reading,limit};
+  }
+  return {reading:prose.trim(),limit:""};
+}
+
 export function lensSections(analysis:Analysis,lang:"zh"|"en"){
-  const r=analysis.result;
-  const prose=r.sociology[lang].trim();
-  const i=r.analysisVersion==="work-language-v13"?prose.lastIndexOf("\n\n"):-1;
-  return i>0 ? {reading:prose.slice(0,i),limit:prose.slice(i+2)} : {reading:prose,limit:""};
+  return lensParts(analysis.result,lang);
 }
 
 export function dutyLabels(analysis:Analysis,lang:"zh"|"en"){

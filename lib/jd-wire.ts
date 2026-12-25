@@ -1,4 +1,5 @@
 import {sourceClauses} from "./jd-source";
+import {joinLens} from "./reading-sections";
 
 type RecordValue = Record<string,unknown>;
 function object(value:unknown):value is RecordValue {
@@ -57,15 +58,17 @@ function supportedLens(v:unknown){
   if(v.conceptId==="classification"&&/排序|按.{0,10}(?:时间|日期|字母|编号).{0,5}(?:整理|归档)|\b(?:sort|file|order)\w* .{0,35}\b(?:date|number|time|alphabet)/i.test(evidence)
     &&!/标准|等级|准入|门槛|分类|合格|分流|评分|评定|评级|划分|标注|分为|分成|达标|(?:criteria|classif|categories|eligib|qualif|rubric|escalat)/i.test(evidence))return null;
   if(v.conceptId==="emotional_labor"&&!/安抚|情绪|安慰|疏导|微笑|劝解|平复|冷静|耐心|缓和|慰问|倾听|共情|reassur|de[- ]?escalat|sooth|calm|compos(?:ure|ed)|empath|patien(?:tly|ce)|emotional|smil(?:e|ing)/i.test(evidence))return null;
-  const merged={zh:"",en:""};
+  const merged={zh:"",en:""},openPointAt={zh:0,en:0};
   for(const lang of ["zh","en"] as const){
     const point=openPoint[lang],claim=reading[lang];
     if(typeof claim!=="string"||typeof point!=="string"||!point.trim()||!claim.trim())return null;
     if(point.trim()===summary[lang]||claim.includes(point.trim()))return null;
     if(/(?:这个|该|上述|这种|这一)(?:解释|分析|解读|结论|区分|分工|判断|推论|读法).{0,6}(?:不成立|失效|站不住)|(?:reading|interpretation|explanation) would (?:fail|not hold|break down)/i.test(point+claim))return null;
-    merged[lang]=claim.trim()+"\n\n"+point.trim();
+    const joined=joinLens(claim,point);
+    merged[lang]=joined.text;
+    openPointAt[lang]=joined.openPointAt;
   }
-  return {summary,quotes:v.quotes,conceptId:v.conceptId,reading:merged};
+  return {summary,quotes:v.quotes,conceptId:v.conceptId,reading:merged,openPointAt};
 }
 
 // The flat transport removes duplicate references, not semantic checks.
@@ -94,6 +97,7 @@ export function unpackReading(value:unknown,raw:string,sources:string[],short:bo
       workMap:short?conditionsMap(raw):a.workMap,deliverables,dutyCoverage:coverage,
       preparation:short?{competencies:[],materials:[],practice:[]}:{competencies:a.competencies,materials:a.materials,practice:a.practice},
       example:null,sociologySummary:lens?lens.summary:blank,sociologyQuotes:lens?lens.quotes:[],sociologyConceptId:lens?lens.conceptId:null,
+      ...(lens?{sociologyOpenPointAt:lens.openPointAt}:{}),
       questionTests:a.followUps.map((test,questionIndex)=>({questionIndex,answerA:test.answerA,answerB:test.answerB,difference:test.difference,quote:test.quote}))
     }
   };

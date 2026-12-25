@@ -90,3 +90,76 @@ console.log(JSON.stringify({term_questions_and_quotes:true,draft_labelling:true,
  }
 }
 console.log(JSON.stringify({lens_source_limit_and_reference:true,draft_preserves_decisions:true}));
+
+{
+ const {unpackReading}=local("lib/jd-wire.ts");
+ const {resultSchema,deepEvidenceErrors}=local("lib/analysis-contract.ts");
+ const {planEnglishRepair,applyEnglishRepair}=local("lib/english-field-repair.ts");
+ const {lensSections}=local("lib/reading-sections.ts");
+ const {readingBlocks,readingMarkdown}=local("lib/reading-export.ts");
+ const quote="整理访客留言，按咨询或投诉分类，投诉转给专员。";
+ const reading=bi("同一句留言可以有两种读法。\n\n分类影响谁看到它。","One message can be read two ways.\n\nIts label affects who sees it.");
+ const point=bi("广告没说谁能改标签。\n\n如果只能由主管改，前台能纠正的情况就少了。","The ad is silent on who can change labels.\n\nA supervisor-only rule would limit corrections by reception staff.");
+ const task=bi("整理访客留言","Sort visitor messages"),unknown=bi("原文未写明","Not specified");
+ const question=bi("谁能改标签？","Who can change labels?");
+ const wire={
+  headline:task,role:bi("投诉转给专员。","Complaints go to a specialist."),conditions:[],competenceWords:[],
+  terms:[{term:"分类",quote,meaning:task,alternative:unknown,question}],
+  workMap:{object:bi("留言","Messages"),tools:unknown,partners:bi("专员","Specialist"),authority:unknown,quotes:[quote]},
+  duties:[{quote,task,object:task,action:task,purpose:task,scenario:task,output:task,check:task}],
+  competencies:[],materials:[],practice:[],
+  followUps:[{question,quote,answerA:bi("前台","Reception"),answerB:bi("主管","Supervisor"),difference:bi("纠正速度不同。","Corrections can take longer.")}],
+  lens:{conceptId:"classification",quotes:[quote],summary:bi("分类影响去向。","Labels affect routing."),reading,openPoint:point}
+ };
+ const unpack=lens=>resultSchema.parse({...unpackReading({...wire,lens},quote,[],false),analysisVersion:"work-language-v13"});
+ const errors=result=>deepEvidenceErrors(result,quote,true,true,true);
+ const show=result=>{
+  const a={...fixture(),raw_text:quote,result};
+  for(const lang of ["zh","en"]){
+   const first=lang==="zh"?"一种读法":"One interpretation",second=lang==="zh"?"还缺哪条信息":"What the ad leaves open";
+   assert.deepEqual(lensSections(a,lang),{reading:reading[lang],limit:point[lang]});
+   const blocks=readingBlocks(a,lang),start=blocks.findIndex(b=>b.text===first);
+   assert.deepEqual(blocks.slice(start,start+4).map(b=>[b.kind,b.text]),[
+    ["subheading",first],["body",reading[lang]],["subheading",second],["body",point[lang]]
+   ]);
+   for(const view of [section(render(a,lang)),readingMarkdown(a,lang)]){
+    assert(view.includes(reading[lang])&&view.includes(point[lang]));
+    assert(view.indexOf(first)>=0&&view.indexOf(first)<view.indexOf(reading[lang]));
+    assert(view.indexOf(reading[lang])<view.indexOf(second)&&view.indexOf(second)<view.indexOf(point[lang]));
+   }
+  }
+ };
+ const clean=unpack(wire.lens);
+ assert.deepEqual(errors(clean),[]);
+ show(JSON.parse(JSON.stringify(clean)));
+ assert.equal(unpack(null).depth.sociologyOpenPointAt,undefined);
+ // Unstructured v13 long lists, earlier readings, and stale offsets from edits
+ // all keep their full prose. Paragraph breaks alone have no analytical meaning.
+ for(const version of [undefined,"work-language-v12","work-language-v13","edited"]){
+  const a={...fixture(),raw_text:quote,result:structuredClone(clean)};
+  if(version==="edited")a.result.sociology.zh="新增说明。"+a.result.sociology.zh;
+  else {a.result.analysisVersion=version;delete a.result.depth.sociologyOpenPointAt;}
+  const prose=a.result.sociology.zh;
+  assert.deepEqual(lensSections(a,"zh"),{reading:prose,limit:""});
+  for(const view of [section(render(a)),readingMarkdown(a,"zh")]){
+   assert(view.includes(prose)&&!view.includes("还缺哪条信息"));
+  }
+ }
+ for(const keys of [["reading"],["openPoint"],["reading","openPoint"]]){
+  const lens=structuredClone(wire.lens);
+  for(const key of keys)lens[key].en=key==="reading"?"这句解读待译":"信息缺口尚未翻译";
+  const result=unpack(lens),before=structuredClone(result);
+  const plan=planEnglishRepair(result,errors(result),null);
+  assert(plan,`No English repair for ${keys.join(", ")}`);
+  assert.deepEqual(plan.targets.map(t=>t.path),keys.map(key=>"lens."+key+".en"));
+  for(const [i,key] of keys.entries())assert.equal(plan.targets[i].zh,wire.lens[key].zh);
+  assert.equal(applyEnglishRepair(plan,{translations:[{path:"sociology.en",en:"Ambiguous replacement"}]}),undefined);
+  const patch={translations:keys.map(key=>({path:"lens."+key+".en",en:wire.lens[key].en})).reverse()};
+  const repaired=applyEnglishRepair(plan,patch);
+  assert.deepEqual(result,before);
+  assert.deepEqual(resultSchema.parse(repaired),clean);
+  assert.deepEqual(errors(repaired),[]);
+  show(repaired);
+ }
+}
+console.log(JSON.stringify({explicit_lens_boundaries:true,multiline_screen_and_exports:true,independent_english_lens_repairs:true}));

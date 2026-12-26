@@ -1,4 +1,4 @@
-import type {Bi,DutyBreakdown,ReadingPreparation} from "./observatory-types";
+import type {Bi,DutyBreakdown,QuestionTest,ReadingPreparation} from "./observatory-types";
 
 // These are practice suggestions. They may extend a hypothetical exercise,
 // never the employer's conditions, its quotes, the user's saved text or an
@@ -9,12 +9,70 @@ const more=(b:Bi,zh:string,en:string):Bi=>({
   en:b.en.trimEnd().replace(/([^.!?])$/,"$1.")+" "+en
 });
 
+// Only extend a task whose supporting passage occurs in the JD. A second
+// practice sheet lets the reader change one condition without turning a
+// proposed test case into an extra qualification or a workplace procedure.
+const alertThreshold=(q:string)=>q.match(/同一接口在\s*[1-9]\d{0,2}\s*分钟内累计失败\s*([1-9]\d?)\s*次[，,][^，,。；;\n]{0,18}(?:发出?告警|报警)/);
+const alertExceptions=/(?:不|无|免|禁|取消|延迟|暂缓|推迟|暂停|抑制|等到|待)[^，,。；;\n]{0,12}(?:告警|报警)|(?:告警|报警).{0,10}(?:延迟|等待|冷却|静默)|禁止|不再|无需|不适用|已废止|旧规则/;
+
+export function windowFollowUp(test:QuestionTest,raw:string):QuestionTest{
+  // Window choice affects which events count together. It does not imply
+  // a grace period once the threshold has been reached.
+  if(!raw.includes(test.quote)||!alertThreshold(test.quote)||alertExceptions.test(raw))return test;
+  const answers=test.answerA.zh+" "+test.answerB.zh;
+  if(!/滚动/.test(answers)||!/固定/.test(answers)
+    ||!/等(?:到)?下一(?:段|期|个周期)/.test(test.difference.zh)
+    ||!/\bwait\b.{0,24}\bnext\b/i.test(test.difference.en)||hasQuote(test.difference))return test;
+  return {...test,difference:{
+    zh:"如果几次失败刚好跨过分段线，固定分段会从头计数。滚动窗口会把仍在时限内的失败算在一起，次数够了就要发告警。",
+    en:"A fixed count resets at the boundary. A rolling window still counts earlier failures within the time limit. If those failures bring the total to the threshold, send the alert."
+  }};
+}
+
+function comparisonSheet(lines:string[],raw:string,activity:string):Bi|undefined{
+  for(const q of lines){
+    const failures=Number(alertThreshold(q)?.[1]);
+    if(failures>=2&&failures<=12&&!alertExceptions.test(raw)
+      && !/重试|去重|每次尝试|不同请求|同一请求|请求(?:号|编号|标识|ID)|不计|只计|按请求|retr(?:y|ies)|request ID/i.test(raw+"\n"+activity)){
+      return {
+        zh:`为同一接口模拟 ${failures} 行失败日志，时间都写在同一分钟内。只有最后两行的请求号相同。按尝试次数算有 ${failures} 次，按请求号算有 ${failures-1} 次。哪种算法会触发告警？拿这份日志问清重试怎么算。`,
+        en:`Make up ${failures} failed attempts on one endpoint in the same minute. Only the last two share a request ID. You have ${failures} attempts and ${failures-1} distinct request IDs. Which count triggers the alert? Use the log to ask how retries count.`
+      };
+    }
+
+    if(/bug reports?|缺陷报告|故障报告/i.test(q)&&/\bdigest\b|\bsummary\b|摘要|简报/i.test(q)
+      && /(?:do not|must not|never) contact customers directly|(?:不得|禁止|不能)直接联系客户/i.test(raw)
+      && !/漏掉|漏收|漏报|遗漏|漏登|omitted|left out|missing report|missing from|摘要页码/i.test(activity)
+      && !/无需(?:收集|汇总)|停止收集|do not (?:collect|summarize)|only (?:collect|forward)/i.test(raw)){
+      return {
+        zh:"一条严重故障没出现在摘要里。给练习表加一列，填上每条报告对应的摘要页码。拿原报告核对，这条故障是收件时漏登了，还是写摘要时漏掉了？不能直接联系客户，缺的复现步骤可以找谁核实？",
+        en:"A serious bug is missing from your digest. Add a page number for each report on your practice sheet. Check the original reports against the sheet. Was the bug missing from the list, or did it drop out when you edited the digest? Who could clarify the steps to reproduce it without contacting the customer directly?"
+      };
+    }
+
+    const limit=q.match(/(?:凭证|单据|材料)齐全且(?:维修费|费用|金额)低于\s*([1-9]\d{0,6})\s*元[，,][^，,。；;\n]{0,10}(?<!不)可直接确认[，,]其他情况交[^，,。；;\n]{1,12}复核/);
+    if(limit&&Number(limit[1])>1&&!/例外|除外|另有|特殊情况|以下规则不适用|作废|已取消|无需复核|不得直接|旧规则|新规则|废止|不可直接|不能直接|未必可|禁止|不适用|不再|不允许/.test(raw)
+      && !/(?:缺|少|漏).{0,8}(?:凭证|材料|单据)|(?:凭证|材料|单据).{0,4}(?:缺|不全|不齐)|missing (?:proof|evidence|receipts?|documents?)|incomplete (?:paperwork|documents?)/i.test(activity)){
+      const cost=Number(limit[1])-1;
+      return {
+        zh:`另做两张练习单，金额都写 ${cost} 元。第一张附齐凭证，第二张少一份。哪张可以直接确认，哪张要送复核？在每张单子上圈出决定你怎么处理的那条信息。`,
+        en:`Make two sample claims for ${cost} yuan each. Give one a complete set of documents and leave one document out of the other. Which can you confirm yourself? Which needs review? Circle the detail that decides each case.`
+      };
+    }
+  }
+}
+
 export function practiceMaterials(p:ReadingPreparation,tasks:DutyBreakdown[],raw:string):Bi[]{
   const list=p.materials;
   if(!list.length||list.some(m=>!m.zh.trim()||!m.en.trim()))return list;
   const lines=tasks.map(t=>t.quote).filter(q=>q&&raw.includes(q));
   const activity=[...list,...tasks.flatMap(t=>t.scenario?[t.scenario.text]:[]),...p.practice.flatMap(v=>[v.question,v.approach])].map(b=>b.zh+" "+b.en).join("\n");
   const extend=(i:number,zh:string,en:string)=>list.map((v,j)=>j===i?more(v,zh,en):v);
+
+  if(list.length===1){
+    const sheet=comparisonSheet(lines,raw,activity);
+    if(sheet)return [...list,sheet];
+  }
 
   const restrictions=raw+"\n"+list.map(m=>m.zh+" "+m.en).join("\n");
 

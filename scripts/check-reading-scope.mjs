@@ -24,6 +24,48 @@ export function checkReadingScope({local,bi,fixture,render}){
   };
   const shown=a=>readingView(a,"zh").analysis.result;
   const {practiceScenario,practiceMaterials}=local("lib/reading-practice.ts");
+  // Compare the screen and both export languages. Change the input numbers,
+  // remove the supporting quote, and try an explicit exception to each rule.
+  {
+    const prepare=raw=>{
+      const a=sample(raw);
+      a.result.depth.preparation.materials=[bi("准备一张练习表。","Prepare a practice sheet.")];
+      return a;
+    };
+    const unchanged=a=>assert.deepEqual(shown(a).depth.preparation.materials,a.result.depth.preparation.materials);
+    const rule="若同一接口在7分钟内累计失败6次，向维护人员发出告警。";
+    const a=prepare(rule);
+    a.result.questions=[bi("滚动还是固定分段？","Rolling or fixed periods?")];
+    const test={questionIndex:0,quote:rule,answerA:bi("滚动窗口","Rolling"),answerB:bi("固定分段","Fixed"),
+      difference:bi("决定是否等下一段再数。","Whether to wait for the next period.")};
+    a.result.depth.questionTests=[test];
+    both(a,"zh",["6 行失败日志","按请求号算有 5 次","次数够了就要发告警"],["等下一段"]);
+    both(a,"en",["6 failed attempts","5 distinct request IDs","A fixed count resets"],["wait for the next"]);
+    for(const extra of ["重试也计数。","失败按请求号去重。","延迟告警。"])unchanged(prepare(rule+extra));
+    for(const invalid of ["连续失败6次","累计失败1次","累计失败99次"])unchanged(prepare(rule.replace("累计失败6次",invalid)));
+    const stale=structuredClone(a);
+    stale.raw_text="仅核对接口状态。";
+    unchanged(stale);
+    assert.deepEqual(shown(stale).depth.questionTests,[test]);
+    for(const rev of [{revision:2},{status:"published"},{engine:"rules"}])unchanged({...a,...rev});
+    const brief="Prepare a weekly summary of bug reports.";
+    const noContact=brief+" Never contact customers directly.";
+    both(prepare(noContact),"zh",["摘要页码","收件时漏登","不能直接联系客户"]);
+    both(prepare(noContact),"en",["page number","without contacting the customer directly"]);
+    unchanged(prepare(brief));
+    unchanged(prepare(noContact.replace("bug reports","staffing changes")));
+    const claim="材料齐全且金额低于280元，专员可直接确认，其他情况交主管复核。";
+    both(prepare(claim),"zh",["279 元","少一份"]);
+    both(prepare(claim),"en",["279 yuan","leave one document out"]);
+    for(const invalid of ["低于或等于","不高于","高于"])unchanged(prepare(claim.replace("低于",invalid)));
+    unchanged(prepare(claim.replace("可直接","不可直接")));
+    unchanged(prepare(claim+"特殊情况另行通知。"));
+    const ready=prepare(claim);
+    ready.result.depth.preparation.materials=[bi("试一笔材料不全的。","Try incomplete paperwork.")];
+    unchanged(ready);
+    const once=shown(prepare(claim));
+    unchanged({...prepare(claim),result:once});
+  }
   const exercise=(quote,text)=>({quote,scenario:{kind:"hypothetical",text}});
   const contacts=exercise("自主拓客，登记续费日期。",bi("参照公开行业名录登记到期日。","Use a public directory to list renewal dates."));
   const hint=practiceScenario(contacts,contacts.quote);

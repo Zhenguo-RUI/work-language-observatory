@@ -1,7 +1,7 @@
 import type {Analysis, Bi, CompetenceWord, DutyBreakdown, ReadingPreparation, TermReading} from "./observatory-types";
 import {lensSections} from "./reading-sections";
 import {renewalCopy} from "./renewal-copy";
-import {practiceMaterials,practiceScenario} from "./reading-practice";
+import {practiceMaterials,practiceScenario,windowFollowUp} from "./reading-practice";
 
 // Read-only presentation of model readings. Never patch saved results, quoted
 // material, source translations, audit records, or the inputs to a second pass.
@@ -278,7 +278,8 @@ export function readingView(stored:Analysis,lang:"zh"|"en"){
     materials:practiceMaterials(d.preparation,tasks,raw),
     practice:d.preparation.practice.map(p=>practiceView(p,raw,byBatch))
   }:d.preparation;
-  const result={...r,conditions:scheduleView(raw,r.conditions),terms,...(competenceWords?{competenceWords}:{}),depth:{...d,deliverables:tasks,...(preparation?{preparation}:{})}};
+  const questionTests=d.questionTests?.map(test=>windowFollowUp(test,raw));
+  const result={...r,conditions:scheduleView(raw,r.conditions),terms,...(competenceWords?{competenceWords}:{}),depth:{...d,deliverables:tasks,...(questionTests?{questionTests}:{}),...(preparation?{preparation}:{})}};
   // "May confirm directly" specifies who decides, not how fast a case closes.
   // Prefer the existing scope summary over a claim of immediate resolution.
   const summary=d.sociologySummary;

@@ -1,6 +1,7 @@
 import {planReplyRepair,applyReplyRepair,replyPayload,type ReplyRepair} from "./jd-reply-repair";
 import {domainNote} from "./analysis-domain";
 import {onlyConditions,scopeInstructions,sourceSections} from "./jd-source";
+import {pruneUnsupportedLens} from "./jd-lens";
 import {unpackReading} from "./jd-wire";
 import {jobInstructions,FLAT_LAYOUT} from "./jd-instructions";
 import {MAX_DUTY_GROUPS,currentReadingErrors,extractAdvertisedCompetenceTerms,extractNumberedDuties} from "./current-reading-contract";
@@ -133,6 +134,7 @@ export async function runModelReading(options:ReadingRequest):Promise<{result:An
    previousFinalJson=text.slice(0,100000);continue;
   }
   const result=parsed.data;
+  pruneUnsupportedLens(result,options.raw);
   // Only the flat reader supplies two independently validated lens fields.
   if(!flat&&result.depth)delete result.depth.sociologyOpenPointAt;
   repair=[...new Set([...evidenceErrors(result,options.raw),...deepEvidenceErrors(result,options.raw,true,true,true),...currentReadingErrors(result,options.raw)])];

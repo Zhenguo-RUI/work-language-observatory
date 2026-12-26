@@ -263,6 +263,42 @@ assert(output.includes("上周日助理做了什么"));
   const value={...lens,conceptId,quotes:[source]};
   assert.deepEqual(unpackReading({duties:[],followUps:[],lens:value},source,[],false).sociology,blank);
  }
+ const {pruneUnsupportedLens}=load(out+"/jd-lens.js");
+ const filing="每天下午耐心核对客户发票金额，并将结果录入表格。";
+ const keep={
+   emotional_labor:["保持冷静，安抚投诉的乘客。","Calm anxious passengers before the trip."],
+   classification:["过期原料放到待处理区并告知店长。","符合条件的退款直接确认，其余交值班经理审核。","Classify each appeal and route urgent appeals to the review team."],
+   jurisdiction:["是否回退版本由值班工程师决定。","The researcher must approve any revision to the guide."],
+   boundary_objects:["运营与算法共用分类说明书，分别据此整理内容与训练模型。","Both teams share a checklist. Sales uses it for pricing and finance uses it for reconciliation."]
+ };
+ for(const [conceptId,kept] of Object.entries(keep)){
+  for(const line of kept){
+    const passed=unpack({...lens,conceptId,quotes:[line]},line);
+    assert.equal(passed.depth.sociologyConceptId,conceptId,line);
+    pruneUnsupportedLens(passed,line);
+    assert.equal(passed.depth.sociologyConceptId,conceptId,line);
+  }
+  for(const line of [filing,"Patiently check each invoice and record the total in a spreadsheet."]){
+    const failed=unpack({...lens,conceptId,quotes:[line]},line);
+    assert.equal(failed.depth.sociologyConceptId,null);
+    const legacy=unpack(lens);
+    legacy.depth.sociologyQuotes=[line];legacy.depth.sociologyConceptId=conceptId;
+    pruneUnsupportedLens(legacy,line);
+    assert.equal(legacy.depth.sociologyConceptId,null);
+    assert.deepEqual(legacy.sociology,blank);
+    assert.deepEqual(legacy.depth.sociologyQuotes,[]);
+    assert.deepEqual(legacy.depth.sociologySummary,blank);
+    assert(!("sociologyOpenPointAt" in legacy.depth));
+  }
+ }
+ for(const [conceptId,line] of [
+   ["classification","按物料类别排序，核对每份清单。"],
+   ["emotional_labor","微笑和耐心是加分项。"],
+   ["jurisdiction","协助财务主管准备报表。"],
+   ["boundary_objects","采购和财务共用同一份清单。"],
+   ["boundary_objects","两组分别整理发票和核对明细。"]]){
+   assert.equal(unpack({...lens,conceptId,quotes:[line]},line).depth.sociologyConceptId,null);
+ }
  const emotionalSource="安抚生气的旅客并解释延误。";
  assert.equal(unpack({...lens,conceptId:"emotional_labor",quotes:[emotionalSource]},emotionalSource).depth.sociologyConceptId,"emotional_labor");
  for(const invalid of [null,{...lens,openPoint:undefined},{...lens,openPoint:lens.summary},{...lens,openPoint:bi("如果所有留言都送专员，这个解释就不成立。","The interpretation would fail if all messages went to a specialist.")}]){

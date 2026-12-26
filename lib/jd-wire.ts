@@ -1,4 +1,5 @@
 import {sourceClauses} from "./jd-source";
+import {hasLensEvidence} from "./jd-lens";
 import {joinLens} from "./reading-sections";
 
 type RecordValue = Record<string,unknown>;
@@ -51,13 +52,7 @@ function supportedLens(v:unknown){
   if(!object(v)||!object(v.reading)||!object(v.openPoint)||!object(v.summary)
     ||!Array.isArray(v.quotes)||!v.quotes.length)return null;
   const {reading,openPoint,summary}=v;
-  const evidence=v.quotes.filter(q=>typeof q==="string").join(" ");
-  // Sorting a file does not show how a person or case is classified.
-  // A generic pressure-tolerance requirement says nothing about regulating
-  // emotional expression. Look at the cited passage, never the exercise.
-  if(v.conceptId==="classification"&&/排序|按.{0,10}(?:时间|日期|字母|编号).{0,5}(?:整理|归档)|\b(?:sort|file|order)\w* .{0,35}\b(?:date|number|time|alphabet)/i.test(evidence)
-    &&!/标准|等级|准入|门槛|分类|合格|分流|评分|评定|评级|划分|标注|分为|分成|达标|(?:criteria|classif|categories|eligib|qualif|rubric|escalat)/i.test(evidence))return null;
-  if(v.conceptId==="emotional_labor"&&!/安抚|情绪|安慰|疏导|微笑|劝解|平复|冷静|耐心|缓和|慰问|倾听|共情|reassur|de[- ]?escalat|sooth|calm|compos(?:ure|ed)|empath|patien(?:tly|ce)|emotional|smil(?:e|ing)/i.test(evidence))return null;
+  if(!hasLensEvidence(v.conceptId,v.quotes.filter(q=>typeof q==="string")))return null;
   const merged={zh:"",en:""},openPointAt={zh:0,en:0};
   for(const lang of ["zh","en"] as const){
     const point=openPoint[lang],claim=reading[lang];

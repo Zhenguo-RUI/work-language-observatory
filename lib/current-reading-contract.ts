@@ -4,7 +4,7 @@ import {decisionErrors} from "./jd-decisions";
 
 export const MAX_DUTY_GROUPS=8;
 // Server-owned generation provenance; saved readings without it remain valid.
-export const ANALYSIS_CONTRACT_REVISION="source-and-decision-v8" as const;
+export const ANALYSIS_CONTRACT_REVISION="source-and-decision-v9" as const;
 
 export {advertisedAbilities as extractAdvertisedCompetenceTerms,numberedDuties as extractNumberedDuties} from "./jd-source";
 import {advertisedAbilities as extractAdvertisedCompetenceTerms,numberedDuties as extractNumberedDuties,incidentalUse} from "./jd-source";

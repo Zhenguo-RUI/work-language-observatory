@@ -66,7 +66,7 @@ export function readingBlocks(stored:Analysis,lang:"zh"|"en"):ReadingBlock[]{
     for(const rule of rules){
      add("quote",rule.quote);
      if(lang==="en"&&/[\u3400-\u9fff]/.test(rule.quote)){
-      add("body",rule.action?.en);
+      if(rule.action?.en)add("body",`Example approach · ${rule.action.en}`);
       add("body",`How to check it · ${rule.check.en}`);
      }
     }

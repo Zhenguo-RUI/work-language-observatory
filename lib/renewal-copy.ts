@@ -5,8 +5,14 @@ import type {AnalysisResult,Bi} from "./observatory-types";
 const renewal=/即将到期的(?:企业)?客户[，、, ]?(?:并)?(?:了解|询问|确认|跟进|提醒|协助|办理|发送|沟通|洽谈)?(?:其|客户|对方)?(?:的|是否|及时)?续[费签约]/;
 const specific=/合同|合约|订阅|会员|资格|证件|保单|\b(?:contract|subscription|membership)s?\b/i;
 const quoted=/[“”「」『』"«»‘’`]|(?<!\w)'/;
+const noRenewal=/(?:不(?:能|可|再|得|支持|允许|提供|予)?|无法|禁止)续[期签费约]|\b(?:cannot|[a-z]+n't|not|no|never|without)(?: [\w-]+){0,3} renew|\bnon-?renew/i;
 
-function wording(en:string){
+function wording(zh:string,en:string){
+  if(!/到期/.test(zh)||specific.test(zh+en)||noRenewal.test(zh+en))return en;
+  if(!/客户|名单|续[费签约]/.test(zh)&&!/\bcounts? as nearing/i.test(en))return en;
+  // In "benefits for customers due to expire" the date may belong to
+  // the benefits. Don't guess which noun the modifier belongs to.
+  if(/\b(?:for|of) (?:[\w-]+ ){0,4}(?:customers?|clients?)(?: on the list)? (?:due to expire|nearing expir)/i.test(en))return en;
   return en
     .replace(/\b(How many (?:days|weeks|months)) (?:ahead of|before) (?:expiry|expiration) does a (customer|client) count as nearing (?:expiry|expiration)\b/gi,
       "$1 in advance is a $2's renewal date considered close")
@@ -17,18 +23,22 @@ function wording(en:string){
       (all,who)=>`${all.startsWith("E")?who[0].toUpperCase()+who.slice(1):who} whose renewal dates are approaching`)
     .replace(/\b((?:customers|clients)(?: on the list)?)(?: who are)? nearing (?:expiry|expiration)\b/gi,"$1 approaching their renewal dates")
     .replace(/\b((?:customers?|clients?)(?: on the list)?) due to expire\b/gi,"$1 due for renewal")
-    .replace(/\b((?:customers|clients)(?: on the list)?) expire\b/gi,"$1 come up for renewal");
+    // Only a direct subject can take this verb. A trailing prepositional
+    // phrase in "discounts for new customers expire" is not the subject.
+    .replace(/^(\s*(?!no\b)(?:(?:how many|[\w-]+) )?(?:(?:enterprise|business) )?(?:customers|clients)(?: on the list)?) expire\b/i,"$1 come up for renewal");
 }
 
 export function renewalCopy(result:AnalysisResult,raw:string):AnalysisResult{
   const d=result.depth;
-  if(!d||!renewal.test(raw)||specific.test(raw))return result;
+  if(!d||specific.test(raw)||!raw.split(/[。！？\n]/).some(s=>renewal.test(s)&&!noRenewal.test(s)))return result;
   let changed=false;
   function copy(x:Bi):Bi{
-    if(!/到期/.test(x.zh)||specific.test(x.zh)||quoted.test(x.en))return x;
+    if(!/到期/.test(x.zh)||quoted.test(x.en))return x;
     // An unquoted English question may ask about a quoted Chinese term.
     if(quoted.test(x.zh)&&!/^“即将到期”[^“”]+？$/.test(x.zh))return x;
-    const en=wording(x.en);
+    const sentences=x.zh.match(/[^。！？\n]+/g)||[];
+    let index=0;
+    const en=x.en.replace(/[^.!?\n]+/g,s=>wording(sentences[index++]||"",s));
     if(en===x.en)return x;
     changed=true;
     return {...x,en};

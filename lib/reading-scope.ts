@@ -6,7 +6,7 @@ import {renewalCopy} from "./renewal-copy";
 // material, source translations, audit records, or the inputs to a second pass.
 // Limit each clarification to the field whose own evidence supports it.
 
-const quoted=(x:Bi)=>/[“”「」『』"«»]/.test(x.zh+x.en);
+const quoted=(x:Bi)=>/[“”‘「」『』"«»]|(?:^|\s)'[^'\n]+'/.test(x.zh+" "+x.en);
 
 const offers = [
   {name:/调休|补休/, en:/\b(?:time off in lieu|comp(?:ensatory)? (?:time|leave)|TOIL)\b/i, ask:"Is time off in lieu available?"},
@@ -203,8 +203,20 @@ function restrictions(tasks:DutyBreakdown[],raw:string,authority:Bi){
   // alone are not evidence of a mix-up. Do not replace an unrelated decision.
   const actions=rows.map(t=>t.quote.match(/(?:不自行|不得(?:自行|擅自)|禁止(?:自行|擅自)|不可擅自)([^，。；、或和及]{2,8})/)?.[1]);
   if(actions.some(x=>!x)||new Set(actions).size!==rows.length)return [];
-  const merged=clauses.find(s=>/不(?:能|可|得)?(?:自行|擅自)/.test(s)&&actions.every(verb=>verb&&s.includes(verb)));
-  return merged&&clauses.every((s,i)=>rows[i].quote.includes(s.slice(0,2)))?rows:[];
+  // An authorization can be present alongside the restrictions. In that
+  // case the quotes alone cannot replace the complete account in either language.
+  if(/可以|可(?:直接|先|自行|独立|单独)|有权|获准|允许|授权|许可|\b(?:may|can|permitted|authori[sz]ed|allowed|right to)\b/i.test(authority.zh+" "+authority.en))return [];
+  const merged=clauses.some(s=>{
+    const list=s.match(/不(?:能|可|得)?(?:自行|擅自)([^，,。；;！!？?\n]+)/)?.[1];
+    if(!list||/时|若|则|不(?:得|能|可|自行)|禁止|才可/.test(list))return false;
+    const verbs=list.split(/、|或(?:者)?|和|及/).map(x=>x.trim());
+    return actions.every(verb=>verb&&verbs.includes(verb));
+  });
+  const clean=(s:string)=>s.replace(/[的已\s]/g,"");
+  return merged&&clauses.every((s,i)=>{
+    const trigger=s.match(/^([^，,；。\n]+)时/)?.[1];
+    return trigger&&clean(trigger).length>=2&&clean(rows[i].quote).includes(clean(trigger));
+  })?rows:[];
 }
 
 function clarifyTiming(text:string,summary:string){
@@ -212,10 +224,16 @@ function clarifyTiming(text:string,summary:string){
   // a claim need not negate an earlier statement about timing.
   return text.split(/(?<=[。！？!?\n])|(?<=\.)(?=\s)/u).map(part=>{
     const sentence=part.trim();
-    const clause=sentence.split(/[;；]/).find(s=>/当场有结果|\bimmediate results?\b/i.test(s));
-    if(!clause||/[?？“”「」『』"]/.test(sentence))return part;
-    if(/不(?!同)|未|并非|没有|没说|没写|无从|无依据|难以|能否|是否|\b(?:no|not|never|cannot|without|whether|unclear|unknown|unlikely|uncertain)\b|n['’]t\b/i.test(clause))return part;
-    return part.replace(sentence,()=>summary);
+    if(/[?？“”‘「」『』"«»]|(?:^|\s)'[^'\n]+'/.test(sentence))return part;
+    // Touch only a direct timing assertion in the first clause. Preserve
+    // independent limits, qualifications and evidence after a semicolon.
+    const [claim,...rest]=sentence.split(/[;；]/);
+    if(!/当场有结果|\bimmediate results?\b/i.test(claim)
+      ||!/决定(?:谁|哪些|哪一)|\bdetermines? (?:who|which)\b/i.test(claim))return part;
+    if(/不(?!同)|未|并非|没有|没说|没写|无从|无依据|难以|能否|是否|误读|错误|误解|假如|如果|可能|\b(?:no|not|never|cannot|without|whether|unclear|unknown|unlikely|uncertain|incorrect|mistake|wrong|if|might|could)\b|n['’]t\b/i.test(claim))return part;
+    const tail=rest.join(sentence.includes("；")?"；":";").trim();
+    const kept=tail?(sentence.includes("；")?"":" ")+tail.replace(/^[a-z]/,v=>v.toUpperCase()):"";
+    return part.replace(sentence,()=>summary+kept);
   }).join("");
 }
 

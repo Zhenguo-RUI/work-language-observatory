@@ -56,5 +56,25 @@ export function checkRenewalCopy({local,bi,fixture,render}){
   const stale=structuredClone(view);
   stale.depth.deliverables[0]={...t,quote:"无关的依据"};
   assert.equal(renewalCopy(stale,raw),stale);
+  const discount=bi("新客户的优惠周五到期，不可续期。","Discounts for new customers expire on Friday and cannot be renewed.");
+  const mixed="给即将到期的客户发送续签提醒。"+discount.zh;
+  const customer=bi("名单中七家客户下月到期，询问续费。","Seven customers on the list expire next month. Ask about renewal.");
+  const expected=bi(customer.zh,"Seven customers on the list come up for renewal next month. Ask about renewal.");
+  const conditions=[discount,customer,
+    bi("老客户的权益明天到期。","Benefits for existing customers expire tomorrow."),
+    bi("客户会籍将在五月到期。","Memberships of clients expire in May."),
+    bi("客户的合同明天到期。","Contracts for customers on the list expire tomorrow."),
+    bi("发给客户的链接即将到期。","Links for customers due to expire tomorrow must be replaced."),
+    bi("客户的确认链接今天到期。","The link for a customer expires today."),
+    bi("两家客户下月到期，不能续费。","Two clients expire next month and cannot renew."),
+    bi("两家客户下月到期。","Two clients expire next month and are not eligible for renewal."),
+    bi("两家客户下月到期。","Two clients expire next month and won't be able to renew."),
+    bi("到期的客户暂不可续签。","Notify expiring customers."),
+    bi("名单上没有本月到期的客户。","No customers on the list expire this month.")
+  ];
+  const result={...view,conditions,role:bi(mixed,"Notify expiring customers. "+discount.en)};
+  const fixed=renewalCopy(result,mixed);
+  assert.deepEqual(fixed.conditions,[discount,expected,...conditions.slice(2)]);
+  assert.deepEqual(fixed.role,bi(mixed,"Notify customers whose renewal dates are approaching. "+discount.en));
   console.log(JSON.stringify({renewalDates:true,unchangedSource:true,renewalScreenAndExport:true}));
 }

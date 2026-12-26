@@ -150,6 +150,22 @@ export function checkReadingScope({local,bi,fixture,render}){
   map.authority=bi("资料缺失时记录；退款时不能自行关单、改价。","Record the details. Do not close or reprice a refund.");
   both(independent,"zh",[first,second],["退款时不能自行关单、改价"]);
   both(independent,"en",[first,second],["Do not close or reprice a refund."]);
+  // Two restrictions with their own conditions do not form one banned
+  // list. A legitimate third permission must survive either punctuation.
+  for(const separator of ["，","；"]){
+    const full=structuredClone(independent);
+    const m=full.result.depth.workMap;
+    const extra="资料缺失时可自行催补。";
+    full.raw_text+="\n"+extra;m.quotes=[first,second,extra];
+    m.authority=bi("资料缺失可自行催补；退款时不得自行改价"+separator+"资料缺失时不得自行关单。",
+      "Staff may request missing documents. They may not change prices on refunds or close an incomplete case.");
+    both(full,"zh",[m.authority.zh]);
+    both(full,"en",[m.authority.en]);
+    m.authority=bi("资料缺失时记录；退款时不能自行关单、改价。","Staff may request missing documents.");
+    both(full,"en",[m.authority.en]);
+    m.authority=bi("资料缺失时记录；退款时不得自行改价，资料缺失时不得自行关单。","Record each case separately.");
+    both(full,"zh",[m.authority.zh]);
+  }
   const lens=sample("凭记录可直接确认补偿。");
   const summary=bi("有记录的补偿可自行确认。","Staff may confirm a documented claim.");
   const zh=joinLens("分类决定谁当场有结果。","谁来认定记录有效？");
@@ -176,7 +192,12 @@ export function checkReadingScope({local,bi,fixture,render}){
   verifyLens(bi("当场有结果的说法没有依据。","An immediate result is not guaranteed."));
   verifyLens(bi("可直接确认不足以证明当场有结果。","The wording does not imply an immediate result."));
   verifyLens(bi("分类决定哪些工单当场有结果，哪些要多等主管审核；金额或材料不满足就不能直接确认。",
-    "Classification determines who gets an immediate result."),summary);
+    "Classification determines who gets an immediate result."),bi(summary.zh+"金额或材料不满足就不能直接确认。",summary.en));
+  verifyLens(bi("将‘当场有结果’视为承诺是误读；其他申请须在两日内答复。",
+    "Treating ‘an immediate result’ as guaranteed is a mistake; other applications require a response within two days."));
+  verifyLens(bi("把分类决定谁当场有结果写进制度是误读。","It is a mistake to say classification determines who gets an immediate result."));
+  verifyLens(bi("分类决定谁当场有结果；其他申请须在两日内答复。","Classification determines who gets an immediate result; other applications require a response within two days."),
+    bi(summary.zh+"其他申请须在两日内答复。",summary.en+" Other applications require a response within two days."));
   verifyLens(bi("先检查材料。分类决定谁当场有结果。再记录分流原因。",
     "Check the evidence. Classification determines who gets an immediate result. Log the reason."),
     bi("先检查材料。"+summary.zh+"再记录分流原因。","Check the evidence. "+summary.en+" Log the reason."));

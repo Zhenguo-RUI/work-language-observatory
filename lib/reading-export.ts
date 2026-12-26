@@ -1,4 +1,4 @@
-import {dutyLabels,readingSections} from "./reading-sections";
+import {dutyLabels,groupedDuties,readingSections} from "./reading-sections";
 import {readingView} from "./reading-scope";
 import {displayTerm} from "./localization";
 import {sociologyReference} from "./sociology-references";
@@ -33,6 +33,11 @@ export function readingBlocks(stored:Analysis,lang:"zh"|"en"):ReadingBlock[]{
  if(r.depth){
   const d=r.depth;
   if(d.deliverables.length){add("heading",t("逐条拆解工作职责","The work, step by step"));
+   const grouped=groupedDuties(a,lang);
+   if(grouped.length){
+    add("subheading",t("职责合并与拆分说明","How source duties were grouped"));
+    for(const item of grouped){add("quote",item.quote);add("body",item.description);}
+   }
    for(const [index,x] of d.deliverables.entries()){
     add("subheading",`${index+1}. ${x.task[lang]}`);add("quote",x.quote);
     if(a.engine==="rules"&&d.dutyCoverage?.length)continue;

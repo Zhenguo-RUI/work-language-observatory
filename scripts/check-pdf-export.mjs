@@ -45,6 +45,22 @@ check("Copied amounts, percentages and English words keep the advertised text",(
  assert(words.includes(probe));
  assert(words.includes("每周至少4天，单笔不超过300元。"));
 });
+const grouped=structuredClone(analysis);
+grouped.engine="model";
+const duties=["对照退款申请核对金额。","超额须交主管审核。"];
+grouped.raw_text=duties.join("\n");
+grouped.result.depth.deliverables[0].quote=duties[0];
+grouped.result.depth.dutyCoverage=duties.map((quote,i)=>({quote,deliverableIndexes:[0],mergeReason:i?bi("两步都涉及退款。","Both steps concern refunds."):bi("","")}));
+for(const lang of ["zh","en"]){
+ const pdf=await PDFDocument.load(await generateReadingPdf(grouped,lang,{fontBytes}));
+ check(lang+" grouped assignments remain traceable on paper",()=>{
+  for(const words of [extractText(pdf),readingMarkdown(grouped,lang)]){
+   assert(words.includes(duties[1]));
+   assert(words.includes(grouped.result.depth.dutyCoverage[1].mergeReason[lang]));
+   assert.equal(words.split(lang==="zh"?"对应拆解第 1 项":"Reading item 1").length,3);
+  }
+ });
+}
 const long=structuredClone(analysis);long.raw_text=(raw+' '+ 'https://example.test/'+ 'longword'.repeat(40)+'\n').repeat(60)+'\n结尾验收标记 END-OF-LONG-JD';
 const longBytes=await generateReadingPdf(long,'zh',{fontBytes});writeFileSync(`${out}/reading.long.pdf`,longBytes);const longPdf=await PDFDocument.load(longBytes);
 check('long JDs and unbroken URLs paginate instead of clipping or truncation',()=>assert(longPdf.getPageCount()>8));

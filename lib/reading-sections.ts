@@ -65,6 +65,25 @@ export function lensSections(analysis:Analysis,lang:"zh"|"en"){
   return lensParts(analysis.result,lang);
 }
 
+// A long posting may group two source duties into one task. Keep the
+// other clause visible even when the reason appears on only one of them.
+export function groupedDuties({raw_text,result}:Analysis,lang:"zh"|"en"){
+  const tasks=result.depth?.deliverables||[];
+  const source=(result.depth?.dutyCoverage||[]).filter(d=>d.quote.trim()&&raw_text.includes(d.quote)
+    &&d.deliverableIndexes.length&&d.deliverableIndexes.every(i=>Number.isInteger(i)&&i>=0&&i<tasks.length));
+  const grouped=new Set<number>(),seen=new Set<number>();
+  for(const row of source)for(const i of row.deliverableIndexes){
+    if(seen.has(i)||row.deliverableIndexes.length>1||row.mergeReason[lang].trim())grouped.add(i);
+    seen.add(i);
+  }
+  return source.filter(row=>row.deliverableIndexes.some(i=>grouped.has(i))).map(row=>{
+    const indices=row.deliverableIndexes.map(i=>i+1).join(lang==="zh"?"、":", ");
+    const reason=row.mergeReason[lang].trim();
+    const label=lang==="zh"?`对应拆解第 ${indices} 项`:`Reading item${row.deliverableIndexes.length===1?"":"s"} ${indices}`;
+    return {quote:row.quote,description:reason?label+" · "+reason:label};
+  });
+}
+
 export function dutyLabels(analysis:Analysis,lang:"zh"|"en"){
   const t=(zh:string,en:string)=>lang==="zh"?zh:en;
   // A version tag alone cannot turn an older task/quote pair into a practice example.

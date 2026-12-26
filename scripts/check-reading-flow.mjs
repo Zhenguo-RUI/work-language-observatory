@@ -93,6 +93,27 @@ console.log(JSON.stringify({term_questions_and_quotes:true,draft_labelling:true,
 }
 console.log(JSON.stringify({lens_source_limit_and_reference:true,draft_preserves_decisions:true}));
 
+// Two source duties can be grouped for reading without pooling authority.
+{
+ const {readingBlocks}=local("lib/reading-export.ts");
+ const a=fixture(),q1="核对退款金额。",q2="超额退款须交主管审核。";
+ const reason=bi("两步都要核对退款。","Both steps involve checking refunds.");
+ a.raw_text=q1+"\n"+q2;
+ a.result.depth.deliverables[0].quote=q1;
+ a.result.depth.dutyCoverage=[q1,q2].map((quote,i)=>({quote,deliverableIndexes:[0],mergeReason:i?reason:bi("","")}));
+ a.result.depth.dutyCoverage.push({quote:"主管批准所有申请。",deliverableIndexes:[0],mergeReason:bi("不应显示","Do not show")});
+ for(const lang of ["zh","en"]){
+  const screen=render(a,lang).split('class="handoff-coverage"')[1].split("</details>")[0];
+  const paper=readingBlocks(a,lang).map(x=>x.text).join("\n").split(lang==="zh"?"职责合并与拆分说明":"How source duties were grouped")[1].split("\n1. ")[0];
+  for(const view of [screen,paper]){
+   assert(view.includes(q1)&&view.includes(q2)&&view.includes(reason[lang]));
+   assert(!view.includes("主管批准所有申请"));
+   assert.equal(view.split(lang==="zh"?"对应拆解第 1 项":"Reading item 1").length,3);
+  }
+ }
+}
+console.log(JSON.stringify({bilingual_grouping_and_restrictions:true}));
+
 // Saved rule drafts can follow an attempted generation. Their job on screen
 // and on paper is to show evidence, not to guess whether a call was made.
 {

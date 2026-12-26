@@ -3,7 +3,7 @@ import {useRef,useState,type ReactNode} from "react";
 import {ArrowRight,ArrowUpRight} from "lucide-react";
 import type {Analysis} from "@/lib/observatory-types";
 import {sourceSections,onlyConditions} from "@/lib/jd-source";
-import {dutyLabels,readingSections} from "@/lib/reading-sections";
+import {dutyLabels,groupedDuties,readingSections} from "@/lib/reading-sections";
 import {readingView} from "@/lib/reading-scope";
 import {dictionaryTerm} from "@/lib/competence-links";
 import {displayTerm} from "@/lib/localization";
@@ -29,6 +29,7 @@ export function HandoffReading({analysis:stored,lang,title,selectedQuote,onEvide
  const sectionId=sparse&&active==="work"?"overview":active;
  const keyQuestion=r.questions.find(question=>question[lang]?.trim())?.[lang];
  const conditions=!!r.conditions.length&&<div className="handoff-conditions" aria-label={t("工作条件","Advertised conditions")}>{r.conditions.map((condition,i)=><p key={i}>{condition[lang]}</p>)}</div>;
+ const grouped=groupedDuties(analysis,lang);
  const {attached,standalone,mapQuotes,priority,draftDuties,showReading,displayConditions,limits}=readingSections(analysis);
  const duty=dutyLabels(analysis,lang);
  const hasSociology=showReading&&Boolean(r.sociology[lang].trim()),concept=sociologyReference(depth?.sociologyConceptId);
@@ -91,7 +92,7 @@ export function HandoffReading({analysis:stored,lang,title,selectedQuote,onEvide
   <div className="handoff-main">
    {!!tasks.length&&<details className="handoff-chain handoff-outputs handoff-module"><summary>{t("工作概览","At a glance")}</summary><ul>{tasks.map((task,i)=><li key={i}><span title={task.task[lang]}>{task.task[lang]}</span></li>)}</ul></details>}
    {!sparse&&<section id="work" className="handoff-section"><div className="section-row"><h2>{t("逐条拆解工作职责","The work, step by step")}</h2><span className="t-mono">{tasks.length||r.terms.length} {t("条","items")}</span></div>
-    {!!depth?.dutyCoverage?.some(item=>item.mergeReason[lang].trim())&&<details className="handoff-coverage"><summary>{t("职责合并与拆分说明","How source duties were grouped")}</summary>{depth.dutyCoverage.filter(item=>item.mergeReason[lang].trim()).map((item,i)=><div key={i}><button className="text-button" onClick={()=>showSource(item.quote)}>{item.quote}</button><p>{t("对应拆解第 ","Reading item(s) ")}{item.deliverableIndexes.map(n=>n+1).join("、")}：{item.mergeReason[lang]}</p></div>)}</details>}
+    {!!grouped.length&&<details className="handoff-coverage"><summary>{t("职责合并与拆分说明","How source duties were grouped")}</summary>{grouped.map((item,i)=><div key={i}><button className="text-button" onClick={()=>showSource(item.quote)}>{item.quote}</button><p>{item.description}</p></div>)}</details>}
     {tasks.length?tasks.map((task,i)=><article className="handoff-task" key={i}>
      <details className="handoff-task-body" open={defaultExpanded}><summary><h3><span className="handoff-task-number">{String(i+1).padStart(2,"0")}</span>{task.task[lang]}</h3><span className="task-expand-label">{t("查看拆解","Read this task")} <ArrowRight size={14}/></span></summary>
      <button className={`handoff-quote quote ${selectedQuote===task.quote?"selected":""}`} onClick={()=>showSource(task.quote)}><span>{markedQuote(task.quote)}</span><span className="t-mono">{sourceLabel(task.quote)} <ArrowUpRight size={13}/></span></button>

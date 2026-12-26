@@ -4,7 +4,7 @@ import {decisionErrors} from "./jd-decisions";
 
 export const MAX_DUTY_GROUPS=8;
 // Server-owned generation provenance; saved readings without it remain valid.
-export const ANALYSIS_CONTRACT_REVISION="source-and-decision-v7" as const;
+export const ANALYSIS_CONTRACT_REVISION="source-and-decision-v8" as const;
 
 export {advertisedAbilities as extractAdvertisedCompetenceTerms,numberedDuties as extractNumberedDuties} from "./jd-source";
 import {advertisedAbilities as extractAdvertisedCompetenceTerms,numberedDuties as extractNumberedDuties,incidentalUse} from "./jd-source";
@@ -17,6 +17,12 @@ const amount=/(?:\d[\d,.]*|[一二两三四五六七八九十百千万]+)\s*(?:�
 const perUnit=/按(?:实际)?(?:完成的?)?(?:出勤|到岗|天|月|日|小时|课|次|场|周|项目|件数?|单数?)|按整月|每(?:月|天|小时)固定|计薪|\b(?:(?:per|by) (?:completed )?(?:day|session|hour|class|project|piece|task)s?|flat monthly|days? (?:worked|attended))\b/i;
 const payday=/(?:交付|完工|验收|结项|交件)(?:之?后|了|时)(?:才|就|再)(?:可|可以|能)?(?:拿钱|收钱|付款|发钱|收款|有收入)|(?:等|待|要到|须到).{0,12}(?:完工|完成|交付|验收|结项).{0,6}(?:有收入|收款|发钱|拿到钱|付款|拿钱)|(?:项目|工作|任务|订单)(?:完成|完工|交付|验收|结束)后.{0,5}(?:才有收入|结清|付款|拿到钱|收款|发钱)|\b(?:paid|payment|income|money|paycheck|pay)\b.{0,22}\b(?:after|upon|once|until|when)\b.{0,32}\b(?:complet\w*|finish\w*|approv\w*|deliver\w*)\b|到账|当(?:天|日|周|月).{0,6}(?:拿|发|结清)|月底.{0,6}(?:领|拿|发|结)|发(?:薪|放)(?:日|时间)|(?:日结|周结)(?!算)|(?:pay|money|payment).{0,15}(?:arrives?|received|hits|credited)|paid (?:on|at the end of|the same) |payday/i;
 const unsure=/另(?:问|确认)|还得问|不能推|未说明|不代表|不等于|不能说明|不能确定|不意味着|未必|还需|无法判断|没(?:有)?写|不一定|并不|(?:does not|doesn['’]t|cannot|can't) (?:say|tell|mean|imply|infer|conclude|assume)|check (?:the (?:payment|pay)|when)|ask when|not specified|unconfirmed/i;
+const firstDay=/(?:上岗|入职|到岗)?第(?:一|1)天|首日|入职当天|\b(?:day (?:one|1)|first (?:working )?(?:day|shift))\b/i;
+function inventsStart(text:string){
+ return text.split(/(?<=[。！？;；])|(?<=[.!?])\s+/u).some(s=>firstDay.test(s)&&
+   /要求|必须|要你|须在|就(?:要|得|能|需|独立|直接)|\b(?:must|has to|have to|requires?|required|expected|need to)\b/i.test(s)&&
+   !/[?？]|未必|不一定|不等于|没写|没说|是否|不代表|不能推|还得问|并非|如果|未说明|\b(?:whether|not|if|may|might|could|doesn't|wouldn't|unclear)\b/i.test(s));
+}
 function followupErrors(result:AnalysisResult,raw:string){
  const errors:string[]=[];
  const undisclosed=raw.split(/[。；;\n]/).some(s=>payTerm.test(s)&&deferred.test(s));
@@ -29,6 +35,11 @@ function followupErrors(result:AnalysisResult,raw:string){
   const a=answerA.zh.trim(),b=answerB.zh.trim();
   const question=result.questions?.[pair.questionIndex];
   const path=`depth.questionTests[${i}]`;
+  // A possible assignment says nothing about how soon a newcomer works alone.
+  // A question or an alternative can explicitly introduce a start date.
+  if([difference?.zh,difference?.en].some(t=>t&&inventsStart(t))&&
+     ![raw,question?.zh,question?.en,a,b,answerA.en,answerB.en].some(t=>t&&firstDay.test(t)))
+    errors.push(`${path}.difference: compare the work itself. Neither the ad nor the replies specify a day-one obligation or a training schedule.`);
   if(question&&payTerm.test([question.zh,question.en,pair.quote].join(" "))){
    if(undisclosed){
     const message="do not supply a pay amount, rate or commission percentage. Ask how it is calculated or paid; keep the alternatives non-numeric.";

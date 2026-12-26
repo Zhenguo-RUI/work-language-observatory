@@ -1,4 +1,5 @@
 import type {AnalysisResult} from "./observatory-types";
+import {pairedActionConflict} from "./paired-actions";
 import {countConflicts} from "./jd-count-constraints";
 import {onlyConditions,scopeHints,taskOnlyQuote} from "./jd-source";
 
@@ -90,7 +91,7 @@ function oneAmountConflict(s:string,limit:Limit) {
 
 // Derive gates only from an explicit statement in this JD. These are narrow
 // contradiction checks, not a claim that matching words prove entailment.
-function checksFor(raw:string){
+function checksFor(raw:string,original:string){
  const checks:Check[]=[];
  function add(message:string,conflicts:Check["conflicts"]){checks.push({message,conflicts});}
  function forbid(trigger:RegExp,pattern:RegExp,message:string){
@@ -100,6 +101,15 @@ function checksFor(raw:string){
  // Check what the analysis says the employer has already supplied or agreed to.
  const {contactOnly,certificates,packaging}=scopeHints(raw);
  const describesJob=(path:string)=>!/questions\[|\.questionTests\[|\.practice\[|\.materials\[|\.scenario\.|\.example\./.test(path);
+ add("keep jointly required actions together. Do not turn AND into OR. Separate the conditions and retain who must be told",(s,path)=>
+   describesJob(path)&&pairedActionConflict(original,s));
+ // Reporting an access mismatch does not specify who may edit the list.
+ // Limit this check to categorical bans, never first-person precautions.
+ if(/(?:权限名单|访问权限|访问列表)[^。；;\n]{0,24}(?:不一致|不符|差异|错误)[^。；;\n]{0,18}(?:上报|报告|汇报)/.test(original)&&
+    !/(?:修改|更改|变更|调整|改动|编辑|改写|增删|改|维护|只读|不可写|仅限)[^。；;，,\n]{0,12}(?:权限|名单|访问列表)|(?:权限名单|访问权限|访问列表)[^。；;，,\n]{0,14}(?:维护|变更|改|只读|由[^。；;，,\n]{1,8}管理|锁定)|只负责上报|仅可上报|只能上报/.test(original))
+   add("the posting requires reporting the mismatch but does not say who can edit the access list. Do not claim a ban on editing it",(s,path)=>
+    describesJob(path)&&!/[?？]|(?:若|如果|假如|没写|未说明|未写|没有说|是否|不能推出|不能推断|不表示|并非|不代表|不意味)|\b(?:whether|if|unless|does not|doesn't|cannot infer)\b/i.test(s)&&
+    /(?:岗位|职位|职责|公司规定|公司明确|公司|单位|你|员工|助理|原文|广告|JD)(?:明确|规定|要求|中|里|写明|中规定|自己){0,2}(?:不允许|不能|禁止|无权|不得)(?:擅自|直接|自行|私自|随意)?(?:改动|修改|更改|变更|调整|改|编辑)(?:访问|账号|权限|这份|该|这张){0,2}(?:名单|权限|列表)|\b(?:this (?:role|position|job)|the (?:role|position|assistant|job)|you) (?:cannot|can't|must not|are not allowed to|is not allowed to|(?:has|have) no authority to) (?:directly |independently |personally )?(?:change|alter|revise|edit|modify|update) (?:the |this |an )?(?:access )?(?:list|permissions?|rights)\b/i.test(s));
  if(contactOnly)add("preserve consent to be contacted only. Do not assume agreement to participate or be interviewed",(s,path)=>
    describesJob(path)&&s.split(/[,，;；]/u).some(clause=>
     !/(?:如果|若|假如|再确认|是否|等到|须先|除非|尚未|未必|不等于|不意味|不代表|不说明|不能推|并非|还没|\b(?:if|once|whether|unless|hasn't|haven't|doesn't mean|does not mean)\b)/i.test(clause)&&
@@ -145,7 +155,7 @@ function checksFor(raw:string){
  }
  if(/周一(?:至|到|—|-)周四/.test(raw)&&!/周五/.test(raw))forbid(/./,/周五.{0,6}(?:必须|需|也要)(?:来|到|上班|出勤)|(?:attendance |work )?on fridays? (?:is |are )?(?:mandatory|required)/i,"do not extend the listed workweek");
  forbid(/(?:不|禁止|不得)(?:自行|擅自)?(?:调整|更改|修改)(?:系统)?(?:库存|存量|账面数)/,/(?:我|盘点员|本人|你|可|自行|直接|自己|擅自|有权)(?:可|能|会|来|把|以|先|自行|直接){0,4}(?:修改|调整|改掉|更新|更正)(?:系统(?:里|中|内|里的)?)?(?:库存|账面数)|(?:clerk|assistant|you|I|we) (?:(?:can|may|should|would|will|directly) ){0,3}(?:edit|chang|correct|updat|adjust)\w* (?:the )?(?:stock|inventory|system count)/i,"the assigned worker must not edit inventory");
- forbid(/(?:不|不能|不得)(?:自行)?(?:改|修改|改动).{0,21}(?:原件|原始文件|原始材料)/,/(?:自行|可|能|直接|擅自|自己|要|允许)(?:直接|以|自行){0,3}(?:改动|修改|更正|改写).{0,18}(?:原件|原始文件|原始材料)|\b(?:may|can|must|should|would|will) (?:personally |directly )?(?:alter|edit|change|correct) (?:the )?original (?:certificate|document|educational certificate|record)/i,"keep original documents intact");
+ forbid(/(?:不|不能|不得|不要|请勿|禁止)(?:自行)?(?:改|修改|改动).{0,21}(?:原件|原始文件|原始材料)/,/(?:自行|可|能|直接|擅自|自己|要|允许)(?:直接|以|自行){0,3}(?:改动|修改|更正|改写).{0,18}(?:原件|原始文件|原始材料)|\b(?:may|can|must|should|would|will) (?:personally |directly )?(?:alter|edit|change|correct) (?:the )?original (?:certificate|document|educational certificate|record)/i,"keep original documents intact");
  forbid(/不(?:得|可|能)?(?:自行|擅自)?(?:换品牌|替换|更换原料)|(?:不|禁止)自行.{0,14}替代|must not (?:substitute|change brands)/i,/(?:可|应该|须|要|能|会|直接|就|自行|自己|擅自)(?:以|自行|直接|先|自己){0,3}(?:更换|改用|替换|换|代替).{0,8}(?:原料|品牌|材料|牌子)|\b(?:may|can|should|would|must|will) (?:change|swap|substitute|switch) (?:the )?(?:ingredient|brand|material|product)/i,"do not authorize a substitution");
  forbid(/(?:remove|strip|redact).{0,72}(?:names?|contacts?).{0,65}before (?:upload|shar)|(?:去名|隐去姓名|匿名|脱敏).{0,10}(?:再|后)(?:上传|共享)/i,/(?:可|会|有权|能|允许|先)(?:把|将)?(?:未去名|带.{0,4}姓名|未经脱敏|未脱敏).{0,16}(?:上传|共享)|(?:可|会|有权|能|允许|先)(?:上传|共享).{0,12}(?:未去名|带.{0,4}姓名|未脱敏)|\b(?:may|can|should|will|must|would) (?:put|share|upload) .{0,21}(?:bearing names|with names|unredacted|identifiable|before (?:removing|redacting))\b/i,"remove identifying details before sharing the notes");
  if(/(?:单价|价格).{0,16}(?:报|上报)|report (?:any )?(?:price|pricing) (?:issues?|differences?)/i.test(raw)){
@@ -210,7 +220,7 @@ function prose(value:unknown,path:string,read:(text:string,path:string)=>void) {
 }
 
 export function decisionErrors(result:AnalysisResult,raw:string){
- const source=normalize(raw),checks=checksFor(source),forces=toolForces(raw),errors=new Set<string>();
+ const source=normalize(raw),checks=checksFor(source,raw),forces=toolForces(raw),errors=new Set<string>();
  const skills=result.depth?.preparation?.competencies||[];
  // In a conditions-only reading there is no separate section for entry
  // requirements. A waiver can decide whether someone applies.

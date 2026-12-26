@@ -157,6 +157,42 @@ assert.equal(payIssues(bi("日薪85元","CNY 85 per day."),fixed,bi("确认排�
 assert.match(payIssues(attendance,fixed,bi("核对账单。"),feeRaw,bi("每天给500元吗？"))[0],/^questions\[0\]/);
 assert.equal(payIssues(attendance,fixed,bi("按天算不代表当天发钱。")).length,0);
 
+{
+ const {planReplyRepair}=load(out+"/jd-reply-repair.js");
+ const followUp=(difference,answerB=bi("自己维护账号。","I maintain the account."),question=bi("我会分到哪些工作？","What would I do?"))=>{
+  const pair={questionIndex:0,quote:"具体任务面谈。",answerA:bi("整理清单。","Sort the list."),answerB,difference};
+  return {questions:[question],competenceWords:[],depth:{dutyCoverage:[],questionTests:[pair]}};
+ };
+ const raw="招编辑，具体任务面谈。";
+ const unsupported=bi("后者要求你从第一天就能自己发布。","The latter requires publishing judgment from day one.");
+ for(const diff of [bi(unsupported.zh),bi("需要自己发布。",unsupported.en)]){
+  const r=followUp(diff),issues=currentReadingErrors(r,raw);
+  assert.equal(issues.length,1);
+  assert.match(issues[0],/^depth\.questionTests\[0\]\.difference:/);
+  assert.equal(planReplyRepair(r,issues,null).kind,"followup");
+ }
+ assert.deepEqual(currentReadingErrors(followUp(unsupported),raw+"到岗第一天须自己发布。"),[]);
+ assert.deepEqual(currentReadingErrors(followUp(unsupported,bi("第一天要自己发布。")),raw),[]);
+ assert.deepEqual(currentReadingErrors(followUp(unsupported,undefined,bi("入职首日做什么？")),raw),[]);
+ assert.deepEqual(currentReadingErrors(followUp(bi("是否第一天就要发布还得问。","You may need to ask whether you're expected to publish on day one.")),raw),[]);
+}
+{
+ const raw="如有损坏或过期，放到隔离区并通知主管，不自行报废或送出。\n如有短缺则先报告。";
+ const role=bi("遇到异常，先报告或放到待处理区，不能自行报废。","If anything is wrong, report it or move it to the pending area instead of scrapping it.");
+ const errors=decisionErrors({role},raw);
+ assert.deepEqual(errors.map(e=>e.split(":")[0]),["role.zh","role.en"]);
+ assert.deepEqual(decisionErrors({role:bi("损坏或过期时隔离并报告。短缺时报告。","Isolate and report damage or expiry. Report shortages."),depth:{deliverables:[{scenario:{text:role}}]}},raw),[]);
+ const audit="核对档案，不修改任何原始材料。\n发现权限名单与实际访问权限不一致时上报。";
+ const ban=bi("岗位不能自行改名单或权限。","The role cannot revise the list or permissions.");
+ assert.equal(decisionErrors({terms:[{alternative:ban}]},audit).length,2);
+ assert.deepEqual(decisionErrors({terms:[{alternative:ban}]},audit+"禁止更改名单和权限。"),[]);
+ assert.deepEqual(decisionErrors({role:bi("我会先上报，不自行修改权限。","I would report it and leave access unchanged.")},audit),[]);
+ assert.deepEqual(decisionErrors({role:bi("只凭这句不能推断岗位无权修改权限。","It does not say whether you can edit the list.")},audit),[]);
+ assert.deepEqual(decisionErrors({role:bi("谁能改名单没写，发现不一致要上报。","It doesn't say who can edit the list. Report a mismatch.")},audit),[]);
+ const noEdit="不要改动档案原件。";
+ assert.equal(decisionErrors({role:bi("你可以直接修改档案原件。")},noEdit).length,1);
+ assert.deepEqual(decisionErrors({role:bi("不能直接修改档案原件。")},noEdit),[]);
+}
 const duplicate=bi("报名时请完整说明每周能到岗的日期。出勤时间已经写明，后面重复的这一整段不应在每个备选答案中反复出现。");
 assert(currentReadingErrors({competenceWords:[],depth:{questionTests:[{answerA:duplicate,answerB:duplicate}],dutyCoverage:[]}},"工作时间周一到周五").some(s=>s.includes("repeated wording")));
 {

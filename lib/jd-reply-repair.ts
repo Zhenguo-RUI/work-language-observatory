@@ -32,7 +32,7 @@ const practice=`Rewrite only the practice interview reply. Return a flat object 
 If the decision depends on a run of consecutive events, say at which event you would act and how a break affects the count. For a cumulative threshold, state the counting period. Preserve all other duties.
 Begin the English answer with “I would”. Convey precisely the same decision in one or two English sentences.`;
 const followup=`Rewrite only the two possible replies and the practical difference to the applicant. Return answerA, answerB and difference, each with zh and en. Both replies must be possible under the stated conditions. Give only what differs.
-中文用两种简短回答，分别不超过18字。都不能改变已知条件。不填原文没有的工资数字或提成比例。不从计价方式推断什么时候发钱。区别写一个具体影响，不能只把两个回答再念一遍。英文也须保留同一判断。`;
+中文用两种简短回答，分别不超过18字。都不能改变已知条件。不填原文没有的工资数字或提成比例。不从计价方式推断什么时候发钱。区别只写两种回答能看出的影响，不添加入职首日要求或培训时长。英文也须保留同一判断。`;
 const biSchema={type:"object",additionalProperties:false,required:["zh","en"],properties:{zh:{type:"string"},en:{type:"string"}}};
 const alternativesSchema={type:"object",additionalProperties:false,required:["answerA","answerB","difference"],properties:{answerA:biSchema,answerB:biSchema,difference:biSchema}};
 export function replyPayload(plan:ReplyRepair,jd:string,errors:string[]){

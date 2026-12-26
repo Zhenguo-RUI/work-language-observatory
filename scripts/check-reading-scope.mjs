@@ -23,6 +23,50 @@ export function checkReadingScope({local,bi,fixture,render}){
     assert.deepEqual(a,before);
   };
   const shown=a=>readingView(a,"zh").analysis.result;
+  const {practiceScenario,practiceMaterials}=local("lib/reading-practice.ts");
+  const exercise=(quote,text)=>({quote,scenario:{kind:"hypothetical",text}});
+  const contacts=exercise("自主拓客，登记续费日期。",bi("参照公开行业名录登记到期日。","Use a public directory to list renewal dates."));
+  const hint=practiceScenario(contacts,contacts.quote);
+  assert.match(hint.text.zh,/哪份记录/);
+  assert.match(hint.text.en,/confirm/);
+  assert.doesNotMatch(hint.text.zh,/留空/);
+  assert.equal(practiceScenario(contacts,contacts.quote+"日期缺失填待补，禁止留空。"),contacts.scenario);
+  assert.equal(practiceScenario(contacts,"员工不得自行开发。"),contacts.scenario);
+  const logs=exercise("日志按版本分开放，找出重复错误。",bi("两条相同错误分属两个版本；先按版本分开，再在各版本内标记。","Two identical errors span two versions; sort them separately by version, then flag repeats within each version."));
+  assert.match(practiceScenario(logs,logs.quote).text.en,/Add the same error/);
+  for(const condition of ["同一版本内相同报错出现三次才标记为重复。","跨版本也算。","达到阈值才能标记。"]){
+    assert.deepEqual(practiceScenario(logs,logs.quote+condition),logs.scenario);
+  }
+  const twoSheets={materials:[bi("两张报表数量不同，找出差异。","Find differences between two sheets.")],practice:[]};
+  const clicks="识别重复点击，核对两张报表的点击数量，记录未查清的差异。";
+  assert.equal(practiceMaterials(twoSheets,[{quote:clicks}],clicks),twoSheets.materials);
+  const inventory="库存数量有差异，交仓库复点。登记未查清的差异。";
+  const harder=practiceMaterials(twoSheets,[{quote:inventory}],inventory);
+  assert.match(harder[0].zh,/三个数/);
+  assert.match(harder[0].en,/three figures/);
+  assert.equal(practiceMaterials(twoSheets,[exercise(inventory,bi("复点有五件，列出三个数。","Keep the three counts."))],inventory),twoSheets.materials);
+  const labels={materials:[bi("用表格给反馈分类，统计每组有几条。","Count requests in a spreadsheet."),bi("用卡片给需求分组，统计每组有几条。","Count requests on cards.")],practice:[]};
+  const classify="按功能分类用户反馈，写成周报。";
+  assert.match(practiceMaterials(labels,[{quote:classify}],classify)[1].zh,/来源编号/);
+  const grouped=exercise(classify,bi("分别报出这两个功能的数量。","List those two features and their counts."));
+  const mixed=exercise(classify,bi("同一条反馈涉及两个功能。","A single response concerns two features."));
+  assert.match(practiceMaterials(labels,[grouped],classify)[1].en,/same source ID/);
+  assert.equal(practiceMaterials(labels,[mixed],classify),labels.materials);
+  assert.equal(practiceMaterials(labels,[{quote:classify}],classify+"每条只能选一个功能。"),labels.materials);
+  assert.equal(practiceMaterials(labels,[{quote:classify}],"卖场接待顾客。"),labels.materials);
+  const run=sample("回看日志，同一种错误连续出现四次时通知值班员。");
+  const text=bi("出现四次时通知；夹入其他错误时如何计数原文未写。","Notify at four; the ad does not say how to count when another error appears in between.");
+  const item=run.result.depth.deliverables[0];item.action=text;
+  const prompt=bi("如何看同一批次？","Which entries form a batch?");
+  run.result.terms=[{term:"连续",quote:run.raw_text,meaning:bi("连续四次","Four in a row"),alternative:text,question:prompt}];
+  both(run,"zh",["出现四次时通知","从一次算起","打断连续计数",prompt.zh],["计数原文未写"]);
+  both(run,"en",["Notify at four","start at one","breaks the run",prompt.en],["does not say how to count"]);
+  for(const detail of ["同一类错误单独计数。","忽略后台报错。","另有累计条件。","其他错误不打断连续。"]){
+    const asIs=shown({...run,raw_text:run.raw_text+detail});
+    assert.deepEqual(asIs.depth.deliverables[0].action,text);
+    assert.deepEqual(asIs.terms[0].alternative,text);
+  }
+
   const contact=sample("需具备主动性，联系未答复的客户，记录时间。");
   contact.result.competenceWords=[{term:"主动性",quote:"需具备主动性，联系未答复的客户，记录时间。",
     evidenceQuotes:["联系未答复的客户"],question:bi(""),

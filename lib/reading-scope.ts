@@ -1,6 +1,7 @@
 import type {Analysis, Bi, CompetenceWord, DutyBreakdown, ReadingPreparation, TermReading} from "./observatory-types";
 import {lensSections} from "./reading-sections";
 import {renewalCopy} from "./renewal-copy";
+import {practiceMaterials,practiceScenario} from "./reading-practice";
 
 // Read-only presentation of model readings. Never patch saved results, quoted
 // material, source translations, audit records, or the inputs to a second pass.
@@ -77,6 +78,22 @@ function followUp(word:CompetenceWord,raw:string):CompetenceWord{
   return {...basic,meaning:{zh,en},question:ask};
 }
 
+// Decide what counts as the same ordered series before counting a run.
+// A different error in that series breaks it. Filtering, exemptions and
+// cumulative counts are different policies, so leave those texts intact.
+function singleSeries(quote:string,raw:string){
+  return /同(?:一个|一|种|一种)(?:报错|错误|故障)连续(?:出现|发生)?[两二三四五六七八九十\d]+次/.test(quote)
+    && !/累计|累积|不(?:要求|必|用|计|限|按|再|连续)|无须|无需|忽略|例外|排除|除外|筛选|过滤|跳过|跨版本|合并|穿插|间隔|中断|重置|重新计数|不影响|不打断|计数范围|(?:分别|单独)(?:统计|计数|计算)|\b(?:except|ignore|reset|cumulative|filter)\b/i.test(raw);
+}
+function sequenceNote(value:Bi,field:"task"|"term"):Bi{
+  if(quoted(value))return value;
+  const zh=value.zh.replace(/[；;](?:夹入|中间夹入)(?:其他|别的)(?:报错|错误|故障)时?如何计数原文(?:未写|没写|未说明)(?:，不自行补规则)?。?$/,
+    field==="task"?"。同一组里要是出现了另一种报错，下次再见到原来的报错，就从一次算起。":"。在同一组记录里，中间出现另一种报错就会打断连续计数。");
+  const en=value.en.replace(/; the (?:text|ad|posting) does not say how to count when another (?:error|fault) (?:interrupts the sequence|appears in between)(?:, so no extra rule is assumed)?\.?$/i,
+    field==="task"?". If a different error intervenes in that group, start at one the next time the original error appears.":". A different error in the same group breaks the run.");
+  return zh!==value.zh&&en!==value.en?{zh,en}:value;
+}
+
 function termView(term:TermReading,raw:string){
   if(!term.quote||!raw.includes(term.quote))return term;
   let alternative=term.alternative;
@@ -88,7 +105,16 @@ function termView(term:TermReading,raw:string){
     && !/抽查|抽检|跳过|未检|漏检|复检|批次不同/.test(alternative.zh)){
     alternative={zh:"按检查顺序看，中间有一次合格，前后的不合格记录就不算连续。",en:"A passing check between two failures breaks the sequence of failed checks."};
   }
-  return {...term,alternative,question:offerQuestion(term.quote,term.question)};
+  let question=offerQuestion(term.quote,term.question);
+  if(singleSeries(term.quote,raw)){
+    const note=sequenceNote(alternative,"term");
+    if(note!==alternative&&!quoted(question)&&/(?:夹|插).{0,6}(?:别的|其他)(?:报错|错误).{0,12}连续计数.{0,10}重新开始/.test(question.zh)
+      && /\banother error\b.*\bconsecutive count restart\b/i.test(question.en)&&/日志/.test(raw)){
+      question={zh:"看连续报错时，哪些日志要放在一起按时间排？",en:"Which log entries belong in the same sequence when checking for consecutive errors?"};
+    }
+    alternative=note;
+  }
+  return {...term,alternative,question};
 }
 
 const days=["一","二","三","四","五","六","日"];
@@ -137,7 +163,9 @@ function markScope(s:Bi):Bi{
 
 function viewTask(t:DutyBreakdown,raw:string,byBatch:boolean):DutyBreakdown{
   if(!t.quote||!raw.includes(t.quote))return t;
-  let {task,output,check,scenario}=t;
+  let {task,output,check}=t;
+  let scenario=practiceScenario(t,raw);
+  const action=t.action&&singleSeries(t.quote,raw)?sequenceNote(t.action,"task"):t.action;
   if(/到期|expir/i.test(t.quote)&&/续[费签约]|renew/i.test(raw)&&/客户|\b(?:customer|client)/i.test(t.quote)){
     // An employment contract in the benefits section tells us nothing
     // about the object that is being renewed by a customer.
@@ -162,7 +190,7 @@ function viewTask(t:DutyBreakdown,raw:string,byBatch:boolean):DutyBreakdown{
     };
   }
   if(byBatch&&batchRule.test(t.quote))check=markScope(check);
-  return {...t,task,output,check,...(scenario?{scenario}:{})};
+  return {...t,task,output,check,...(action?{action}:{}),...(scenario?{scenario}:{})};
 }
 const batchRule=/(?:标记|标注|标明|标出)(?:所?有)?受影响的?批次|\b(?:mark|label|tag) (?:the )?affected batch\b/i;
 const negatedBatch=/(?:不[得能可用必]?|没有?|无需|无须|禁止|严禁|别|取消)(?:再|只|仅|自行|另外|单独|擅自|手动){0,3}(?:标记|标注|标明|标出)[^，。；\n]{0,8}批次|\b(?:not|never|avoid|without|don't|cannot)\b.{0,20}\b(?:mark|tag|label)/i;
@@ -247,6 +275,7 @@ export function readingView(stored:Analysis,lang:"zh"|"en"){
   const competenceWords=r.competenceWords?.map(w=>followUp(w,raw));
   const preparation=d.preparation?{...d.preparation,
     competencies:d.preparation.competencies.map(item=>statedSkill(item,raw,competenceWords)),
+    materials:practiceMaterials(d.preparation,tasks,raw),
     practice:d.preparation.practice.map(p=>practiceView(p,raw,byBatch))
   }:d.preparation;
   const result={...r,conditions:scheduleView(raw,r.conditions),terms,...(competenceWords?{competenceWords}:{}),depth:{...d,deliverables:tasks,...(preparation?{preparation}:{})}};

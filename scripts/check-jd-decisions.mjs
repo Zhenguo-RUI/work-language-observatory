@@ -158,6 +158,54 @@ for(const [raw,zh,en,okZh,okEn] of cases){
 }
 // No made-up wage for an explicitly deferred fee. A fee per class or
 // per day should not become a claim about the date of the bank transfer.
+{
+ const {presumesBenefit}=load(out+"/jd-followup.js");
+ const unknown="加班后能否调休面议。";
+ const when=bi("调休怎么安排？","How is time off in lieu arranged?");
+ assert(presumesBenefit(unknown,when));
+ assert(presumesBenefit("是否提供年终奖还没定。",bi("年终奖发多少？")));
+ assert(presumesBenefit("We have not decided whether to offer comp time.",bi("休息办法呢？","When can we take comp time?")));
+ assert(!presumesBenefit("有调休，具体日期面议。",when));
+ assert(!presumesBenefit("加班可调休，能否调休到下个月面议。",when));
+ assert(!presumesBenefit("You receive a bonus. We will decide whether to pay the bonus in April or May.",bi("哪月发？","When is the bonus paid?")));
+ assert(presumesBenefit(unknown,bi("如果加班，调休怎么安排？","If I work late, how is comp time arranged?")));
+ assert(presumesBenefit(unknown,bi("加班可以调休吗？","Is time off in lieu available?"),{answerA:bi("本月内"),answerB:bi("次月内")}));
+ assert(presumesBenefit("能否补休面议。",bi("看规定。","If I work weekends, when can I take comp time?")));
+ assert(!presumesBenefit(unknown,bi("调休若获批，哪天能休？","When can I take time off in lieu if approved?")));
+ assert(!presumesBenefit("有调休，是否能转正未定。",when));
+ assert(!presumesBenefit(unknown,bi("若可以调休，怎么安排？","When can I take time off in lieu if approved?"),{answerA:bi("当月"),answerB:bi("次月")}));
+ assert(!scopeInstructions("Tag the support tickets with user feedback."));
+ assert.match(scopeInstructions("Mark the affected batch."),/标记范围/);
+ assert(!presumesBenefit(unknown,bi("若可以调休，什么时候能用？","If offered, when can I take time off in lieu?")));
+ assert(!presumesBenefit(unknown,bi("我能调休吗？","Can I take time off in lieu?")));
+ assert(!presumesBenefit("周末需到岗，是否提供奖金面议。",bi("周末要来几次？","How many weekend shifts are there?")));
+ // The two arrays can be in different orders. A repair may edit precisely
+ // one associated trio of answers and, only on a stem error, its question.
+ const {planReplyRepair,applyReplyRepair,replyPayload}=load(out+"/jd-reply-repair.js");
+ const replies={answerA:bi("可以补休。","Yes."),answerB:bi("没有补休。","No."),difference:bi("要看本周是否还能腾出一天。","Check your availability for the rest of the week.")};
+ const q2=bi("周末几点到？","What time do I start on weekends?");
+ const next={question:bi("加班后能调休吗？","Is time off in lieu available?"),...replies};
+ const result={questions:[when,q2],competenceWords:[],depth:{dutyCoverage:[],questionTests:[
+  {questionIndex:1,quote:"周末到岗。",answerA:bi("早上。"),answerB:bi("下午。"),difference:bi("上午有没有空。")},
+  {questionIndex:0,quote:unknown,...replies}
+ ]}};
+ const issues=currentReadingErrors(result,"周末到岗。"+unknown);
+ assert.equal(issues.length,1);assert.match(issues[0],/^questions\[0\]:/);
+ const p=planReplyRepair(result,[...issues,"depth.questionTests[1].difference: repeat"],{test:1});
+ assert.equal(p.kind,"question");assert.equal(p.index,1);
+ assert.deepEqual(p.companyBrief,{test:1});
+ assert.equal(replyPayload(p,unknown,issues).input.quote,unknown);
+ assert.equal(planReplyRepair(result,[...issues,"depth.questionTests[0].difference: repeat"],null),undefined);
+ assert.equal(planReplyRepair(result,["questions[7]: missing"],null),undefined);
+ const duplicate=structuredClone(result);duplicate.depth.questionTests[0].questionIndex=0;
+ assert.equal(planReplyRepair(duplicate,issues,null),undefined);
+ for(const v of [{...next,quote:"新引文"},replies,{...next,question:{zh:"仅中文"}},{...next,questionIndex:1}])
+  assert.equal(applyReplyRepair(p,v),undefined);
+ const resolved=applyReplyRepair(p,next);
+ assert.deepEqual(resolved,{...result,questions:[next.question,q2]});
+ assert.deepEqual(currentReadingErrors(resolved,"周末到岗。"+unknown),[]);
+ assert.deepEqual(result.questions,[when,q2]);
+}
 const feeQuestion=bi("报酬按小时还是按次算？","How is pay calculated?");
 const feeRaw="兼职领队，带队往返。报酬面谈。";
 function payIssues(answerA,answerB,difference,raw=feeRaw,question=feeQuestion){
@@ -171,6 +219,34 @@ assert.equal(payIssues(bi("按小时","£22 per hour"),fixed,bi("要算通勤成
 assert.equal(payIssues(attendance,fixed,bi("前一种当周就能拿到，后一种月底拿。")).length,1);
 assert.equal(payIssues(attendance,fixed,bi("会影响发放时间。","You get paid at the end of the month.")).length,1);
 assert.equal(payIssues(attendance,fixed,bi("什么时候到账还得问。")).length,0);
+function policyIssues(source,question,a,b,difference){
+ const pair={quote:source,questionIndex:0,answerA:bi(a),answerB:bi(b),difference};
+ return currentReadingErrors({competenceWords:[],questions:[bi(question)],depth:{dutyCoverage:[],questionTests:[pair]}},source);
+}
+{
+ const marked=(diff,source="标记有瑕疵的批次。",a="按当日工单")=>policyIssues(source,"按什么标记？",a,"按生产线",diff);
+ assert.match(marked(bi("按工单就要隔离整批产品。"))[0],/^depth\.questionTests\[0\]\.difference/);
+ assert.match(marked(bi("查相应的工单。","You must hold the entire shipment."))[0],/isolate/);
+ assert.deepEqual(marked(bi("能核对哪些生产记录，是否隔离要另问。","Ask whether to hold the entire shipment.")),[]);
+ assert.deepEqual(marked(bi("需要隔离同一单产品。"),"标记并隔离该批次。"),[]);
+ assert.deepEqual(marked(bi("需要隔离同一单产品。"),undefined,"按工单标记并隔离"),[]);
+ assert.deepEqual(marked(bi("需要核对的批次不同。","The difference is how many records to check.")),[]);
+ assert.match(marked(bi("如果按工单标记，就必须隔离整批产品。","If you mark by work order, you must isolate the batch."))[0],/isolate/);
+ assert.deepEqual(marked(bi("只涉及标记范围，不涉及隔离。","Neither answer requires you to isolate a batch.")),[]);
+ assert.deepEqual(marked(bi("如果还需要隔离，得问问由谁来做。","If stock needs to be isolated, ask who handles it.")),[]);
+ const pay=(diff,a="按完成的项目")=>policyIssues(feeRaw,feeQuestion.zh,a,"按实际到岗天数",diff);
+ assert.match(pay(bi("两者缺勤时结法不同。"))[0],/absence/);
+ assert.match(pay(bi("按项目算。","An absence changes how much you get paid."))[0],/absence/);
+ assert.deepEqual(pay(bi("前一种缺勤要扣钱。"),"月薪固定，缺勤扣钱"),[]);
+ assert.deepEqual(pay(bi("缺勤怎么扣还要另问。","Ask whether an absence affects pay.")),[]);
+ assert.deepEqual(pay(bi("按天算先数到岗日，按项目算先确认有几个项目。")),[]);
+ const commission=(diff,raw="另有业务提成。")=>policyIssues(raw,"提成怎么算？","按签约额","按实际回款额",diff);
+ assert.match(commission(bi("这影响何时能确认提成。"))[0],/commission/);
+ assert.match(commission(bi("原文没说。","This changes when commission is paid."))[0],/commission/);
+ assert.deepEqual(commission(bi("一笔签了约却没回款的单子，只有前一种能算。")),[]);
+ assert.deepEqual(commission(bi("提成发放时间另问。","Ask when commission is paid.")),[]);
+ assert.deepEqual(commission(bi("两种提成确认时间不同。"),"业务提成确认时间按签约或回款时间定。"),[]);
+}
 const project=bi("按完成的项目结算。","Per completed project.");
 assert.equal(payIssues(project,attendance,bi("要等项目完成后才有收入。")).length,1);
 assert.equal(payIssues(project,attendance,bi("报酬取决于完成的项目数。","You are paid only after a project is completed.")).length,1);
@@ -230,6 +306,13 @@ assert(currentReadingErrors({competenceWords:[],depth:{questionTests:[{answerA:d
  const onDuty="招聘编辑实习生\n每周四发布校园公告，未经主任批准不得发布。\n每周到岗三天。";
  assert.equal(onlyConditions(onDuty),false);
  const reception="工作内容：\n1. 登记访客。\n周末进门须经保安批准后才可放行。\n2. 收回证件。\n周末将余下证件交接给晚班。\n薪资按日结算。";
+ const numbered="职责：\n1. 预备工具。\n2. 记录当班用量。";
+ const offer="有设备操作培训，接受无经验；能适应轮班。";
+ assert.deepEqual(numberedDuties(numbered+"\n"+offer),["预备工具。","记录当班用量。"]);
+ for(const tail of ["有设备操作培训，记录培训结果。","有设备操作培训。\nRecord the results.","有设备操作培训；主管确认后才可放行。","有设备操作培训时负责登记。","周末核对出库单。","Schedule: report outstanding orders."])
+  assert.equal(numberedDuties(numbered+"\n"+tail).at(-1),"记录当班用量。\n"+tail);
+ assert.match(scopeInstructions("服务即将到期，联系客户谈续约。"),/subscription expires/);
+ assert(!scopeInstructions("产品到期后下架。"));
  assert.deepEqual(numberedDuties(reception),["登记访客。\n周末进门须经保安批准后才可放行。","收回证件。\n周末将余下证件交接给晚班。"]);
  assert.deepEqual(numberedDuties("Responsibilities:\n1. Gather customer requirements.\n2. Prepare a report.\nRequirements: Degree."),["Gather customer requirements.","Prepare a report."]);
  assert.deepEqual(numberedDuties("1. 记录发货数量。\n2. 清点物品。\n排班另议。会用扫码工具者优先。"),["记录发货数量。","清点物品。"]);

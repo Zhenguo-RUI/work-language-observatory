@@ -1,10 +1,11 @@
 import type {AnalysisResult} from "./observatory-types";
 
+import {extraPolicy,presumesBenefit} from "./jd-followup";
 import {decisionErrors} from "./jd-decisions";
 
 export const MAX_DUTY_GROUPS=8;
 // Server-owned generation provenance; saved readings without it remain valid.
-export const ANALYSIS_CONTRACT_REVISION="source-and-decision-v10" as const;
+export const ANALYSIS_CONTRACT_REVISION="source-and-decision-v11" as const;
 
 export {advertisedAbilities as extractAdvertisedCompetenceTerms,numberedDuties as extractNumberedDuties} from "./jd-source";
 import {advertisedAbilities as extractAdvertisedCompetenceTerms,numberedDuties as extractNumberedDuties,incidentalUse} from "./jd-source";
@@ -25,6 +26,9 @@ function inventsStart(text:string){
 }
 function followupErrors(result:AnalysisResult,raw:string){
  const errors:string[]=[];
+ for(const [i,q] of (result.questions||[]).entries()){
+  if(!q.zh.trim()||!q.en.trim())errors.push(`questions[${i}]: supply the same question in both languages.`);
+ }
  const undisclosed=raw.split(/[。；;\n]/).some(s=>payTerm.test(s)&&deferred.test(s));
  const key=(s:string)=>s.replace(/[\s,]/g,"").replace(/\.(?!\d)/g,"").replace(/^[£$¥￥€]|rmb|cny|usd|gbp|元|人民币|英镑|美元|yuan|dollars?|pounds?/gi,"");
  const quotedAmounts=new Set((raw.match(amount)||[]).map(key));
@@ -35,6 +39,12 @@ function followupErrors(result:AnalysisResult,raw:string){
   const a=answerA.zh.trim(),b=answerB.zh.trim();
   const question=result.questions?.[pair.questionIndex];
   const path=`depth.questionTests[${i}]`;
+  if(question){
+   if(presumesBenefit(raw,question,pair))
+    errors.push(`questions[${pair.questionIndex}]: first ask whether the benefit is available. Allow a yes and a no. Do not assume the employer has already agreed to it.`);
+   const issue=extraPolicy(raw,question,pair,perUnit);
+   if(issue)errors.push(`${path}.difference: ${issue}`);
+  }
   // A possible assignment says nothing about how soon a newcomer works alone.
   // A question or an alternative can explicitly introduce a start date.
   if([difference?.zh,difference?.en].some(t=>t&&inventsStart(t))&&

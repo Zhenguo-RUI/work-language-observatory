@@ -33,7 +33,7 @@ export function ruleDraft(raw:string,title:string,cs:CorpusEntry[]):AnalysisResu
    headline:bi("这份 JD 信息很少。","This posting gives few details."),
    role:bi("广告写了应聘或到岗条件，没写清每天具体做什么。","The posting describes conditions but leaves the day-to-day work open."),
    conditions:fragments.slice(0,8).map(s=>bi(s.slice(0,1500),s.slice(0,1500))),
-   questions:[bi("上一位同事上班第一天具体做了哪件事？","What was the first assignment for the last person in this role?"),bi("做完后，谁来检查，怎么判断做得好？","Who checks the work, and what do they look for?")],
+   questions:[bi("能举个例子，说说我上班时要做的第一件事吗？","Could you give me an example of a task I would start with?"),bi("做完后，谁来检查，怎么判断做得好？","Who checks the work, and what do they look for?")],
    terms:[],competenceWords:[],sociology:bi("",""),gaps:[],comparisons:[],
    depth:{protocol:"work-language-v2",basis:"rules",workMap:conditionsMap(raw),deliverables:[],dutyCoverage:[],example:null,sociologyQuotes:[]}
   };

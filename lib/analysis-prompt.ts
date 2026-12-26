@@ -1,4 +1,5 @@
 import {SOCIOLOGY_REFERENCES} from "./sociology-references";
+import {FOLLOW_UP_SCOPE} from "./jd-followup";
 import {ROLE_EVIDENCE} from "./jd-instructions";
 import {MAX_DUTY_GROUPS} from "./current-reading-contract";
 
@@ -70,6 +71,7 @@ depth.preparation.practice contains TWO concrete business questions. Each approa
 # Terms, follow-ups and work map
 terms: normally TWO useful expressions, fewer for sparse text; add only genuinely distinct ones (six maximum). Preserve terms verbatim and anchor each in a relevant duty quote where possible. terms[].meaning explains the local meaning in one sentence; terms[].alternative gives a plausible distinction or boundary, not a manufactured rival; terms[].question is a short clarification. Do not repeat entire duties or add routine warnings.
 questions: default ONE consequential employer question, none if unnecessary, at most THREE when distinct decisions justify them. depth.questionTests gives the corresponding zero-based questionIndex, exact quote, short possible answerA/answerB and difference. Describe how replies affect access, collaboration or how a duty is performed. Neither reply nor difference can cancel an explicit duty: limited access means asking how to collaborate on the advertised work, not recasting that work as absent. Keep explicit report recipients, responsibilities and review order fixed in both replies and their difference; vary only what the JD leaves unresolved. No testimony, prestige ranking, invented time share or career promise. Answers need not be exhaustive or mutually exclusive.
+${FOLLOW_UP_SCOPE}
 depth.workMap: short noun phrases for object/tools/partners/authority, plus exact quotes; no second task summary. In depth.workMap.partners list only explicitly named collaborators. Human labels, customer data or investee records are materials, not proof of contact with their producers. If a provider is unknown, say the material provider is unspecified; do not invent colleagues. conditions retains key pay, time, location and eligibility (up to eight). gaps is normally []; comparisons=[] unless supplied peer evidence supports an attributable quote and specific work difference.
 
 # Optional sociological reading

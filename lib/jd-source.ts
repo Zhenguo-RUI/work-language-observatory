@@ -1,3 +1,4 @@
+import {followUpHints} from "./jd-followup";
 /**
  * Source-side hints. Keep the original spelling, punctuation and ownership of
  * each clause. Hints are never a translation and never evidence of a policy.
@@ -44,7 +45,12 @@ export function numberedDuties(raw:string):string[]{
       const suffix=/\n[ \t]*(?:有.{0,12}培训|有.{0,12}经验|接受.{0,8}班|岗位写明|薪资|排班|工作地|学历|需要求职者|周末|上班时间|实习时间|福利|工作时间|要求|待遇|任职|资格|Schedule:|Pay:)/gi;
       for(const line of quote.matchAll(suffix)){
         const tail=quote.slice(line.index).trim();
-        const hasAction=sourceClauses(tail).some(s=>activity.test(s)&&!(/^(?:会用|能用|有|具备|熟悉|掌握|熟练|要求具备)/.test(s)&&qualification.test(s)));
+        // “有设备操作培训” describes training offered, not operating a device.
+        // Strip only that clause while testing for actions, never from a quote.
+        const hasAction=sourceClauses(tail).some(clause=>{
+          const s=clause.replace(/^有[^，,。；;！？!?\n]{0,12}培训(?:[，,。；;！？!?]|$)/u,"").trim();
+          return activity.test(s)&&!(/^(?:会用|能用|有|具备|熟悉|掌握|熟练|要求具备)/.test(s)&&qualification.test(s));
+        });
         if(authorizedAction.test(tail)||hasAction)continue;
         quote=quote.slice(0,line.index).trim();
         break;
@@ -170,6 +176,8 @@ export function scopeHints(raw:string){
 export function scopeInstructions(raw:string){
   const {contactOnly,certificates,packaging}=scopeHints(raw);
   return [
+    followUpHints(raw),
+    /到期|\bexpir\w*/i.test(raw)&&/续费|续约|续签|\brenew\w*/i.test(raw)&&"到期的是合同、服务或订阅。联系客户确认续费时，别把到期日写成已约定的续费日。英文也要区分 the subscription expires 和 the customer has agreed to renew。示例沿用原文时间。",
     contactOnly&&"同意被联系只涉及联系这一步。中英两栏都别写成已同意受访、参会或参加研究。保留两次决定的区别。",
     certificates&&"毕业证用 graduation certificate，学位证用 degree certificate。保留原文对两份材料的要求和连接词。",
     packaging&&"包装破损指外包装有问题。保留受损的对象，比如 goods with damaged packaging，不要写成货品本身损坏。"

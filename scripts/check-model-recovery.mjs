@@ -201,6 +201,67 @@ await check('repair only the two possible replies and their effect, preserving t
  });
  assert.equal(r.diagnostics[1].phase,'followup_repair');corePreserved(r.value.result);
 });
+{
+ const quote='加班能否调休面议。';
+ const job={raw:raw+quote};
+ const assumed=structuredClone(valid);
+ assumed.questions[0]={zh:'调休怎么安排？',en:'When can I take time off in lieu?'};
+ assumed.depth.questionTests[0].quote=quote;
+ const resolved={
+  question:{zh:'加班后能调休吗？',en:'Is time off in lieu available?'},
+  answerA:{zh:'可以。',en:'Yes.'},answerB:{zh:'没有。',en:'No.'},
+  difference:{zh:'你得看看加班后还能不能空出时间上课。',en:'Check if you could still make your classes after working extra hours.'}
+ };
+ await check('repair one presupposition with both replies, preserving the evidence and the rest of the reading',async()=>{
+  const r=await scenario(({index,input,body})=>{
+   if(index===0)return deep(assumed);
+   assert.deepEqual(input.question,assumed.questions[0]);
+   assert.equal(input.quote,quote);assert(!('previousFinalJson' in input));
+   assert.deepEqual(body.thinking,{type:'disabled'});
+   assert.equal(body.max_tokens,4000);
+   const schema=JSON.parse(body.messages[0].content.split('matching this JSON schema: ')[1]);
+   assert.deepEqual(schema.required,Object.keys(resolved));
+   assert(!('quote' in schema.properties));
+   return deep(resolved);
+  },job);
+  assert.equal(r.diagnostics[1].phase,'followup_repair');assert.equal(r.requests.length,2);
+  const expected=structuredClone(assumed);
+  const {question,...answers}=resolved;
+  expected.questions[0]=question;Object.assign(expected.depth.questionTests[0],answers);
+  assert.deepEqual(r.value.result.depth,expected.depth);
+  assert.deepEqual(r.value.result.questions,[question]);
+  assert.deepEqual(r.value.result.conditions,valid.conditions);
+ });
+ for(const [reason,patch]of [
+  ['same assumption',{...resolved,question:assumed.questions[0]}],
+  ['untrusted quote',{...resolved,quote:'another quote'}],
+  ['missing language',{...resolved,question:{zh:'可以调休吗？'}}],
+  ['mixed languages',{...resolved,question:{...resolved.question,en:'Can I get 调休?'}}],
+  ['unauthorised field',{...resolved,sociology:valid.sociology}]
+ ])await check('reject '+reason+' after one question repair',async()=>{
+  await assert.rejects(()=>scenario(({index})=>deep(index===0?assumed:patch),job),err=>
+   err.testRequests.length===2&&err.testDiagnostics[1].phase==='followup_repair'&&/invalid_after_one_repair/.test(err.message));
+ });
+}
+for(const [name,mutate,question] of [
+ ['missing question in English',x=>{x.questions[0].en='  ';},true],
+ ['missing question in Chinese',x=>{x.questions[0].zh='';},true],
+ ['missing English in reply',x=>{x.depth.questionTests[0].answerB.en='';},false],
+ ['missing Chinese in reply',x=>{x.depth.questionTests[0].answerA.zh='';},false],
+ ['empty question and untranslated reply',x=>{x.questions[0].en=' ';x.depth.questionTests[0].difference.en='核对';},true],
+ ['mixed languages and missing answer',x=>{x.questions[0].en='检查';x.depth.questionTests[0].answerA.zh='';},true]
+]){
+ await check('repair in one isolated call: '+name,async()=>{
+  const initial=structuredClone(valid);mutate(initial);
+  const r=await scenario(({index,input})=>{
+   if(!index)return deep(initial);
+   assert(!('previousFinalJson' in input));
+   return deep(question?{question:valid.questions[0],...replies}:replies);
+  });
+  assert.equal(r.diagnostics[1].phase,'followup_repair');
+  assert.equal(r.requests.length,2);corePreserved(r.value.result);
+ });
+}
 for(const [label,answer]of [
  ['untrusted quote',{...replies,quote:'provider supplied this'}],
  ['repeated reply',{...replies,answerB:replies.answerA}],

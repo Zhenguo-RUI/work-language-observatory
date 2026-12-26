@@ -89,6 +89,50 @@ function oneAmountConflict(s:string,limit:Limit) {
 }
 
 
+// Approving a discount and promising it to a customer are distinct acts.
+// Require an explicit order in a single source clause. An approval rule on
+// its own does not establish a blanket prohibition on customer commitments.
+function commitmentCheck(original:string):Check["conflicts"]|undefined {
+  const gate=original.split(/[。；;\n]|(?<=\.)\s+/u).map(normalize).find(clause=>
+    /(?:未[^,。]{0,12}(?:批准|同意|审批|授权|获批)|(?:批准|获批|审批|同意)前)[前以之, ]{0,4}(?:不能|不得|不可|禁止|不许).{0,12}(?:承诺|许诺)|(?:批准|获批|审批|同意)(?:通过)?(?:之|以)?后[, ]*才(?:可|能|允许).{0,12}(?:承诺|许诺)/u.test(clause)||
+    /\b(?:do not|must not|never|cannot|can't|no)\b.{0,25}\b(?:promis\w*|commitments?)\b.{0,48}\b(?:before|without|until)\b.{0,36}\b(?:approv\w*|sign[- ]off)\b/i.test(clause)||
+    /\b(?:approval|sign[- ]off|must approve)\b.{0,30}\bbefore\b.{0,28}\b(?:promis\w*|commitments?|committing)\b|\b(?:promis\w*|commitments?)\b.{0,36}\bonly after\b.{0,34}\bapprov\w*/i.test(clause));
+  if(!gate)return;
+  const above=/(?<!不)(?:超过|高于|大于|>|(?<!no )\b(?:more than|above|over|exceeding))\s*(?:¥|rmb|cny)?\s*(\d+(?:\.\d+)?)/i;
+  const cutoff=above.exec(gate)?.[1];
+  const money=/(?:¥|rmb|cny)\s*\d+(?:\.\d+)?|\d+(?:\.\d+)?\s*(?:元|块|yuan|rmb|cny)/gi;
+  const pending=/(?:未|没有|没|不必|不经|无须|无需|不用|不需要|不等)[^,。]{0,12}(?:批准|审批|同意|授权|获批).{0,20}$|(?:批准|获批|审批|同意)(?:之|以)?前.{0,20}$|\b(?:before|without|prior to)\b.{0,40}\b(?:approv\w*|sign[- ]off|consent)\b.{0,24}$/i;
+  const laterZh=/^.{0,16}(?:再|之后|随后|然后|事后|后(?=补批|报批|审批)).{0,14}(?:批准|审批|同意|报批|补批)|^.{0,14}(?:审批|批准).{0,8}(?:后补|再补)|^.{0,12}[, ](?:拿到|获得|取得).{0,10}批准后/u;
+  const laterEn=/^.{0,44}\b(?:before|without|prior to|then)\b.{0,40}\b(?:approv\w*|sign[- ]off|consent)\b|^.{0,42}\bfirst\b.{0,40}\b(?:approv\w*|sign[- ]off)\b.{0,28}\blater\b/i;
+  const declined=/拒绝|禁止|不(?:会|可|能|得|要|应|允许|向|作|做)|不$|避免|是否|能否|(?:顾客|客户|对方)(?:要求|希望|想让|请|让)|\b(?:not|no|never|cannot|can't|won't|wouldn't|don't|avoid|refus\w*|declin\w*|whether|asks? (?:me|you|us) to)\b/i;
+  const approved=/(?:批准|获批|同意|审批通过)(?:之|以)?后.{0,18}$|\b(?:after|once)\b.{0,42}\b(?:approv\w*|sign[- ]off)\b.{0,24}$/i;
+  return s=>{
+    if(/[?？]$/.test(s))return false;
+    for(const m of s.matchAll(/承诺|许诺|答应客户|\b(?:promis(?:e[sd]?|ing)|commit(?:s|ted|ting)? to|commitments?)\b/gi)){
+      const left=s.slice(0,m.index).split(/但|而是|\bbut\b/i).at(-1)!;
+      const right=s.slice(m.index!+m[0].length).split(/但|而是|\bbut\b/i)[0];
+      // A refusal or an approval already obtained is not a reversal.
+      const waived=/\bno approval is (?:needed|required) before\s*$/i.test(left);
+      if((!waived&&declined.test(left))||approved.test(left))continue;
+      if(/^(?:.{0,18}(?:是错误|是不对|不可取|不允许|不合规)|.{0,38}\b(?:(?:is|would be) wrong|is prohibited|is not allowed|must not|cannot)\b)/i.test(right))continue;
+      const bypass=waived||pending.test(left)||laterZh.test(right)||laterEn.test(right);
+      if(!cutoff){if(bypass)return true;continue;}
+      // Only an explicit "over N" gate exempts discounts up to and including N.
+      // Use the local amount, not a later case on the other side of a comma.
+      const object=right.split(/[,，]/u)[0];
+      const amount=[...left.matchAll(money)].at(-1)??[...object.matchAll(money)][0];
+      const over=above.test(left+" "+object);
+      if(!over&&(/(?:限额|额度|上限)(?:内|以下)|低于(?:限额|上限)|(?:within|below|under) (?:the )?(?:limit|threshold)/i.test(left+object)||
+        amount&&Number(amount[0].match(/\d+(?:\.\d+)?/)![0])<=Number(cutoff)))continue;
+      if(bypass)return true;
+      // "Promise directly after approval" still observes the gate.
+      const direct=/(?:直接|当场|自行)(?:向客户)?$|\bdirectly\s*$/i.test(left)||/\b(?:directly|on your own|on my own)\b/i.test(object);
+      if((over||amount)&&direct&&!/批|同意|授权|许可|允许|审批|点头|\b(?:approv\w*|sign[- ]off|consent|permission)\b/i.test(s))return true;
+    }
+    return false;
+  };
+}
+
 // Derive gates only from an explicit statement in this JD. These are narrow
 // contradiction checks, not a claim that matching words prove entailment.
 function checksFor(raw:string,original:string){
@@ -133,6 +177,8 @@ function checksFor(raw:string,original:string){
    "keep approval before the revised material is used");
  const limit=priceLimit(raw);
  if(limit)add(`the direct-action limit is ${limit.inclusive?"<=":"<"} ${limit.amount}. Preserve the other conditions too`,s=>amountConflict(s,limit));
+ const commitments=commitmentCheck(original);
+ if(commitments)add("obtain the required approval before promising anything to the customer. Do not promise first or bypass approval",commitments);
  if(/(?:公司|团队|平台)(?:负责)?提供.{0,4}(?:名单|线索)|(?:名单|线索)由(?:公司|团队|平台)提供/.test(raw)&&/无[须需]自行开发|不(?:要求|需要)自行开发/.test(raw)){
   forbid(/./,/(?:必须|须|需要|需|只能)(?:自己|自行|独立)(?:找|获|开|挖)|(?:公司|团队)不(?:给|提供)(?:客户)?(?:名单|线索)|\b(?:has to|must|needs? to) (?:find|source|develop|generate|prospect for) (?:their own |your own )?(?:leads?|customers?|prospects?)\b.{0,32}\b(?:without|independently|on (?:your|their) own)\b/i,"keep the supplied prospect list; do not require independent sourcing");
  }else if(/不提供.{0,5}(?:名单|线索)|需自行开发/.test(raw)){

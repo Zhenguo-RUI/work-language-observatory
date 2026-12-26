@@ -9,7 +9,7 @@ export type ReadingBlock={kind:"title"|"heading"|"subheading"|"body"|"quote"|"me
 export function readingBlocks(a:Analysis,lang:"zh"|"en"):ReadingBlock[]{
  const r=a.result,t=(zh:string,en:string)=>lang==="zh"?zh:en,translation=r.sourceTranslation;
  const blocks:ReadingBlock[]=[];
- const {attached,standalone,mapQuotes,priority,draftDuties,showReading}=readingSections(a),labels=dutyLabels(a,lang);
+ const {attached,standalone,mapQuotes,priority,draftDuties,showReading,displayConditions,limits}=readingSections(a),labels=dutyLabels(a,lang);
  const add=(kind:ReadingBlock["kind"],text:string|undefined)=>{if(text?.trim())blocks.push({kind,text:text.trim()});};
  add("title",lang==="en"&&translation?translation.titleEn:a.title);
  if(a.engine==="rules")add("meta",t("本页是原文核对草稿，完整分析尚未生成。","Source review draft. The full analysis is unavailable."));
@@ -92,9 +92,9 @@ export function readingBlocks(a:Analysis,lang:"zh"|"en"):ReadingBlock[]{
    }
   });
  }
- if(r.conditions.length){add("heading",t("工作条件","Advertised conditions"));for(const c of r.conditions){add("body",c[lang]);}}
+ if(displayConditions.length){add("heading",a.engine==="rules"?t("原文选段","From the posting"):t("工作条件","Advertised conditions"));for(const c of displayConditions){add("body",c[lang]);}}
  if(r.comparisons.length){add("heading",t("放在相近岗位旁边看","Read beside another role"));for(const c of r.comparisons){add("subheading",lang==="en"?(c.titleEn||c.title):c.title);add("body",c.reading[lang]);}}
- if(r.gaps.length){add("heading",t("解释范围","Scope"));for(const g of r.gaps)add("body",g[lang]);}
+ if(limits.length){add("heading",t("解释范围","Scope"));for(const g of limits)add("body",g[lang]);}
  if(translation){add("heading",t("附录：JD全文英文译文","Appendix: full English job description"));for(const p of translation.paragraphs)add("body",p.en);}
  add("heading",t("附录：JD完整原文","Appendix: complete original JD"));
  for(const p of a.raw_text.split(/\n\s*\n/u))add("body",p);

@@ -92,6 +92,37 @@ const cases=[
  ["公司不提供名单，需自行开发。","公司提供完整名单。","The company supplies all leads.","需要自己开发。","The company provides no list."],
  ["价格不符报采购经理，未经确认不得修改。","必须由采购经理批准。","The purchasing manager must approve changes.","采购经理收报告。谁确认价格还没写清。","The purchasing manager receives the report."],
 ];
+// A quote can be exact even when the interpretation reverses its approval order.
+const promises="单笔优惠不超过300元时可按已公布的优惠表处理；超过300元须先由商务负责人批准，未批准前不能向客户承诺。";
+const approval="For discounts over 475 yuan, do not promise the customer a discount before the manager approves it.";
+cases.push(
+ [promises,"单笔优惠超过300元也可以先向客户承诺，之后再报商务负责人批准。","For discounts over 300 yuan you may promise the customer first and obtain approval from the business lead later.","超过300元先请商务负责人批准，获批后再向客户承诺。","For discounts over 300 yuan, only make a commitment to the customer once the business lead has approved it."],
+ [promises,"未获批准也可以直接向客户承诺优惠。","I can promise the discount without prior approval.","未经同意，我不会先向客户承诺。","I would never promise the customer a discount without approval."],
+ [approval,"我会先承诺优惠，再找主管补批。","I would make a commitment to the customer before obtaining approval.","我会拒绝先承诺后报批的要求。","I would decline to promise a discount before the manager approves."],
+ [promises,"超过300元也可以当场向客户承诺。","You can directly promise a discount over 300 yuan.","超过300元先取得批准，再直接向客户承诺。","You can directly promise a discount over 300 yuan only after approval."],
+ [promises,"未批准前也能向客户承诺。","Without approval you may promise the customer a discount.","未获批准前我不向客户承诺。","I can promise a discount of 300 yuan without approval."],
+ [approval,"批准前就可以承诺这笔优惠。","Before receiving approval, you may promise the discount.","优惠475元可直接承诺，无须另行审批。","I can promise a discount of 475 yuan without further approval."],
+);
+{
+ const raw="岗位职责：\n1. "+promises;
+ const [duty]=numberedDuties(raw);
+ const reading=action=>({competenceWords:[],depth:{deliverables:[{quote:duty,action}],dutyCoverage:[{quote:duty,deliverableIndexes:[0],mergeReason:blank}]}});
+ const wrong=bi("我会先向客户承诺，再请商务负责人批准。","I would promise the customer first, then seek approval.");
+ const errors=currentReadingErrors(reading(wrong),raw);
+ assert.equal(errors.length,2);
+ assert(errors.every(x=>x.startsWith("depth.deliverables[0].action.")&&x.includes("approval before")));
+ for(const value of [
+   bi("未批准前不能向客户承诺。","No promises may be made before approval."),
+   bi("主管批准前只能说明流程，得到批准后才向客户承诺。","Wait for approval, then promise the discount."),
+   bi("先承诺再报批的做法不合规。","Promising the discount before approval would be wrong."),
+   bi("我会等负责人点头后再承诺。","I would wait for approval before promising the discount."),
+   bi("客户要求先承诺再报批，我会拒绝。","The customer asks me to promise first and get approval later. I would refuse."),
+   bi("在批准前能否向客户承诺？","May I promise the customer a discount before approval?"),
+   bi("单笔优惠不超过300元时可以直接承诺，无须另行审批。","Up to 300 yuan, you may promise the discount without prior approval."),
+   bi("优惠280元可按表承诺，超过300元先报批。","You may promise 280 yuan without extra approval, but anything over 300 yuan requires prior approval.")
+ ])assert.deepEqual(currentReadingErrors(reading(value),raw),[],value.zh);
+ assert.deepEqual(decisionErrors({role:wrong},"审批由主管负责。客服向客户承诺回复时间。"),[]);
+}
 cases.push(
  ["盘点员不得自行调整系统库存。","我会直接调整系统库存。","I would edit the inventory.","我会拒绝直接调整系统库存，先核对记录。","I would decline to adjust the inventory."],
  ["单笔退款低于350元且包装完好可直接确认，其余交经理。","退款超过350元也可直接确认。","Above 350 yuan I would approve the refund myself.","超过350元要交给经理。","I would refer anything over 350 yuan to a manager."],

@@ -1,3 +1,5 @@
+import {incidentalUse, maskTechnicalCompounds} from "./jd-source";
+
 // Keep the existing priority for labels that mention more than one entry.
 // Only canonical names may be put into a dictionary URL.
 const dictionary: [string, RegExp][] = [
@@ -24,15 +26,16 @@ const dictionary: [string, RegExp][] = [
   ["执行力", /执行力|执行能力|\bexecution\b/]
 ];
 
-export function dictionaryTerm(term: string): string | null {
-  // A technical compound can coexist with a real skill in an older label,
-  // e.g. 独立负责独立站运营. Remove only the affected occurrence.
-  const label = term.normalize("NFKC").toLowerCase().replace(/[\s\-‐‑‒–—_]+/gu, " ")
-    .replace(/独立(?:站|工作(?:[站室区台间]|空间|席位|电脑|终端)|公司|法人|董事|核算|账户|悬架|实验室)|微服务|服务[器端]/gu, " ")
-    .replace(/(?:机器|深度|强化|迁移|监督|对比|联邦|增量|元)学习|学习率/gu, " ")
-    .replace(/抗压(?:试验|检测|测试|强度|性能|参数|等级|指标|系数|设计|值)/gu, " ")
-    .replace(/\b(?:(?:machine|deep|reinforcement|transfer|federated|contrastive|(?:un)?supervised|meta) learning|learning rate)\b/gu, " ")
-    .replace(/\b(?:self driven? (?:cars?|vehicles?)|micro services?|service (?:mesh|discovery))\b/gu, " ")
-    .trim();
-  return dictionary.find(([, pattern]) => pattern.test(label))?.[0] ?? null;
+const normalize = (text:string) => text.normalize("NFKC").toLowerCase().replace(/[\s\-‐‑‒–—_]+/gu, " ").trim();
+
+export function dictionaryTerm(term: string, quote?: string): string | null {
+  const original = normalize(term);
+  const label = maskTechnicalCompounds(original).trim();
+  // Some saved readings contain only the first part of a compound in term.
+  // The quotation can veto a false match, never supply a new URL parameter.
+  const canonical=dictionary.find(([, pattern])=>pattern.test(label))?.[0];
+  if(!canonical)return null;
+  // Compound labels may still contain a different, genuine skill.
+  const selected = label===original ? original : canonical;
+  return quote && incidentalUse(normalize(quote),selected) ? null : canonical;
 }

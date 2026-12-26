@@ -58,7 +58,8 @@ export async function runModelReading(options:ReadingRequest):Promise<{result:An
  const includeBrief=options.context?.lookup?.status==="matched",includePeers=options.comparators.length>0;
  const scope=scopeInstructions(options.raw);
  const instructions=flat?[jobInstructions(short,includeBrief,includePeers),scope,short?"":domainNote(options.title,options.raw)].filter(Boolean).join("\n"):ANALYSIS_INSTRUCTIONS;
- const schema=flat?readingWireSchema(short,includeBrief,includePeers):modelOutputSchema;
+ const indexed=flat&&!short?sources.map((text,i)=>({id:`D${i+1}`,text})):[];
+ const schema=flat?readingWireSchema(short,includeBrief,includePeers,indexed.map(x=>x.id)):modelOutputSchema;
  const hints=sourceSections(options.raw);
  const deadline=now()+(deepseek?MODEL_READING_LIMITS.totalMs:52000);
  let repair:string[]=[],previousFinalJson:string|undefined,recoveryReason:string|undefined,verifiedCore:AnalysisResult|undefined,englishRepair:EnglishRepair|undefined,replyRepair:ReplyRepair|undefined,calls=0;
@@ -86,7 +87,7 @@ export async function runModelReading(options:ReadingRequest):Promise<{result:An
      schemaName:briefOnly?"company_brief_repair":flat?"jd_reading_v13":"jd_context_reading_v2",
      schema:briefOnly?briefOnlyOutputSchema:schema,
      input:{title:options.title,jd:options.raw,employerLabel:options.company||null,sourceContext:options.context||null,methodNote:options.methodNote,
-       advertisedCompetenceTerms:extractAdvertisedCompetenceTerms(options.raw),sourceDuties:sources,
+       advertisedCompetenceTerms:extractAdvertisedCompetenceTerms(options.raw),sourceDuties:indexed.length&&!briefOnly?indexed:sources,
        ...(flat?{conditionsOnly:short,decisionClauses:hints.rules,eligibilityClauses:hints.eligibility,scheduleClauses:hints.schedule}:{}),
        comparators:briefOnly?[]:options.comparators.map(c=>({id:c.id,title:c.title,reading:c.semantic||null})),repairRequirements:repair,
        ...(previousFinalJson?{previousFinalJson}:{}),...(recoveryReason?{recoveryReason}:{})}
@@ -146,6 +147,13 @@ export async function runModelReading(options:ReadingRequest):Promise<{result:An
    if(attempt===0){
     englishRepair=planEnglishRepair(result,repair,candidate);
     if(!englishRepair&&flat)replyRepair=planReplyRepair(result,repair,candidate);
+    // The saved coverage map is derived locally. The flat model can repair
+    // only the corresponding duties, and must still pass every original check.
+    if(indexed.length&&repair.some(e=>/^depth\.(?:dutyCoverage|deliverables\.quote)/.test(e))){
+     const refs=indexed.map(({id},i)=>`duties[${i}].quote="${id}"`).join(", ");
+     repair=[`Return exactly ${indexed.length} duties in sourceDuties order. Use ${refs}. Read the entire corresponding text for each task including all exceptions. Never output a coverage map.`,
+       ...repair.filter(e=>!/^depth\.(?:dutyCoverage|deliverables\.quote)/.test(e))];
+    }
    }
    previousFinalJson=englishRepair||replyRepair?undefined:text.slice(0,100000);continue;
   }

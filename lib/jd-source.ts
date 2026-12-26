@@ -57,19 +57,34 @@ export function numberedDuties(raw:string):string[]{
   return items;
 }
 
+// A short label can end inside a technical noun. Keep offsets unchanged so
+// another occurrence in the same sentence can still describe the applicant.
+const blank = (match:string) => " ".repeat(match.length);
+export function maskTechnicalCompounds(text:string) {
+  return text
+    .replace(/独立(?:站|工作(?:[站室区台间证桌]|空间|席位|账号|电脑|终端)|公司|法人|董事|核算|账户|悬架|实验室)|微服务|服务(?:器|端|网格|发现)/gu,blank)
+    .replace(/(?:机器|深度|强化|迁移|监督|对比|联邦|增量|元)学习|学习率(?!先)|主动学习(?=算法|模型)|学习管理系统|数据敏感[性度](?=分析)/gu,blank)
+    .replace(/抗压(?:试验|检测|测试|强度|性能|参数|等级|指标|系数|设计|值|性测试|设备)|(?:试件|试块|试样|样品|构件|零件|纸板|纸箱|材料|包装箱?|产品|混凝土|设备)的?抗压/gu,blank)
+    .replace(/压力(?:表|计|传感器|变送器|试验|测试)|(?:管道|管路|气缸|阀门|设备)(?:的|工作|内部)?压力|\bstress[ -](?:test(?:s|ing)?|analysis)\b/giu,blank)
+    .replace(/自我?驱动式?(?=装置|设备|传感器|机器人|电机|车辆|汽车|控制系统)|协作机器人|团队协作平台|闭环控制(?:系统|器|算法|电路)|主动脉|适应[症证]/gu,blank)
+    .replace(/\b(?:machine|deep|reinforcement|transfer|federated|contrastive|(?:un)?supervised|meta)[ -]learning\b|\blearning[ -]rate\b/giu,blank)
+    .replace(/\b(?:self[ -]driven?[ -](?:cars?|vehicles?)|micro[ -]?services?|service[ -](?:mesh|discovery)|query[ -]execution|execution[ -]plans?)\b/giu,blank);
+}
+
 export function abilityInContext(term:string,left:string,right:string):boolean {
   const l=left.split(/[，；。！？,;：:\n]/u).at(-1)!.slice(-32);
   const r=right.split(/[，；。！？,;：:\n]/u)[0].slice(0,32);
   if(/(?:无需|不必|不考(?:核|查)|无须|不设|不要求|不以|没有|无)[^，；。]{0,9}$/.test(l)||/^(?:不作要求|不计入|不要求|无要求|不考核)/.test(r))return false;
-  if(/学习/.test(term)&&/(?:机器|深度|强化|迁移|监督|对比|联邦|自主机器|元|增量|在线课程)$/.test(l))return false;
+  if(maskTechnicalCompounds(l+term+r).slice(l.length,l.length+term.length)!==term)return false;
+  if(/学习/.test(term)&&/在线课程$/.test(l))return false;
   if(/执行/.test(term)&&!/(?:执行力|执行能力|执行意识)/.test(term))return false;
   if(/沟通/.test(term)&&!/能力|技巧|意识|强|顺畅|良好|好|表达/.test(term)&&/面试|面谈|应聘|录取|报到|报酬|薪资|薪酬|招聘方|人事|补贴|补助|入职前|投递|工资|待遇|另行|岗位地点|详情|报名/.test(l+term+r))return false;
   if(/协调/.test(term)&&/^(?:会|员|人|小组|记录|单号|组长|部门|组会)/.test(r))return false;
-  if(/抗压/.test(term)&&(/^(?:试验|检测|测试|强度|性能|参数|等级|指标|系数|设计|值|性测试)/.test(r)||/(?:纸箱|材料|包装|产品|混凝土|设备)(?:的)?$/.test(l)))return false;
   if(/耐心/.test(term)&&/^等(?:待|候)/.test(r)&&(/(?:请|投递|面试|等待|应聘|审核|回执|报名|简历|通知)/.test(l+r)||!l))return false;
   if(/数据敏感/.test(term)&&/^(?:分级|信息|字段|级别|标签|分类|权限|数据|内容)/.test(r))return false;
-  if(/独立工作/.test(term)&&/^(?:区|室|电脑|台|间|证|空间|席位|账号|桌|站|终端)/.test(r))return false;
   if(/主动性|积极主动|耐心|责任心|自驱|自我驱动/.test(term)&&/(?:用户|学生|学员|孩子|客户|参与者|访谈对象|受试者|受访人|消费者)(?:的)?$/.test(l))return false;
+  // A recruiter or teacher may be assessing somebody else's skills.
+  if(/(?:评估|考察|观察|测评|培养|分析|记录|跟踪)(?:学生|学员|孩子|用户|客户|顾客|候选人|应聘者)的?(?:(?:学习|沟通|团队协作|独立思考|自驱力?|责任心|耐心|主动性)(?:能力)?[、和及与])*$/u.test(l))return false;
   return true;
 }
 
@@ -84,9 +99,12 @@ export function advertisedAbilities(raw:string){
 }
 // A term may be valid in one occurrence and incidental in another.
 export function incidentalUse(quote:string,term:string){
-  if(!quote.includes(term))return false;
+  if(!term||!quote.includes(term))return false;
   const matches=Array.from(quote.matchAll(ability)).filter(m=>m[0].includes(term)||term.includes(m[0]));
-  return !!matches.length&&matches.every(m=>!abilityInContext(m[0],quote.slice(0,m.index),quote.slice(m.index!+m[0].length)));
+  // The draft also checks short labels outside the advertised-ability list
+  // (e.g. 协作). An explicit specialist label such as 独立站 keeps its gloss.
+  if(!matches.length)return maskTechnicalCompounds(term)===term&&!maskTechnicalCompounds(quote).includes(term);
+  return matches.every(m=>!abilityInContext(m[0],quote.slice(0,m.index),quote.slice(m.index!+m[0].length)));
 }
 
 const explicitlyDeferred=/(?:工作(?:职责|内容|任务|安排)?|日常分工|具体(?:分工|工作|事务|职责|任务|项目|安排)|岗位职责|负责的.{1,15}|项目职责|任务内容|职责范围|所做工作|岗位内容).{0,38}(?:另议|面谈|另行(?:安排|商定|沟通|通知)|面议|面试|待定|到岗后|未定|详谈)|(?:面谈|面议|面试|另行).{0,15}(?:工作内容|具体工作|日常分工|职责)|\b(?:duties|tasks|responsibilities).{0,27}(?:to be (?:agreed|confirmed|discussed)|at (?:the )?interview|tbd|not specified)/i;

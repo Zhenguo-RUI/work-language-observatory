@@ -285,7 +285,7 @@ function TermDetail({entry,lang,corpusN,query}:{entry:KeywordEntry;lang:Lang;cor
         {allOpen?t("全部收起","Close all"):t("全部展开","Open all")}<ChevronDown size={16} aria-hidden style={{transform:allOpen?"rotate(180deg)":undefined}}/>
       </button>
     </div>
-    <p className="atlas-note">{entry.exploratory?t("这三组按广告里一起出现的词归类。谁定目标、谁能批准调整，可以用卡片里的例子追问。","We grouped words that appeared together in the ads. Use the exercises to ask who sets goals and who can approve changes."):t("工作内容据广告改写。展开卡片，看一种读法和一个练习。","The descriptions paraphrase job ads. Open a card for one interpretation, a practice task and a question to ask.")}</p>
+    <p className="atlas-note">{entry.exploratory?t("这三组按广告里一起出现的词归类。谁定目标、谁能批准调整，可以用卡片里的例子追问。","We grouped words that appeared together in the ads. Use the exercises to ask who sets goals and who can approve changes."):t("每张卡先举个例子。绿线旁是广告里写的工作。展开看怎么理解、怎么练。","The green line marks a paraphrase of the ad. The example illustrates one possible situation. Open a card for a reading and a practice task.")}</p>
     <div className="atlas-examples">{entry.examples.map((example,i)=>{
       const added=context?.examples[i];
       const extra=added?.sourceRoleZh===example.role.zh?added:undefined;
@@ -295,8 +295,8 @@ function TermDetail({entry,lang,corpusN,query}:{entry:KeywordEntry;lang:Lang;cor
         style={{"--tilt":`${[-1.2,.8,-.6][i%3]}deg`} as React.CSSProperties}>
         <PaperTape/><PaperFold/>{i===0&&<WloIllustration name="peek" width={100} className="atlas-card-peek"/>}{i===1&&<PaperTape extra/>}{i>0&&<ContextArrow/>}
         <div className="atlas-example-top"><span className="atlas-example-number">{String(i + 1).padStart(2, "0")}</span><h3 id={`atlas-role-${i}`}>{example.role[lang]}</h3></div>
-        <p className="atlas-reading">{extra?.task[lang]||example.reading[lang]}</p>
-        <p className="atlas-source-paraphrase">{example.context[lang]}</p>
+        <p className="atlas-reading"><span className="atlas-voice">{extra?t("举例","Example"):t("一种读法","A reading")}</span><span>{extra?.task[lang]||example.reading[lang]}</span></p>
+        <p className="atlas-source-paraphrase"><span className="atlas-voice">{entry.exploratory?t("共现","Also in the ad"):t("广告改写","Ad paraphrase")}</span><span>{example.context[lang]}</span></p>
         <details className="atlas-context-detail" open={expanded}>
           <summary onClick={event=>{event.preventDefault();setOpen(prev=>prev.includes(i)?prev.filter(x=>x!==i):[...prev,i]);}}>
             {t("准备与追问","How to prepare")} <ChevronDown size={16}/>

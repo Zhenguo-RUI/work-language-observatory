@@ -1,5 +1,6 @@
 import {englishTerm,englishCondition,englishActors,englishAuthority,hasChinese} from "./localization";
-import type {AnalysisResult,Bi,TermReading} from './observatory-types';
+import {abilityInContext} from "./jd-source";
+import type {AnalysisResult,Bi} from './observatory-types';
 const bi=(zh:string,en:string):Bi=>({zh,en});
 export function analysisSourceText(raw:string){const at=raw.search(/猎聘温馨提示\s*[:：]|查看全部\s*猜你喜欢/);return at<0?raw:raw.slice(0,at);}
 export const clauses=(raw:string)=>raw.split(/\n|[；;。]|(?<=[.!?])\s+(?=[A-Z])/).map(x=>x.trim()).filter(x=>x.length>1);
@@ -100,8 +101,14 @@ export function refineContext(raw:string,r:AnalysisResult,enableExperimentalTask
  }
  // Add original initiative/communication wording when legacy rules miss it.
  if(r.terms.length<6){
-  const q=eligible.find(s=>/自驱|主动性|责任心|initiative|self.motiv|communication/i.test(s)&&!negatedAt(s,s.match(/自驱|主动性|责任心|initiative|self.motiv\w*|communication/i)![0]));
-  if(q){const term=q.match(/自驱|主动性|责任心|initiative|self.motiv\w*|communication/i)![0];if(!r.terms.some(t=>t.term===term))r.terms.push({term,quote:span(q),meaning:context?context.meaning:bi('该句提出主动行动或表达要求，但没有单独界定可决定的事项。','The clause asks for initiative or expression without independently defining decision rights.'),alternative:bi('可能是在既定目标内主动推进；不等于自行决定目标或无限承担责任。','It may mean initiative within agreed goals, not setting those goals or unlimited responsibility.'),question:context?.question||bi('哪些事情可以直接推进，哪些需要先确认？','What can be advanced directly, and what needs prior agreement?')});}
+  for(const q of eligible){
+   const hit=Array.from(q.matchAll(/自驱|自我驱动|主动性|责任心|\b(?:initiative|self[- ‐‑]?motivat\w*|communication)\b/gi))
+    .find(m=>!negatedAt(q,m[0])&&abilityInContext(m[0],q.slice(0,m.index),q.slice(m.index+m[0].length)));
+   if(!hit)continue;
+   const term=hit[0];
+   if(!r.terms.some(t=>t.term===term))r.terms.push({term,quote:span(q),meaning:context?context.meaning:bi('该句提出主动行动或表达要求，但没有单独界定可决定的事项。','The clause asks for initiative or expression without independently defining decision rights.'),alternative:bi('可能是在既定目标内主动推进；不等于自行决定目标或无限承担责任。','It may mean initiative within agreed goals, not setting those goals or unlimited responsibility.'),question:context?.question||bi('哪些事情可以直接推进，哪些需要先确认？','What can be advanced directly, and what needs prior agreement?')});
+   break;
+  }
  }
  const authority=eligible.filter(s=>/有权|无权|拍板|向上升级|可(?:直接)?(?:拒绝|暂停|停止|调整|决定)|一律停止|停止录制|由.{1,16}决定|remain with|may decline|独立决定|最终决定|批准|审批|授权|叫停|签字|不得.{0,8}(?:决定|修改)|须经|权限|approve|authoriz|decision.making|sign.off/i.test(s));
  const partners=eligible.filter(s=>/配合.{1,35}|对接.{1,35}|各部门.{0,12}(?:协调|合作)|跨部门.{0,12}(?:协调|合作)|与.{1,24}(?:协作|协调|对接|沟通)|(?:上报|交接|转交|提交).{1,20}|协同.{1,20}|(?:联系|转交|交接).{1,20}|由.{1,20}(?:完成|接管|决定|实施)|(?:医生|护士长|主管).{0,12}(?:支持|接管)|(?:collaborat|coordinat|liais|work)\w*.{0,15}with|escalat\w*.{0,20}to/i.test(s));

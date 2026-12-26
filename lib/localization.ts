@@ -1,8 +1,37 @@
 export const hasChinese=(value:string)=>/[\u3400-\u9fff]/u.test(value);
+// Keep the 21 public headings small enough for the reader. The dictionary
+// check compares them with the published titles in both languages.
 const terms:Record<string,string>={
- '独立':'Working independently','独立思考':'Independent thinking','独立站':'Standalone website','抗压':'Coping with pressure','抗压能力':'Ability to cope with pressure','压力':'Pressure','沟通':'Communication','沟通能力':'Communication skills','协作':'Collaboration','协调':'Coordination','数据':'Data','数据分析':'Data analysis','数据敏感性':'Sensitivity to data','数据能力':'Data skills','自驱':'Self-direction','主动':'Initiative','主动性':'Initiative','责任心':'Responsibility','闭环':'Follow-through','全流程':'Across the process','全链路':'Across the workflow','好内容':'Content quality','机评':'Automated evaluation','人工标注':'Human annotation','一致率':'Agreement rate','消融实验':'Ablation experiment','消融':'Ablation','可复用':'Reusable','沉淀':'Making work reusable','线上实验':'Online experiments','用户行为':'User behaviour','检索增强':'Retrieval augmentation','任务自足':'Task completion','判断':'Judgment','流程归属':'Process ownership','核对':'Reconciliation','计划':'Planning','集成':'Integration','情境':'Context','组织承诺':'Organizational commitments','反例':'Counterexamples','工作交付 / Deliverable':'Deliverable','飞书':'Feishu'};
-export function englishTerm(value:string){return terms[value]||(!hasChinese(value)?value:'Source expression');}
-export function displayTerm(value:string,lang:'zh'|'en'){return lang==='zh'?value:englishTerm(value);}
+  '沟通':'Communication','分析':'Analysis','数据':'Data',
+  '协调':'Coordination','熟练':'Proficiency','独立':'Working independently',
+  '协作':'Collaboration','抗压':'Coping with pressure','责任心':'Responsibility',
+  '适应':'Adaptability','目标':'Targets','服务':'Service',
+  '逻辑':'Logic','学习':'Learning','统筹':'Orchestration',
+  '主动':'Initiative','英语':'English','严谨':'Rigour',
+  '闭环':'Closing the loop','执行力':'Execution','自驱':'Self-direction',
+  '独立思考':'Independent thinking','独立站':'Standalone website','抗压能力':'Ability to cope with pressure',
+  '压力':'Pressure','沟通能力':'Communication skills','数据分析':'Data analysis',
+  '数据敏感性':'Sensitivity to data','数据能力':'Data skills','主动性':'Initiative',
+  '全流程':'Across the process','全链路':'Across the workflow','好内容':'Content quality',
+  '机评':'Automated evaluation','人工标注':'Human annotation','一致率':'Agreement rate',
+  '消融实验':'Ablation experiment','消融':'Ablation','可复用':'Reusable',
+  '沉淀':'Making work reusable','线上实验':'Online experiments','用户行为':'User behaviour',
+  '检索增强':'Retrieval augmentation','任务自足':'Task completion','判断':'Judgment',
+  '流程归属':'Process ownership','核对':'Reconciliation','计划':'Planning',
+  '集成':'Integration','情境':'Context','组织承诺':'Organizational commitments',
+  '反例':'Counterexamples','工作交付 / Deliverable':'Deliverable','飞书':'Feishu',
+  '门禁控制器':'Access controller','异常断电测试':'Unexpected power loss test','自我驱动':'Self-direction',
+  '学习率':'Learning rate','抗压强度':'Compressive strength','自驱动传感器':'Self-powered sensor',
+  '协作机器人':'Collaborative robot','逻辑思维':'Logical thinking','学习能力':'Ability to learn',
+  '团队协作':'Teamwork','执行能力':'Ability to execute',
+};
+function translatedTerm(value:string){
+ const key=value.trim();
+ return Object.hasOwn(terms,key)?terms[key]:undefined;
+}
+export function englishTerm(value:string){return translatedTerm(value)??(!hasChinese(value)?value:'Source expression');}
+// A heading can retain the exact source label when there is no curated gloss.
+export function displayTerm(value:string,lang:'zh'|'en'){return lang==='zh'?value:translatedTerm(value)??value;}
 export function localizeError(value:string,lang:'zh'|'en'){
  const parts=value.split(/\s\/\s/);if(parts.length>1)return lang==='en'?parts.at(-1)!:parts[0];
  if(lang==='en'&&hasChinese(value))return 'The request could not be completed. Please check the entered fields and try again.';

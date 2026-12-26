@@ -71,4 +71,51 @@ await check('a narrowed merger receives one bounded repair with the original sev
 await check('an ungrounded procedure receives the same bounded repair',async()=>{let calls=0;const result=await runModelReading({...options,request:async()=>response(++calls===1?withUnstatedHold():seven.result)});assert.equal(calls,2);assert.equal(result.result.depth.deliverables.length,7);});
 await check('repeated scope failure stops after two mocked provider calls',async()=>{let calls=0;await assert.rejects(()=>runModelReading({...options,request:async()=>{calls++;return response(narrowed);}}),/after_one_repair/);assert.equal(calls,2);});
 await check('provider output cannot claim the server-owned contract revision',async()=>{const r={...seven.result,analysisContractRevision:'untrusted-revision'};const result=await runModelReading({...options,request:async()=>response(r)});assert.equal(result.result.analysisContractRevision,undefined);assert(!('analysisContractRevision' in modelOutputSchema.properties));});
+// A numbered duty may span multiple sentences. Render the ID only after
+// checking it against the position; an unrelated substring is insufficient.
+const numbered=fixture([source[0]+ "。发现异常不得跳过记录。",source[1]]);
+const refs=numbered.result.depth.deliverables.map((d,i)=>({id:"D"+(i+1),text:d.quote}));
+function flatDuties(){
+ const {headline,role,terms,depth:d}=numbered.result;
+ const duties=d.deliverables.map(({scenario,...item},i)=>({...item,quote:refs[i].id,scenario:scenario.text}));
+ return {headline,role,terms,duties,workMap:d.workMap,conditions:[],competenceWords:[],...d.preparation,lens:null,
+  followUps:[{question:bi("记录交给谁？","Who receives the log?"),quote:refs[0].text,
+   answerA:bi("班长","The shift lead"),answerB:bi("检验员","An inspector"),difference:bi("交接对象不同。","The handover goes to a different person.")}]};
+}
+const runIndexed=async(respond,requests)=>runModelReading({...options,provider:"deepseek",raw:numbered.raw,request:async(_url,init)=>{
+ const body=JSON.parse(init.body);
+ requests.push({system:body.messages[0].content,input:JSON.parse(body.messages[1].content)});
+ return Response.json({choices:[{finish_reason:'stop',message:{content:JSON.stringify(respond(requests.length))}}]});
+}});
+await check('IDs include entire duties and are only expanded on numbered duty references',async()=>{
+ const requests=[];
+ const {result}=await runIndexed(flatDuties,requests);
+ assert.equal(requests.length,1);
+ assert.deepEqual(requests[0].input.sourceDuties,refs);
+ assert(requests[0].system.includes('"enum":["D1","D2"]'));
+ assert.deepEqual(result.depth.deliverables.map(d=>d.quote),refs.map(x=>x.text));
+ assert.deepEqual(result.depth.dutyCoverage,numbered.result.depth.dutyCoverage);
+});
+await check('partial source gets a flat, field-specific repair without a synthetic coverage map',async()=>{
+ const requests=[];
+ const {result}=await runIndexed(n=>{const r=flatDuties();if(n===1)r.duties[0].quote=source[0];return r},requests);
+ assert.equal(requests.length,2);
+ const fixes=requests[1].input.repairRequirements.join('\n');
+ assert(fixes.includes('duties[0].quote="D1"')&&fixes.includes('duties[1].quote="D2"'));
+ assert(!fixes.includes('depth.dutyCoverage'));
+ assert.equal(result.depth.deliverables[0].quote,refs[0].text);
+});
+for(const [name,change] of [
+ ["swapped",r=>{r.duties.reverse()}],
+ ["duplicate",r=>{r.duties[1].quote="D1"}],
+ ["unrelated",r=>{r.duties[0].quote=source[1]}],
+ ["truncated",r=>{r.duties[0].quote=source[0]}],
+ ["non-duty",r=>{r.followUps[0].quote="D1"}]
+]){
+ await check(name+' references still fail after the single retry',async()=>{
+  const requests=[];
+  await assert.rejects(()=>runIndexed(()=>{const r=flatDuties();change(r);return r},requests),/after_one_repair/);
+  assert.equal(requests.length,2);
+ });
+}
 writeFileSync('duty-scope-checks.json',JSON.stringify({passed:true,count:checks.length,checks,paid_calls:0},null,2)+'\n');console.log(JSON.stringify({passed:true,duty_scope_checks:checks.length,paid_calls:0}));

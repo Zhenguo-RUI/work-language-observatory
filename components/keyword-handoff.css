@@ -195,6 +195,7 @@
 .public-reader .keyword-atlas .atlas-example.card-index { scroll-margin-block:90px; padding-bottom:22px }
 .public-reader .keyword-atlas .atlas-example.card-index.is-expanded { transform:none; border-color:var(--slate) }
 .public-reader .keyword-atlas .atlas-example:focus-visible { outline:2px solid var(--slate); outline-offset:5px }
+.public-reader .keyword-atlas .atlas-voice { display:inline-block; margin-right:.65em; font:500 13px/1.5 var(--f-sans); color:var(--grey); vertical-align:0.09em }
 .public-reader .keyword-atlas .atlas-source-paraphrase { font:400 15px/1.75 var(--f-sans); padding-left:13px; margin:4px 0 12px; border-left:3px solid var(--sage); color:var(--ink) }
 .public-reader .keyword-atlas .atlas-context-detail>summary { display:inline-flex; align-items:center; gap:8px; font-size:14px; min-height:44px; list-style:none }
 .public-reader .keyword-atlas .atlas-context-detail>summary::-webkit-details-marker { display:none }

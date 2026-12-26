@@ -1,5 +1,28 @@
 import type {Analysis,AnalysisResult} from "./observatory-types";
 
+// A draft can follow a failed paid call or be requested without a model.
+// Its origin does not tell us how many calls were made. Keep older records
+// intact, but do not repeat their incorrect status messages in either output.
+function readingNotes({engine,result,raw_text}:Analysis){
+  if(engine!=="rules")return {displayConditions:result.conditions,limits:result.gaps};
+  const limits=result.gaps.filter(g=>!g.zh.startsWith("当前为规则辅助草稿，未运行深度模型")
+    &&!g.zh.startsWith("部分工作条件超出当前规则的翻译范围"));
+  const clean=(s:string)=>s.trim().replace(/^\s*(?:\d{1,2}[.、)）](?!\d)|[（(]\d{1,2}[）)])\s*/,"").replace(/[。；;.]$/,"").trim();
+  const tasks=new Set((result.depth?.dutyCoverage||[]).filter(x=>raw_text.includes(x.quote)).map(x=>clean(x.quote)));
+  let incomplete=false;
+  const displayConditions=result.conditions.filter(c=>!tasks.has(clean(c.zh))).map(c=>{
+    if(!/still require translation|needs a full translation/.test(c.en))return c;
+    incomplete=true;
+    // Only use the supplied text itself in place of a translation placeholder.
+    const original=c.zh.trim();
+    if(!original||!raw_text.includes(original))return c;
+    const partial=c.en.replace("This source condition needs a full translation.","").replace("Additional source details still require translation.","").trim();
+    return {zh:c.zh,en:partial?`${partial} (${original})`:original};
+  });
+  if(incomplete)limits.push({zh:"有些内容还没有完整的英文译文，请核对原文。",en:"Some details are only available in the original posting."});
+  return {displayConditions,limits};
+}
+
 // A word in a qualification may have no matching duty. Give it a home of
 // its own on screen and in exports; never append untrusted text to a URL.
 export function readingSections(analysis:Analysis){
@@ -16,7 +39,7 @@ export function readingSections(analysis:Analysis){
     else attached[index].push(term);
   }
   const mapQuotes=[...new Set(r.depth?.workMap?.quotes||[])].filter(s=>s.trim()&&raw.includes(s));
-  return {attached,standalone,mapQuotes,priority,draftDuties,showReading:engine!=="rules"};
+  return {attached,standalone,mapQuotes,priority,draftDuties,showReading:engine!=="rules",...readingNotes(analysis)};
 }
 
 // Preserve the full prose for validation and editing. Only the flat protocol

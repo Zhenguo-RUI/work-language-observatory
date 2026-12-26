@@ -27,7 +27,7 @@ export function HandoffReading({analysis,lang,title,selectedQuote,onEvidence,onT
  const sectionId=sparse&&active==="work"?"overview":active;
  const keyQuestion=r.questions.find(question=>question[lang]?.trim())?.[lang];
  const conditions=!!r.conditions.length&&<div className="handoff-conditions" aria-label={t("工作条件","Advertised conditions")}>{r.conditions.map((condition,i)=><p key={i}>{condition[lang]}</p>)}</div>;
- const {attached,standalone,mapQuotes,priority,draftDuties,showReading}=readingSections(analysis);
+ const {attached,standalone,mapQuotes,priority,draftDuties,showReading,displayConditions,limits}=readingSections(analysis);
  const lens=lensSections(analysis,lang),duty=dutyLabels(analysis,lang);
  const hasSociology=showReading&&Boolean(r.sociology[lang].trim()),concept=sociologyReference(depth?.sociologyConceptId);
  const shortSociology=Array.from(r.sociology.zh.trim()||r.sociology[lang].trim()).length<=250;
@@ -47,7 +47,7 @@ export function HandoffReading({analysis,lang,title,selectedQuote,onEvidence,onT
   if(window.matchMedia("(max-width: 900px)").matches){readPosition.current=window.scrollY;setTab("source");requestAnimationFrame(()=>sourceRef.current?.scrollIntoView({block:"start"}));}
  }
  function termDetails(term:typeof r.terms[number],index:number){
-  const canonical=dictionaryTerm(term.term);
+  const canonical=dictionaryTerm(term.term,term.quote);
   return <div key={index} className="handoff-term-explanation">
    <h4>{displayTerm(term.term,lang)}</h4>
    {term.quote&&<button className="handoff-quote quote" onClick={()=>showSource(term.quote)}>{term.quote}</button>}
@@ -69,12 +69,12 @@ export function HandoffReading({analysis,lang,title,selectedQuote,onEvidence,onT
     <div><dt>{sparse?t("岗位信息","What we know"):t("主要做什么","The work")}</dt><dd>{r.headline[lang].trim()||r.role[lang]}</dd></div>
     {(!current||!!requiredSkills.length)&&<div><dt>{t("明确要求","Required")}</dt><dd>{requiredSkills.length?requiredSkills.join(t("；","; ")):t("这份结果未提取到明确要求，请核对原文。","No explicit requirements were extracted in this result; check the source.")}</dd></div>}
     {current&&!!preferred.length&&<div><dt>{t("优先考虑","Preferred")}</dt><dd>{preferred.join(t("；","; "))}</dd></div>}
-    {current&&!!r.conditions.length&&<div><dt>{t("工作条件","Conditions")}</dt><dd>{r.conditions.map((condition,i)=><span key={i} className="handoff-condition">{condition[lang]}</span>)}</dd></div>}
+    {current&&!!displayConditions.length&&<div><dt>{analysis.engine==="rules"?t("原文选段","From the posting"):t("工作条件","Conditions")}</dt><dd>{displayConditions.map((condition,i)=><span key={i} className="handoff-condition">{condition[lang]}</span>)}</dd></div>}
     {priority?<div><dt>{t("先核对这句","Check this clause")}</dt><dd><button className="text-button" onClick={()=>showSource(priority)}>{priority}</button></dd></div>:
     <div><dt>{t("最值得问","A key question")}</dt><dd>{keyQuestion||t("当前结果没有列出需追问的事项。","This result does not include a follow-up question.")}</dd></div>}
    </dl>
    <details className="handoff-intro-details" key={`role-${analysis.id}`}><summary>{t("岗位概览","Role overview")}</summary><p className="handoff-role">{r.role[lang]}</p></details>
-   {!!r.competenceWords?.length&&<section className="handoff-competence-words" aria-label={t("这份 JD 里的能力词","Competence words in this JD")}><h2>{t("这份 JD 里的能力词","Competence words in this JD")}</h2>{r.competenceWords.map((word,i)=>{const canonical=dictionaryTerm(word.term);return <article key={i}><h3>{word.term}</h3><button className="handoff-quote quote" onClick={()=>showSource(word.quote)}>{word.quote}</button><p>{word.meaning[lang]}</p>{!!word.evidenceQuotes.length&&<details><summary>{t("依据的职责与条件","Duties and conditions behind this reading")}</summary>{word.evidenceQuotes.map((quote,j)=><button key={j} className="handoff-quote quote" onClick={()=>showSource(quote)}>{quote}</button>)}</details>}{word.question[lang]?.trim()&&<p>{word.question[lang]}</p>}{canonical&&<a className="text-button" href={`/?page=keywords&lang=${lang}&term=${encodeURIComponent(canonical)}`} onClick={event=>{
+   {!!r.competenceWords?.length&&<section className="handoff-competence-words" aria-label={t("这份 JD 里的能力词","Competence words in this JD")}><h2>{t("这份 JD 里的能力词","Competence words in this JD")}</h2>{r.competenceWords.map((word,i)=>{const canonical=dictionaryTerm(word.term,word.quote);return <article key={i}><h3>{word.term}</h3><button className="handoff-quote quote" onClick={()=>showSource(word.quote)}>{word.quote}</button><p>{word.meaning[lang]}</p>{!!word.evidenceQuotes.length&&<details><summary>{t("依据的职责与条件","Duties and conditions behind this reading")}</summary>{word.evidenceQuotes.map((quote,j)=><button key={j} className="handoff-quote quote" onClick={()=>showSource(quote)}>{quote}</button>)}</details>}{word.question[lang]?.trim()&&<p>{word.question[lang]}</p>}{canonical&&<a className="text-button" href={`/?page=keywords&lang=${lang}&term=${encodeURIComponent(canonical)}`} onClick={event=>{
     if(event.defaultPrevented||event.button!==0||event.metaKey||event.ctrlKey||event.shiftKey||event.altKey)return;
     event.preventDefault();
     onTerm(canonical);
@@ -122,7 +122,7 @@ export function HandoffReading({analysis,lang,title,selectedQuote,onEvidence,onT
     {shortSociology?lensContent:<details><summary>{distinctSummary}<span className="text-button">{t("阅读 / 收起完整分析","Read / close the full analysis")}</span></summary>{lensContent}</details>}
    </section>}
    {!!r.comparisons.length&&<details className="handoff-comparisons"><summary>{t("对照相近岗位","Compare related roles")}</summary>{r.comparisons.map(c=><article key={c.id}><h3>{lang==="en"?(c.titleEn||c.title):c.title}</h3><p>{c.reading[lang]}</p></article>)}</details>}
-   {!!r.gaps.length&&<details className="handoff-limits"><summary>{t("还有哪些信息不清楚","What remains unclear")}</summary>{r.gaps.map((gap,i)=><p key={i}>{gap[lang]}</p>)}</details>}
+   {!!limits.length&&<details className="handoff-limits"><summary>{t("还有哪些信息不清楚","What remains unclear")}</summary>{limits.map((gap,i)=><p key={i}>{gap[lang]}</p>)}</details>}
    {feedbackPanel}
   </div>
   <aside className="handoff-source" ref={sourceRef}><h2>{t("原文","Original")}</h2>{sourcePanel}</aside>

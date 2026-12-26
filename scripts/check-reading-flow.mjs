@@ -91,6 +91,36 @@ console.log(JSON.stringify({term_questions_and_quotes:true,draft_labelling:true,
 }
 console.log(JSON.stringify({lens_source_limit_and_reference:true,draft_preserves_decisions:true}));
 
+// Saved rule drafts can follow an attempted generation. Their job on screen
+// and on paper is to show evidence, not to guess whether a call was made.
+{
+ const {readingBlocks}=local("lib/reading-export.ts");
+ const {readingSections}=local("lib/reading-sections.ts");
+ const a=fixture(),quote="每周汇总报名人数，交给活动专员。";
+ a.engine="rules";
+ a.raw_text="1. "+quote+"\n每周到岗三天。接受无经验者。";
+ const incomplete='This source condition needs a full translation. Additional source details still require translation.';
+ a.result.gaps=[bi("当前为规则辅助草稿，未运行深度模型，也未检索团队资料；英文仍需复核。","This rule-assisted draft has not used a deep model or retrieved team materials; its English needs review."),bi("请核对日期。","Check the date.")];
+ a.result.conditions=[bi("1. "+quote.slice(0,-1),incomplete),bi("每周到岗三天",incomplete),bi("接受无经验者",incomplete)];
+ a.result.depth.deliverables=[{task:bi("职责","Duty"),quote,output:bi("原文","Source"),check:bi("未生成","Unavailable")}];
+ a.result.depth.dutyCoverage=[{quote,deliverableIndexes:[0],mergeReason:bi("")}];
+ const before=JSON.stringify(a),visible=readingSections(a);
+ assert.deepEqual(visible.displayConditions.map(c=>c.en),["每周到岗三天","接受无经验者"]);
+ for(const lang of ["zh","en"]){
+   const screen=render(a,lang),paper=readingBlocks(a,lang).map(x=>x.text).join("\n");
+   for(const output of [screen,paper]){
+     assert(!/未运行深度模型|has not used a deep model|needs a full translation|still require translation/.test(output));
+     assert(output.includes(quote)&&output.includes("每周到岗三天")&&output.includes("接受无经验者"));
+     assert(output.includes(lang==="zh"?"请核对日期。":"Check the date."));
+   }
+   assert(!screen.split('class="handoff-quick-read"')[1].split('</dl>')[0].includes('汇总报名人数'));
+ }
+ assert.equal(JSON.stringify(a),before);
+ a.engine="model";
+ assert.deepEqual(readingSections(a).displayConditions,a.result.conditions);
+}
+console.log(JSON.stringify({legacy_draft_source_and_export:true}));
+
 {
  const {unpackReading}=local("lib/jd-wire.ts");
  const {resultSchema,deepEvidenceErrors}=local("lib/analysis-contract.ts");

@@ -124,7 +124,15 @@ function viewTask(t:DutyBreakdown,raw:string,byBatch:boolean):DutyBreakdown{
 }
 const batchRule=/(?:标记|标注|标明|标出)(?:所?有)?受影响的?批次|\b(?:mark|label|tag) (?:the )?affected batch\b/i;
 const negatedBatch=/(?:不[得能可用必]?|没有?|无需|无须|禁止|严禁|别|取消)(?:再|只|仅|自行|另外|单独|擅自|手动){0,3}(?:标记|标注|标明|标出)[^，。；\n]{0,8}批次|\b(?:not|never|avoid|without|don't|cannot)\b.{0,20}\b(?:mark|tag|label)/i;
-const itemRule=/(?:逐(?:箱|件)|(?:标记|标注|标出|贴标).{0,6}(?:每箱|单箱|逐箱|每件|受影响的?(?:箱|件|产品|零件|包装)))|(?:mark|label|tag) (?:each|the affected) (?:box|carton|item|unit)/i;
+// A batch and its contents can both need labels. Check both word orders,
+// including an item followed by the instruction to label it.
+const itemObject=/(?:每箱|单箱|逐箱|每件|受影响的?(?:箱子?|件|产品|零件|包装))/;
+const itemMark=/(?:标记|标注|标出|贴标|贴上标签|打标|打上标记)/;
+const itemRule=new RegExp("逐(?:箱|件)|"+itemMark.source+"[^，。；\\n]{0,6}"+itemObject.source+
+  "|"+itemObject.source+"(?:上|也|还|都|应|需|须|要|另行|单独|分别|逐一|做|作|进行){0,5}"+itemMark.source);
+const englishItem=/\b(?:(?:each|every)(?: affected)?|(?:the )?affected) (?:box(?:es)?|cartons?|items?|units?|parts?|packages?)\b/;
+const englishItemRule=new RegExp("\\b(?:mark|label|tag) "+englishItem.source+
+  "|"+englishItem.source+" (?:must |should |also |individually |be |are |is )*(?:marked|labelled|labeled|tagged)\\b","i");
 
 function practiceView(p:{question:Bi;approach:Bi},raw:string,byBatch:boolean){
   let {approach}=p;
@@ -157,11 +165,23 @@ function restrictions(tasks:DutyBreakdown[],raw:string,authority:Bi){
   return merged&&clauses.every((s,i)=>rows[i].quote.includes(s.slice(0,2)))?rows:[];
 }
 
+function clarifyTiming(text:string,summary:string){
+  // Keep the surrounding sentences. A later condition on who can approve
+  // a claim need not negate an earlier statement about timing.
+  return text.split(/(?<=[。！？!?\n])|(?<=\.)(?=\s)/u).map(part=>{
+    const sentence=part.trim();
+    const clause=sentence.split(/[;；]/).find(s=>/当场有结果|\bimmediate results?\b/i.test(s));
+    if(!clause||/[?？“”「」『』"]/.test(sentence))return part;
+    if(/不(?!同)|未|并非|没有|没说|没写|无从|无依据|难以|能否|是否|\b(?:no|not|never|cannot|without|whether|unclear|unknown|unlikely|uncertain)\b|n['’]t\b/i.test(clause))return part;
+    return part.replace(sentence,()=>summary);
+  }).join("");
+}
+
 export function readingView(stored:Analysis,lang:"zh"|"en"){
   const {raw_text:raw,result:r}=stored,d=r.depth;
   const lens=lensSections(stored,lang);
   if(stored.engine!=="model"||stored.status!=="draft"||stored.revision!==1||r.analysisVersion!=="work-language-v13"||!d)return {analysis:stored,lens,rules:[]};
-  const byBatch=batchRule.test(raw)&&!itemRule.test(raw)&&!negatedBatch.test(raw);
+  const byBatch=batchRule.test(raw)&&!itemRule.test(raw)&&!englishItemRule.test(raw)&&!negatedBatch.test(raw);
   const tasks=d.deliverables.map(t=>viewTask(t,raw,byBatch));
   const terms=r.terms.map(t=>termView(t,raw));
   const competenceWords=r.competenceWords?.map(w=>w.quote&&raw.includes(w.quote)?{...w,question:offerQuestion(w.quote,w.question)}:w);
@@ -173,8 +193,8 @@ export function readingView(stored:Analysis,lang:"zh"|"en"){
   if(d.sociologyConceptId==="classification"&&lens.limit&&summary?.zh&&summary.en
     && d.sociologyQuotes.some(q=>raw.includes(q)&&/可直接确认|may confirm directly/i.test(q))
     && !/当场|当即|即刻|立刻|即时|马上|immediate|on the spot/i.test(raw+summary.zh+summary.en)
-    && /当场有结果|immediate result/i.test(lens.reading)&&/自行确认/.test(summary.zh)){
-    lens.reading=summary[lang];
+    && /自行确认/.test(summary.zh)){
+    lens.reading=clarifyTiming(lens.reading,summary[lang]);
   }
   return {analysis:{...stored,result},lens,rules:restrictions(tasks,raw,d.workMap.authority)};
 }

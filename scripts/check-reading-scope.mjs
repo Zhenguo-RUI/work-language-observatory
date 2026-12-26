@@ -59,6 +59,26 @@ export function checkReadingScope({local,bi,fixture,render}){
   forbidden.result.depth.deliverables[0].check=bi("原文说“不得标记受影响的批次，只标记受影响的产品。”");
   forbidden.result.depth.preparation.practice=c.result.depth.preparation.practice;
   assert.deepEqual(shown(forbidden),forbidden.result);
+  const check=bi("核对是否将受影响的零件贴标，并登记每批数量。","Check that you tag the affected parts and log counts per batch.");
+  for(const raw of [
+    "仓库巡检员每日核对包装清单，标记受影响批次，并给受影响的零件贴标，最后通知主管。",
+    "标记受影响的批次。受影响的零件也要单独做标记。",
+    "标记受影响批次。受影响的零件须另行贴上标签。",
+    "Mark the affected batch and tag the affected parts.",
+    "Mark the affected batch and label each affected part.",
+    "Mark the affected batch. The affected parts must also be tagged."
+  ]){
+    const mixed=sample(raw);
+    mixed.result.depth.deliverables[0].check=check;
+    mixed.result.depth.preparation.practice=c.result.depth.preparation.practice;
+    assert.deepEqual(shown(mixed),mixed.result);
+    both(mixed,"zh",[check.zh,"把受影响的零件标出来。"]);
+    both(mixed,"en",[check.en,"Mark the affected parts."]);
+  }
+  const batchOnly=sample("检查三件零件后，标记受影响批次。");
+  batchOnly.result.depth.deliverables[0].check=check;
+  both(batchOnly,"zh",["将受影响的批次贴标"],["将受影响的零件贴标"]);
+  both(batchOnly,"en",["tag the affected batch"],["tag the affected parts"]);
   const k=sample("工作日09:30–15:00，周二至周五；人数面议。");
   k.result.conditions=[bi("工作日09:30–15:00限定周二至周五，周一是否出勤待定；周二至周五09:30–15:00。",
     "Weekdays 09:30–15:00, Tuesday to Friday, leaving Monday attendance unresolved; Tuesday to Friday, 09:30–15:00.")];
@@ -110,5 +130,29 @@ export function checkReadingScope({local,bi,fixture,render}){
   both(lens,"zh",[summary.zh,"谁来认定记录有效？"],["谁当场有结果"]);
   both(lens,"en",[summary.en,"Who accepts the record?"],["an immediate result"]);
   assert.equal(readingView({...lens,raw_text:lens.raw_text+"当天当场有结果。"},"zh").lens.reading,"分类决定谁当场有结果。");
+  function verifyLens(text,expected=text){
+    const record=structuredClone(lens);
+    for(const lang of ["zh","en"]){
+      const limit=lang==="zh"?"谁来认定记录有效？":"Who accepts the record?";
+      const joined=joinLens(text[lang],limit);
+      record.result.sociology[lang]=joined.text;
+      record.result.depth.sociologyOpenPointAt[lang]=joined.openPointAt;
+      assert.deepEqual(readingView(record,lang).lens,{reading:expected[lang],limit});
+      both(record,lang,[expected[lang],limit]);
+    }
+  }
+  verifyLens(bi("分类决定由谁复核，并不代表当场有结果。材料不足会改变审核路径。",
+    "The classification does not promise an immediate result. Missing evidence changes the review route."));
+  verifyLens(bi("能否当场有结果？原文没有说明。","Is an immediate result guaranteed? The ad does not say."));
+  verifyLens(bi("当场有结果的说法没有依据。","An immediate result is not guaranteed."));
+  verifyLens(bi("可直接确认不足以证明当场有结果。","The wording does not imply an immediate result."));
+  verifyLens(bi("分类决定哪些工单当场有结果，哪些要多等主管审核；金额或材料不满足就不能直接确认。",
+    "Classification determines who gets an immediate result."),summary);
+  verifyLens(bi("先检查材料。分类决定谁当场有结果。再记录分流原因。",
+    "Check the evidence. Classification determines who gets an immediate result. Log the reason."),
+    bi("先检查材料。"+summary.zh+"再记录分流原因。","Check the evidence. "+summary.en+" Log the reason."));
+  verifyLens(bi("分类决定谁当场有结果。","The classification does not promise an immediate result."),
+    bi(summary.zh,"The classification does not promise an immediate result."));
+  verifyLens(bi("不同门槛决定谁当场有结果。","Different thresholds determine who gets an immediate result."),summary);
   console.log(JSON.stringify({sourceBoundClarifications:true,unmodifiedArchive:true,counterexamples:true}));
 }

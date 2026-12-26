@@ -145,6 +145,43 @@ console.log(JSON.stringify({bilingual_grouping_and_restrictions:true}));
 console.log(JSON.stringify({legacy_draft_source_and_export:true}));
 
 {
+ const {ruleDraft}=local("lib/analysis-engine.ts");
+ const {readingSections}=local("lib/reading-sections.ts");
+ const {readingBlocks,readingMarkdown}=local("lib/reading-export.ts");
+ for(const [title,quote,conditions] of [
+  ["图书管理员","整理归还的书籍并放回原书架。","每周到岗三天，周末休息。接受没有经验的应聘者。"],
+  ["Labelling assistant","Record the colour of each spool.","Three days per week. No experience required."]
+ ]){
+  const raw=title+"\n"+quote+"\n"+conditions;
+  const a={...fixture(),title,raw_text:raw,engine:"rules",status:"draft",revision:1,result:ruleDraft(raw,title,[])};
+  const before=structuredClone(a),task=a.result.depth.deliverables[0];
+  const visible=readingSections(a);
+  assert.deepEqual(visible.draftQuotes,[quote]);
+  assert.equal(visible.tasks.length,0);
+  assert(visible.displayConditions.length);
+  for(const lang of ["zh","en"]){
+   for(const view of [render(a,lang),readingBlocks(a,lang).map(b=>b.text).join("\n"),readingMarkdown(a,lang)]){
+    assert(view.includes(quote)&&view.includes(a.result.questions[0][lang]));
+    assert(visible.displayConditions.every(c=>view.includes(c[lang])));
+    assert(!/工作交付|Deliverable|这项里的行业用语|Industry terms in this task|逐条拆解工作职责|The work, step by step|可以准备的材料|Materials you could prepare/.test(view));
+    for(const field of [task.task,task.output,task.check])assert(!view.includes(field[lang]));
+   }
+  }
+  assert.deepEqual(a,before);
+  for(const changes of [{revision:2},{status:"published"},{engine:"model"},{engine:"curated"}]){
+   assert.equal(readingSections({...a,...changes}).draftQuotes,undefined);
+  }
+ }
+ for(const version of ["work-language-v13","work-language-v14"]){
+  const a=fixture();
+  a.result.analysisVersion=version;
+  a.result.depth.deliverables[0].action=bi("逐项检查","Check each item");
+  for(const view of [render(a),readingMarkdown(a,"zh")])assert(view.includes("可以交什么"));
+ }
+}
+console.log(JSON.stringify({rule_placeholders_hidden:true,original_excerpts_retained:true,unchanged_records:true,v13_and_v14:true}));
+
+{
  const {unpackReading}=local("lib/jd-wire.ts");
  const {resultSchema,deepEvidenceErrors}=local("lib/analysis-contract.ts");
  const {planEnglishRepair,applyEnglishRepair}=local("lib/english-field-repair.ts");

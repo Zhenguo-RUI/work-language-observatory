@@ -11,12 +11,18 @@ export function readingBlocks(stored:Analysis,lang:"zh"|"en"):ReadingBlock[]{
  const {analysis:a,lens,rules}=readingView(stored,lang);
  const r=a.result,t=(zh:string,en:string)=>lang==="zh"?zh:en,translation=r.sourceTranslation;
  const blocks:ReadingBlock[]=[];
- const {attached,standalone,mapQuotes,priority,draftDuties,showReading,displayConditions,limits}=readingSections(a),labels=dutyLabels(a,lang);
+ const {tasks,draftQuotes,attached,standalone,mapQuotes,priority,draftDuties,showReading,displayConditions,limits}=readingSections(a),labels=dutyLabels(a,lang);
  const add=(kind:ReadingBlock["kind"],text:string|undefined)=>{if(text?.trim())blocks.push({kind,text:text.trim()});};
  add("title",lang==="en"&&translation?translation.titleEn:a.title);
  if(a.engine==="rules")add("meta",t("本页是原文核对草稿，完整分析尚未生成。","Source review draft. The full analysis is unavailable."));
  if(lang==="en")add("meta",`${translation?"Original job title":"Original job title (full translation not yet generated)"}: ${a.title}`);
- add("subheading",r.headline[lang]);add("body",r.role[lang]);
+ if(draftQuotes){
+  add("subheading",t("岗位原文","Job posting"));
+  if(!draftQuotes.length)add("body",t("请核对完整原文。","Check the full posting."));
+  for(const quote of draftQuotes)add("quote",quote);
+ }else{
+  add("subheading",r.headline[lang]);add("body",r.role[lang]);
+ }
  if(priority){add("subheading",t("先核对这句","Check this clause"));add("quote",priority);}
  if(r.competenceWords?.length){add("heading",t("这份 JD 里的能力词","Competence words in this JD"));for(const word of r.competenceWords){add("subheading",word.term);add("quote",word.quote);add("meta",t("一种理解","One interpretation"));add("body",word.meaning[lang]);for(const q of word.evidenceQuotes)add("quote",q);add("body",word.question[lang]);}}
  if(a.company!==undefined&&!a.company.trim())add("body",t("未填写公司，本次只依据 JD 原文","No company was entered; this reading uses the JD only."));
@@ -32,13 +38,13 @@ export function readingBlocks(stored:Analysis,lang:"zh"|"en"):ReadingBlock[]{
  }
  if(r.depth){
   const d=r.depth;
-  if(d.deliverables.length){add("heading",t("逐条拆解工作职责","The work, step by step"));
+  if(tasks.length){add("heading",t("逐条拆解工作职责","The work, step by step"));
    const grouped=groupedDuties(a,lang);
    if(grouped.length){
     add("subheading",t("职责合并与拆分说明","How source duties were grouped"));
     for(const item of grouped){add("quote",item.quote);add("body",item.description);}
    }
-   for(const [index,x] of d.deliverables.entries()){
+   for(const [index,x] of tasks.entries()){
     add("subheading",`${index+1}. ${x.task[lang]}`);add("quote",x.quote);
     if(a.engine==="rules"&&d.dutyCoverage?.length)continue;
     add("meta",t("以下做法、示例与交付供准备时参考。","The approaches, examples and outputs below are suggestions for preparation."));
@@ -62,7 +68,7 @@ export function readingBlocks(stored:Analysis,lang:"zh"|"en"):ReadingBlock[]{
    if(d.preparation.materials.length){add("subheading",t("可以准备的材料（建议）","Materials you could prepare (suggested)"));for(const item of d.preparation.materials)add("body",item[lang]);}
    if(d.preparation.practice.length){add("subheading",t("面试练习","Interview practice"));for(const item of d.preparation.practice){add("body",item.question[lang]);add("body",item.approach[lang]);}}
   }
-  if(d.deliverables.length&&!draftDuties){
+  if(tasks.length&&!draftDuties){
   add("heading",t("工具、协作与决定权","Tools, collaboration and decisions"));
   for(const key of ["object","tools","partners","authority"] as const){
    const label={object:t("工作对象","Work object"),tools:t("工具","Tools"),partners:t("协作对象","Participants"),authority:t("权限","Authority")}[key];

@@ -23,23 +23,42 @@ function readingNotes({engine,result,raw_text}:Analysis){
   return {displayConditions,limits};
 }
 
+// ruleDraft fills the required task and term slots even when no rule fits.
+// Identify the original template, never a reviewed record or an ordinary
+// rule reading that happens to have no numbered duties.
+function placeholderQuotes({engine,status,revision,raw_text:raw,result:r}:Analysis){
+  const d=r.depth;
+  if(engine!=="rules"||status!=="draft"||revision!==1||d?.basis!=="rules"||
+    d.dutyCoverage?.length||d.preparation||d.example||d.deliverables.length>1)return;
+  const task=d.deliverables[0];
+  const placeholder=r.terms.find(term=>task
+    ?term.term==="工作交付 / Deliverable"&&term.quote===task.quote&&term.meaning.zh===task.task.zh&&term.meaning.en===task.task.en
+      &&!task.action&&!task.object&&!task.purpose&&!task.scenario
+    :term.term===term.quote.slice(0,28)&&term.meaning.zh==="这段原文可作为任务线索，但当前规则不能可靠补充具体解释。");
+  if(!placeholder)return;
+  const quotes=[...new Set([placeholder.quote,...d.workMap.quotes])].filter(q=>q.trim()&&raw.includes(q));
+  return {placeholder,quotes};
+}
+
 // A word in a qualification may have no matching duty. Give it a home of
 // its own on screen and in exports; never append untrusted text to a URL.
 export function readingSections(analysis:Analysis){
   const {result:r,raw_text:raw,engine}=analysis;
-  const tasks=r.depth?.deliverables||[];
+  const sourceDraft=placeholderQuotes(analysis);
+  const tasks=sourceDraft?[]:r.depth?.deliverables||[];
   const draftDuties=engine==="rules"&&!!r.depth?.dutyCoverage?.length;
   const priority=draftDuties?tasks.find(task=>task.quote.length<=320&&raw.includes(task.quote)
     &&/批准|确认后|未经|不得|只能由|才可|才[能方]|须上报|通知.{1,6}后|只有|\b(?:approval|only after|authorised|authorized|must not|must report|confirm(?:ed|ation)?)\b/i.test(task.quote))?.quote:undefined;
   const attached=tasks.map(():typeof r.terms=>[]);
   const standalone:typeof r.terms=[];
   for(const term of draftDuties?[]:r.terms){
+    if(sourceDraft&&(term===sourceDraft.placeholder||!term.term.trim()||!term.quote.includes(term.term)||!raw.includes(term.quote)))continue;
     const index=term.quote?tasks.findIndex(x=>x.quote&&(x.quote.includes(term.quote)||term.quote.includes(x.quote))):-1;
     if(index<0)standalone.push(term);
     else attached[index].push(term);
   }
   const mapQuotes=[...new Set(r.depth?.workMap?.quotes||[])].filter(s=>s.trim()&&raw.includes(s));
-  return {attached,standalone,mapQuotes,priority,draftDuties,showReading:engine!=="rules",...readingNotes(analysis)};
+  return {tasks,draftQuotes:sourceDraft?.quotes,attached,standalone,mapQuotes,priority,draftDuties,showReading:engine!=="rules",...readingNotes(analysis)};
 }
 
 // Preserve the full prose for validation and editing. Only the flat protocol
@@ -88,7 +107,7 @@ export function dutyLabels(analysis:Analysis,lang:"zh"|"en"){
   const t=(zh:string,en:string)=>lang==="zh"?zh:en;
   // A version tag alone cannot turn an older task/quote pair into a practice example.
   const hasPractice=analysis.result.depth?.deliverables.some(task=>task.action||task.scenario);
-  return hasPractice&&analysis.result.analysisVersion==="work-language-v13"?
+  return hasPractice&&["work-language-v13","work-language-v14"].includes(analysis.result.analysisVersion??"")?
     {scenario:t("模拟练习","Practice scenario"),output:t("可以交什么","One possible output"),check:t("怎样核对","How to check it")}:
     {scenario:t("举个例子","An example"),output:t("最后交什么","What you hand over"),check:t("做到什么算好","What good work looks like")};
 }

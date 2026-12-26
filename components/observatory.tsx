@@ -44,6 +44,9 @@ function startReadingTimer(){
  return {startedAt,elapsed:()=>Date.now()-startedAt};
 }
 const inputDraftKey="wlo-input-draft-v1";
+function missingReadingNotice(language:string){
+ return language==="en"?"This reading is no longer available. Showing your history.":"没有找到这份记录，已返回我的分析。";
+}
 function removeMatchingDraft(snapshot:string|null){
  // A retry, another tab, or a direct link may have left a different JD here.
  try{if(snapshot&&localStorage.getItem(inputDraftKey)===snapshot)localStorage.removeItem(inputDraftKey);}catch{/* Storage may be disabled. */}
@@ -73,7 +76,11 @@ export default function Observatory({admin=false,initialLanguage="zh",initialVie
  const [modelName,setModelName]=useState(""),[methodNote,setMethodNote]=useState("");
  const [translations,setTranslations]=useState<Record<string,SourceTranslation>>({}),[translating,setTranslating]=useState(false),[translationError,setTranslationError]=useState(""),[localTranslator,setLocalTranslator]=useState(false);
  const generationController=useRef<AbortController|null>(null);
- const [generationError,setGenerationError]=useState("");
+ const [formFailure,setFormFailure]=useState<{submission:ReadingSubmission;message:Bi}|null>(null);
+ // Only offer a retry while the visible form matches the failed submission,
+ // including the user's choice of whether to send it for AI analysis.
+ const failed=formFailure?.submission;
+ const retryableForm=failed&&failed.rawText===raw&&failed.title===title&&failed.company===company&&failed.sourceUrl===url&&failed.useModel===useModel?formFailure:null;
  const draftTitle=useRef<HTMLInputElement>(null),draftCompany=useRef<HTMLInputElement>(null),draftUrl=useRef<HTMLInputElement>(null);
  const [draftReady,setDraftReady]=useState(false);
  const translationRun=useRef(0),jdInput=useRef<HTMLTextAreaElement>(null),focusJdInput=useRef(false);
@@ -149,7 +156,7 @@ export default function Observatory({admin=false,initialLanguage="zh",initialVie
    if(loading||historyLoading){setView("analyze");return}
    q.delete("analysis");q.set("page","history");
    history.replaceState(history.state,"",u);
-   setNotice((language||lang)==="en"?"This reading is no longer available. Showing your history.":"没有找到这份记录，已返回我的分析。");
+   setNotice(missingReadingNotice(language||lang));
    setView("history");
   };
   window.addEventListener("popstate",revisit);
@@ -204,6 +211,18 @@ export default function Observatory({admin=false,initialLanguage="zh",initialVie
   window.addEventListener("focus",reload);
   return()=>window.removeEventListener("focus",reload);
  },[admin]);
+ // A focus refresh can remove the open record without a popstate event.
+ // Wait for both stores so an available account or temporary copy still wins.
+ useEffect(()=>{
+  if(admin||view!=="read"||selected||loading||historyLoading)return;
+  let active=true;
+  queueMicrotask(()=>{
+   if(!active)return;
+   translationRun.current++;setTranslating(false);setTranslationError("");setSelectedQuote("");
+   setSelectedId(null);setNotice(missingReadingNotice(lang));setView("history");
+  });
+  return()=>{active=false};
+ },[admin,view,selected,loading,historyLoading,lang]);
  async function rememberReading(a:Analysis){
   try{await saveLocalReading(a);}
   catch{
@@ -264,7 +283,7 @@ export default function Observatory({admin=false,initialLanguage="zh",initialVie
  function choose(a:Analysis,editing=false){if(!admin)trackUsage(view==="history"?"history_read":"analysis_open",{view:"read"});translationRun.current++;setTranslating(false);setTranslationError("");setSelectedId(a.id);setSelectedQuote("");setView(editing?"edit":"read");setReviewNote("");setIssues([]);if(editing)setEdit(structuredClone(a.result));window.scrollTo({top:0,behavior:"smooth"});}
  function prepareReadingInput(clear:boolean){
   if(busy||generating)return;
-  translationRun.current++;setTranslating(false);setTranslationError("");setSelectedQuote("");setNotice("");setGenerationError("");setReviewNote("");setIssues([]);setEdit(null);
+  translationRun.current++;setTranslating(false);setTranslationError("");setSelectedQuote("");setNotice("");setFormFailure(null);setReviewNote("");setIssues([]);setEdit(null);
   if(clear){if(!admin)trackUsage("next_jd",{view:"analyze"});setTitle("");setCompany("");setRaw("");setUrl("");setSelectedId(null);setPreview(null);setFilter("all");setQuery("");setGenerationStage("sending");setGenerationStarted(0);}
   else if(selected){setTitle(selected.title);setCompany(selected.company);setRaw(selected.raw_text);setUrl(selected.source_url);}
   focusJdInput.current=true;setView("analyze");
@@ -272,7 +291,7 @@ export default function Observatory({admin=false,initialLanguage="zh",initialVie
  useEffect(()=>{if(view!=="analyze"||!focusJdInput.current)return;focusJdInput.current=false;jdInput.current?.focus({preventScroll:true});window.scrollTo({top:0,behavior:"smooth"});},[view]);
  async function submit(submission:ReadingSubmission={title,company,rawText:raw,sourceUrl:url,useModel},retryReadingId?:string){
   if(busy)return;if(submission.rawText.trim().length<40){setNotice(t("请粘贴至少40字的完整岗位描述。","Paste a job description of at least 40 characters."));return;}
-  const controller=new AbortController();generationController.current=controller;setGenerationError("");setNotice("");
+  const controller=new AbortController();generationController.current=controller;setFormFailure(null);setNotice("");
   const timer=startReadingTimer();setGenerationStarted(timer.startedAt);setGenerationStage("sending");setGenerating(true);setBusy(true);trackUsage("analyze_click",{view:"analyze"});
   try{
    const d=await requestAnalysis(submission,setGenerationStage,controller.signal);
@@ -280,15 +299,24 @@ export default function Observatory({admin=false,initialLanguage="zh",initialVie
    setGenerationStage("saving");
    const stored=admin||await rememberReading(d.analysis);
    if(stored&&!admin&&!retryReadingId)removeMatchingDraft(JSON.stringify({raw:submission.rawText,title:submission.title,company:submission.company,url:submission.sourceUrl}));
-   setPreview(d.analysis);if(!d.ephemeral)void refresh().then(data=>{if(data.analyses.some(a=>a.id===d.analysis.id&&a.revision>=d.analysis.revision))setPreview(current=>current?.id===d.analysis.id?null:current)}).catch(()=>{});choose(d.analysis);if(!d.modelError&&!d.reused)recordAnalysisTiming(timer.elapsed(),submission.useModel);
+   // A guest result is already in localReadings or temporaryReadings. A second
+   // copy in preview would keep it downloadable after deletion in another tab.
+   setPreview(d.ephemeral?null:d.analysis);
+   if(!d.ephemeral)void refresh().then(data=>{if(data.analyses.some(a=>a.id===d.analysis.id&&a.revision>=d.analysis.revision))setPreview(current=>current?.id===d.analysis.id?null:current)}).catch(()=>{});
+   choose(d.analysis);if(!d.modelError&&!d.reused)recordAnalysisTiming(timer.elapsed(),submission.useModel);
    if(d.modelError){const reason=modelFailureText(d.modelFailure);setReadingFailures(old=>({...old,[d.analysis.id]:reason}));setNotice(reason[lang]+" "+t("当前展示证据草稿。","An evidence draft is shown. ")+(admin?t("已保存到工作区。","Saved to the workspace."):stored?t("已保存到本机，可点击“重新生成模型分析”。","Saved in this browser. Select Retry model analysis."):t("本机保存失败，请先下载当前结果。","Browser storage failed. Download the current result first.")));}
    else if(d.reused&&stored)setNotice(t("已打开同一文本的已有结果。","Opened the existing result for this text."));
    else if(stored&&!admin)setNotice(t("分析已完成，已保存到“我的分析”。","Reading complete. Saved to My readings in this browser."));
   }catch(e){
    const cancelled=controller.signal.aborted;let draftSaved=false;
    if(!admin&&!retryReadingId){const date=new Date().toISOString();draftSaved=await rememberReading({id:`draft-${crypto.randomUUID()}`,title:submission.title||t("未完成的分析","Unfinished reading"),company:submission.company,raw_text:submission.rawText,source_url:submission.sourceUrl,text_hash:"",engine:"rules",status:"draft",revision:1,created_at:date,updated_at:date,result:{headline:{zh:"分析尚未完成",en:"Analysis unfinished"},role:{zh:"已保留原文，可以修改后重新分析。",en:"The original text is saved. Edit it or try the analysis again."},terms:[],sociology:{zh:"",en:""},questions:[],conditions:[],gaps:[],comparisons:[]}});}
+   if(cancelled&&retryReadingId){setNotice(t("已取消重新分析，原记录未改动。","Retry cancelled. The original reading is unchanged."));return;}
    if(cancelled){setNotice(draftSaved?t("已取消等待，输入已保存为本机草稿。","Waiting cancelled. Your input is saved as a local draft."):t("已取消等待，输入仍在当前页面。","Waiting cancelled. Your input remains on this page."));return;}
-   const original=(e as Error).message,network=/fetch failed|failed to fetch|network\s*error|load failed|analysis_connection|analysis_stream_invalid|connection ended|connection unavailable/i.test(original);const message=network?modelFailureText("analysis_connection_error"):/^analysis_/.test(original)?modelFailureText(original):{zh:localizeError(original,"zh"),en:localizeError(original,"en")};if(retryReadingId)setReadingFailures(old=>({...old,[retryReadingId]:message}));setGenerationError(message[lang]);setNotice(message[lang]);}finally{generationController.current=null;setGenerating(false);setBusy(false);}
+   const original=(e as Error).message,network=/fetch failed|failed to fetch|network\s*error|load failed|analysis_connection|analysis_stream_invalid|connection ended|connection unavailable/i.test(original);const message=network?modelFailureText("analysis_connection_error"):/^analysis_/.test(original)?modelFailureText(original):{zh:localizeError(original,"zh"),en:localizeError(original,"en")};
+   if(retryReadingId)setReadingFailures(old=>({...old,[retryReadingId]:message}));
+   else setFormFailure({submission,message});
+   setNotice(message[lang]);
+  }finally{generationController.current=null;setGenerating(false);setBusy(false);}
  }
 
  async function saveReview(status:Analysis["status"]){if(!selected||!edit||busy)return;setBusy(true);try{const d=await api<{analysis:Analysis}>(`/api/analyses/${selected.id}`,{method:"PATCH",body:JSON.stringify({result:edit,status,revision:selected.revision,note:reviewNote,issues})});await refresh();setEdit(structuredClone(d.analysis.result));setNotice(status==="published"?t("复核版本已保存。云端记录会更新；匿名分享副本不会改写用户的本机历史。","Reviewed version saved. Cloud records update; anonymously shared copies do not overwrite a visitor’s local history."):t("已保存复核记录与版本。","Review and version saved."));setReviewNote("");}catch(e){setNotice((e as Error).message)}finally{setBusy(false)}}
@@ -334,16 +362,17 @@ export default function Observatory({admin=false,initialLanguage="zh",initialVie
  {!loading&&!boot.settings.modelConnected&&<div className="analysis-availability" role="status">{t("模型暂未连接，目前可以生成证据草稿。","The model is unavailable. You can still create an evidence draft.")}</div>}
  <section className="panel input-panel" aria-label={t("分析岗位描述","Analyse a job description")}>
  <div className="jd-input-wrap"><WloIllustration name="ladder" width={110} className="home-ladder" alt={t("站在梯子上整理招聘文字的小人","A person on a ladder arranging job-description notes")}/><label className="sr-only" htmlFor="jd-text">{t("完整岗位描述","Complete job description")}</label><textarea ref={jdInput} id="jd-text" className="jd-input" readOnly={generating} placeholder={t("把职责、任职要求和工作条件整段贴进来。\n例如：负责跨部门推进需求实施，具备较强的自驱力……","Paste the JD, including responsibilities, requirements and working conditions.")} value={raw} maxLength={24000} onChange={e=>setRaw(e.target.value)}/></div>
- <div className="input-footer"><svg className="example-curve" viewBox="0 0 54 44" aria-hidden="true"><path d="M49 36C21 40 11 33 13 10M7 17l6-9 7 8"/><circle cx="13" cy="8" r="2"/></svg><button className="text-button demo-button" disabled={busy} onClick={()=>{setTitle(t(PUBLIC_DEMO.titleZh,PUBLIC_DEMO.titleEn));setCompany("");setUrl("");setRaw(lang==="zh"?PUBLIC_DEMO.rawZh:PUBLIC_DEMO.rawEn);jdInput.current?.focus();}}>{t("试试示例（假设）","Try an example (hypothetical)")}</button><a className="text-button" href={`/?page=sample&lang=${lang}`}>{t("直接看一份分析结果","View a complete sample")}</a><span className="t-mono">{raw.length.toLocaleString()} / 24,000</span>{<button className="text-button clear-input" disabled={busy||!raw} onClick={()=>{setRaw("");setTitle("");setCompany("");setUrl("");setGenerationError("");jdInput.current?.focus();}}>{t("清空","Clear")}</button>}{generating&&<span className="pill pill--draft">{draftUnavailable?t("仅本页保留输入","Input kept in this tab"):t("已保留","Input kept")}</span>}</div>
+ <div className="input-footer"><svg className="example-curve" viewBox="0 0 54 44" aria-hidden="true"><path d="M49 36C21 40 11 33 13 10M7 17l6-9 7 8"/><circle cx="13" cy="8" r="2"/></svg><button className="text-button demo-button" disabled={busy} onClick={()=>{setTitle(t(PUBLIC_DEMO.titleZh,PUBLIC_DEMO.titleEn));setCompany("");setUrl("");setRaw(lang==="zh"?PUBLIC_DEMO.rawZh:PUBLIC_DEMO.rawEn);jdInput.current?.focus();}}>{t("试试示例（假设）","Try an example (hypothetical)")}</button><a className="text-button" href={`/?page=sample&lang=${lang}`}>{t("直接看一份分析结果","View a complete sample")}</a><span className="t-mono">{raw.length.toLocaleString()} / 24,000</span>{<button className="text-button clear-input" disabled={busy||!raw} onClick={()=>{setRaw("");setTitle("");setCompany("");setUrl("");setFormFailure(null);jdInput.current?.focus();}}>{t("清空","Clear")}</button>}{generating&&<span className="pill pill--draft">{draftUnavailable?t("仅本页保留输入","Input kept in this tab"):t("已保留","Input kept")}</span>}</div>
  <div className="input-meta"><label>{t("岗位名称","Role title")}<span className="optional-label">{t("（可选）"," (optional)")}</span><input ref={draftTitle} readOnly={generating} placeholder={t("如：高级产品经理","e.g. Senior product manager")} value={title} onChange={e=>setTitle(e.target.value)}/></label><div className="home-company-field"><label htmlFor="home-company">{t("公司名称","Company")}<span className="optional-label">{t("（可选）"," (optional)")}</span></label><div className="home-company-row"><input ref={draftCompany} id="home-company" readOnly={generating} placeholder={t("如：星云科技","e.g. Acme Technology")} value={company} onChange={e=>setCompany(e.target.value)}/><CompanyLookupPreview company={company} lang={lang} disabled={busy||generating} compact/></div></div></div>
  <details className="source-details"><summary>{t("来源链接与更多分析选项","Source link and analysis options")}</summary><label>{t("来源链接（可选）","Source URL (optional)")}<input ref={draftUrl} readOnly={generating} placeholder="https://…" type="url" value={url} onChange={e=>setUrl(e.target.value)}/></label><label className="model-choice"><input type="checkbox" checked={useModel} disabled={loading||!boot.settings.modelConnected||generating} onChange={e=>setUseModel(e.target.checked)}/>{t("使用 AI 分析","Use AI analysis")}</label><p className="small muted">{t("关闭后仅生成规则辅助的证据草稿。","Turn off to create a rule-assisted evidence draft only.")}</p></details>
  {!generating&&<div className="home-submit-area"><div className="home-submit-actions"><button className="button primary" disabled={loading||busy||raw.trim().length<40} onClick={()=>void submit()}>{loading?t("正在准备…","Preparing…"):t(useModel?"分析一份 JD":"生成证据草稿",useModel?"Analyse a JD":"Create draft")}<ArrowRight size={20}/></button><button className="text-button" onClick={()=>setView("lexicon")}>{t("从一个关键词开始","Start with a keyword")}</button></div><div className="home-submit-note"><div className="wlo-promises"><p>{loading?t("可以先粘贴 JD，正在准备分析服务。","Paste your JD while the analysis service connects."):useModel?t("JD 发送至 AI 服务分析，不向其他访客公开。","Your JD goes to the AI service, not to other visitors."):t("当前生成规则辅助草稿。","A rule-assisted draft will be generated.")}</p><p className="save-note">{draftUnavailable?t("当前输入未能保存，请保留本页。","The input could not be saved. Keep this tab open."):temporaryReadings.length?t("有结果未存到本机，请在「我的分析」中打开并下载。","Some readings could not be saved locally. Open My Analyses to download them."):t("结果会尝试保存到本机的「我的分析」。","This browser will try to save the result in My Analyses.")}</p></div><WloIllustration name="pair" width={220} className="home-pair" alt={t("两人举着标出同一个词的不同工作说明","Two people comparing the same word in different job descriptions")}/></div></div>}
  {generating&&<><WloIllustration name="reader" width={110} className="home-loading-figure"/><GenerationProgress stage={generationStage} startedAt={generationStarted} model={useModel} lang={lang}/><button className="text-button cancel-generation" onClick={()=>generationController.current?.abort()}>{t("取消并保留草稿","Cancel and keep draft")}</button></>}
- {generationError&&<div className="wlo-generation-failure" role="alert"><WloIllustration name="torn" width={85}/><div><strong>{t("分析未完成","Analysis unfinished")}</strong><p>{generationError}</p><p>{t("输入已保留，无需重贴。可以再试一次，或先看完整示例。","Your input is kept. Retry, or read the complete sample.")}</p><button className="button secondary" disabled={busy} onClick={()=>void submit()}>{t("重试","Retry")}</button> <button className="text-button" onClick={()=>setView("history")}>{t("查看草稿","View drafts")}</button> <a className="text-button" href={`/?page=sample&lang=${lang}`}>{t("查看完整示例","Read the complete sample")}</a></div></div>}
+ {retryableForm&&<div className="wlo-generation-failure" role="alert"><WloIllustration name="torn" width={85}/><div><strong>{t("分析未完成","Analysis unfinished")}</strong><p>{retryableForm.message[lang]}</p><p>{t("输入已保留，无需重贴。可以再试一次，或先看完整示例。","Your input is kept. Retry, or read the complete sample.")}</p><button className="button secondary" disabled={busy} onClick={()=>void submit(retryableForm.submission)}>{t("重试","Retry")}</button> <button className="text-button" onClick={()=>setView("history")}>{t("查看草稿","View drafts")}</button> <a className="text-button" href={`/?page=sample&lang=${lang}`}>{t("查看完整示例","Read the complete sample")}</a></div></div>}
  </section>
  <HomeResearchNote lang={lang}/>
  </div><HomeContexts lang={lang} onCompare={()=>{setInitialTerm("数据");setView("lexicon")}}/></div>
  </>}
+ {view==="read"&&!selected&&<p className="small muted" role="status">{t("正在核对可用的分析记录…","Checking available readings…")}</p>}
  {view==="read"&&selected&&<>
  <div className="result-heading"><div className="wlo-result-tools"><button className="text-button" disabled={busy||generating} onClick={()=>prepareReadingInput(false)}>{t("修改这份 JD","Edit this JD")}</button><details className="wlo-download"><summary>{t("下载","Download")}</summary><div><button className="text-button" disabled={exportingPdf} onClick={()=>void exportReading(selected,"pdf")}><Download size={15}/>{exportingPdf?t("正在生成…","Preparing…"):"PDF"}</button><button className="text-button" onClick={()=>void exportReading(selected,"markdown")}>Markdown</button></div></details></div><button className="button primary compact" disabled={busy||generating} onClick={()=>prepareReadingInput(true)}>{t("分析下一份","Analyse another")}<ArrowRight size={16}/></button></div>
  <div className="wlo-reading-status"><span>{engineText[selected.engine][lang]} · {formatDate(selected.updated_at,lang)}</span><button className="text-button" onClick={()=>setView("history")}>{!temporary&&localReadings.some(a=>a.id===selected.id)?t("已存本机 · 我的分析","Saved here · My Analyses"):t("我的分析","My Analyses")}<ChevronRight size={14}/></button></div>

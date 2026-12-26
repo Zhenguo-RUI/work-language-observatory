@@ -76,6 +76,7 @@ async function session({blocked="none",language="zh",link=false,otherInput=false
     "@/lib/analysis-stream":{requestAnalysis:async (input,_stage,signal)=>{
       requests.push({...input});
       if(requests.length===1){
+        if(firstRequest==="draft")return {analysis:{...submitted,engine:"rules",raw_text:input.rawText},ephemeral:true,modelError:true,modelFailure:"model_contract_invalid_after_one_repair"};
         if(firstRequest==="fail")throw new Error("analysis_rate_limited");
         if(firstRequest==="wait")return new Promise((_,reject)=>signal.addEventListener("abort",()=>reject(signal.reason),{once:true}));
       }
@@ -138,6 +139,16 @@ for(const firstRequest of ["fail","wait"]){
   assert.deepEqual(page.requests,[expected,expected]);
   assert.equal(page.get("HandoffReading").analysis.raw_text,saved.raw_text);
   assert.equal(page.data.get(draftKey),draft(paste));
+}
+
+// The in-page status and retry control remain visible without a fixed
+// success/failure popup covering the next action on a narrow screen.
+for(const kind of ["ok","draft"]){
+  const page=await session({firstRequest:kind});
+  await page.click("分析一份 JD");
+  assert.match(page.text(),/已存本机/);
+  assert.doesNotMatch(page.text(),/分析已完成，已保存到|当前展示证据草稿|重新生成模型分析/);
+  if(kind==="draft")assert.match(page.get("ModelRetryPanel").message.zh,/未通过/);
 }
 
 // Failed form submissions can still retry their own payload. A changed form

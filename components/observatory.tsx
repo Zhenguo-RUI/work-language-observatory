@@ -304,9 +304,10 @@ export default function Observatory({admin=false,initialLanguage="zh",initialVie
    setPreview(d.ephemeral?null:d.analysis);
    if(!d.ephemeral)void refresh().then(data=>{if(data.analyses.some(a=>a.id===d.analysis.id&&a.revision>=d.analysis.revision))setPreview(current=>current?.id===d.analysis.id?null:current)}).catch(()=>{});
    choose(d.analysis);if(!d.modelError&&!d.reused)recordAnalysisTiming(timer.elapsed(),submission.useModel);
-   if(d.modelError){const reason=modelFailureText(d.modelFailure);setReadingFailures(old=>({...old,[d.analysis.id]:reason}));setNotice(reason[lang]+" "+t("当前展示证据草稿。","An evidence draft is shown. ")+(admin?t("已保存到工作区。","Saved to the workspace."):stored?t("已保存到本机，可点击“重新生成模型分析”。","Saved in this browser. Select Retry model analysis."):t("本机保存失败，请先下载当前结果。","Browser storage failed. Download the current result first.")));}
+   // The reading already shows its save status, a persistent retry panel or
+   // the download warning. A second sticky notice obscures the first answer.
+   if(d.modelError){const reason=modelFailureText(d.modelFailure);setReadingFailures(old=>({...old,[d.analysis.id]:reason}));}
    else if(d.reused&&stored)setNotice(t("已打开同一文本的已有结果。","Opened the existing result for this text."));
-   else if(stored&&!admin)setNotice(t("分析已完成，已保存到“我的分析”。","Reading complete. Saved to My readings in this browser."));
   }catch(e){
    const cancelled=controller.signal.aborted;let draftSaved=false;
    if(!admin&&!retryReadingId){const date=new Date().toISOString();draftSaved=await rememberReading({id:`draft-${crypto.randomUUID()}`,title:submission.title||t("未完成的分析","Unfinished reading"),company:submission.company,raw_text:submission.rawText,source_url:submission.sourceUrl,text_hash:"",engine:"rules",status:"draft",revision:1,created_at:date,updated_at:date,result:{headline:{zh:"分析尚未完成",en:"Analysis unfinished"},role:{zh:"已保留原文，可以修改后重新分析。",en:"The original text is saved. Edit it or try the analysis again."},terms:[],sociology:{zh:"",en:""},questions:[],conditions:[],gaps:[],comparisons:[]}});}
@@ -375,7 +376,7 @@ export default function Observatory({admin=false,initialLanguage="zh",initialVie
  {view==="read"&&!selected&&<p className="small muted" role="status">{t("正在核对可用的分析记录…","Checking available readings…")}</p>}
  {view==="read"&&selected&&<>
  <div className="result-heading"><div className="wlo-result-tools"><button className="text-button" disabled={busy||generating} onClick={()=>prepareReadingInput(false)}>{t("修改这份 JD","Edit this JD")}</button><details className="wlo-download"><summary>{t("下载","Download")}</summary><div><button className="text-button" disabled={exportingPdf} onClick={()=>void exportReading(selected,"pdf")}><Download size={15}/>{exportingPdf?t("正在生成…","Preparing…"):"PDF"}</button><button className="text-button" onClick={()=>void exportReading(selected,"markdown")}>Markdown</button></div></details></div><button className="button primary compact" disabled={busy||generating} onClick={()=>prepareReadingInput(true)}>{t("分析下一份","Analyse another")}<ArrowRight size={16}/></button></div>
- <div className="wlo-reading-status"><span>{engineText[selected.engine][lang]} · {formatDate(selected.updated_at,lang)}</span><button className="text-button" onClick={()=>setView("history")}>{!temporary&&localReadings.some(a=>a.id===selected.id)?t("已存本机 · 我的分析","Saved here · My Analyses"):t("我的分析","My Analyses")}<ChevronRight size={14}/></button></div>
+ <div className="wlo-reading-status" aria-live="polite" aria-atomic="true"><span>{engineText[selected.engine][lang]} · {formatDate(selected.updated_at,lang)}</span><button className="text-button" onClick={()=>setView("history")}>{!temporary&&localReadings.some(a=>a.id===selected.id)?t("已存本机 · 我的分析","Saved here · My Analyses"):t("我的分析","My Analyses")}<ChevronRight size={14}/></button></div>
  {temporary&&<div className="analysis-availability" role="alert">
   <strong>{t("本次结果未能保存到本机。","This version could not be saved locally.")}</strong>{" "}
   {t("输入草稿可能仍留在本机。","A draft of your input may still be on this device.")}{" "}

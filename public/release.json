@@ -1,7 +1,12 @@
 {
-  "release": "communication-study-20261225",
-  "baseCommit": "784a63baae7409139e2feb21a4c6def00dbeba4b",
-  "scope": "bilingual-communication-study-downloads-and-replication",
-  "analysisContractRevision": "numbered-duty-scope-v2",
-  "preparedDate": "2026-12-25"
+  "release": "jd-lexicon-v13-20261226",
+  "baseCommit": "0d479950249ab9e7f0829f0191085afc31779f53",
+  "scope": "jd-v13-and-bilingual-lexicon",
+  "analysisContractRevision": "source-and-decision-v11",
+  "preparedDate": "2026-12-26",
+  "analysisVersion": "work-language-v13",
+  "modelTestCommit": "9037b14bd404a001d54a0e3dfd0261c64ba936f7",
+  "readerCommit": "14bf48d701a399972877a7d171b0574f953a5327",
+  "holdoutPassed": false,
+  "releaseNotes": "docs/prompts/eval/work-language-v13.md"
 }

@@ -26,8 +26,8 @@
       "en": "The existing vocabulary is retained. Body text is searched by exact substring after Unicode NFKC normalization and case folding, once per ad per term. Compound exclusions are retained separately as candidates. Published ad counts include all literal hits; their worker-directed meaning has not been fully reviewed."
     },
     "sampleNote": {
-      "zh": "案例使用归档广告的去识别释义，由AI起草或编辑，复核状态在词条上注明；这些挑选的对照不能代表用法比例。",
-      "en": "Examples are deidentified paraphrases of archived ads, drafted or edited by AI. Review status is shown with each entry. These selected contrasts do not represent a distribution of meanings."
+      "zh": "案例是归档广告的去识别释义，编写和复核状态见各案例的 reviewStatus。选例不反映各类用法所占的比例。",
+      "en": "These examples paraphrase deidentified advertisements from the archive. Each example carries a reviewStatus field. The selection does not show how common each usage is."
     },
     "candidateVocabulary": [
       "沟通",
@@ -200,8 +200,8 @@
             "en": "Analyse robot-arm performance through kinematic and dynamic modelling and simulation."
           },
           "reading": {
-            "zh": "模型给出一条预计轨迹。哪一段偏得最多、改了参数能否重现，是检验模型的两个办法。",
-            "en": "Compare the predicted path with the observed one. Locate the largest deviation and check whether it recurs when a parameter changes."
+            "zh": "比如，机械臂拐弯时偏离目标路径。改一个参数再仿真，看它在同一个弯道能否贴近目标。",
+            "en": "A simulated arm might stray from its target path on a bend. Change one parameter and see whether it tracks that bend more closely."
           },
           "question": {
             "zh": "模型效果按哪些误差或性能指标验收？",
@@ -1315,8 +1315,8 @@
             "en": "Execute the sales process, understand customers and maintain relationships, with commission in pay."
           },
           "reading": {
-            "zh": "售前咨询和长期跟进都写进了职责。公司有没有现成名单，哪次跟进能算进提成，还得另问。",
-            "en": "The role covers initial enquiries and later contact. The source of leads and the rules for crediting a sale remain open questions."
+            "zh": "广告提到了解客户需求、维护客户关系。谁提供名单，卖车后要跟多久，提成算给谁，还得另问。",
+            "en": "The ad mentions identifying customers’ needs and staying in touch. It leaves open who supplies leads, how long follow-up lasts after a sale and who earns the commission."
           },
           "question": {
             "zh": "线索由谁提供，跟进及提成归属怎样确认？",
@@ -1640,7 +1640,7 @@
           },
           "reading": {
             "zh": "岗位还要求提出预防措施。要知道一次改动有没有用，可以比较前后两段同样长的运行记录。",
-            "en": "The role includes preventing repeat faults. Compare equally long operating periods before and after a change to see what happened."
+            "en": "The role includes proposing ways to prevent repeat faults. Compare equally long operating periods before and after a change to see what happened."
           },
           "question": {
             "zh": "设备异常时谁能停机、改参数或批准恢复？",

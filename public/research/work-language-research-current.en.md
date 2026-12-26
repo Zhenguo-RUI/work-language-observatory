@@ -104,7 +104,7 @@ Archive sources also differ in collection period, selection and employer coverag
 - Ads do not record actual hours, experienced pressure or delivery of support; lexical associations cannot establish actual conditions.
 
 ### Reproducibility
-Counts, intervals, repeat detection, rule candidates and AI-review diagnostics have scripts, versioned rules and input hashes. Aggregate statistics, the automated codebook and review prompt are available in the repository; raw text and item-level AI labels remain local. Keyword examples have received an AI editorial review. No human reference labels or DSL correction are available; earlier model pilots are kept separate.
+Counts, intervals, repeat detection, rule candidates and AI-review diagnostics have scripts, versioned rules and input hashes. Aggregate statistics, the automated codebook and review prompt are available in the repository; raw text and item-level AI labels remain local. The download records the review status of each dictionary example in the reviewStatus field. No human reference labels or DSL correction are available; earlier model pilots are kept separate.
 [Scripts, rules and logs](https://github.com/Zhenguo-RUI/work-language-observatory/tree/main/research) · [Aggregate statistics](/research/stats.json)
 
 ### References

@@ -40,7 +40,7 @@ const data={
  methods:{corpusN:value('corpus.n'),archivedN:value('corpus.n'),uniqueN:value('corpus.n'),sources:[['51job','51job'],['boss','boss'],['liepin','liepin']].map(([label,key])=>({label,n:counts.by_source[key]})),
  scope:{zh:'{{stat:corpus.n|int}}份历史招聘归档，正文与规范化哈希均去重；采用非概率选样。',en:'{{stat:corpus.n|int}} historical advertisements, deduplicated by exact and normalized text; a non-probability sample.'},
  frequencyNote:{zh:'保留既有词表，正文经Unicode NFKC及大小写规范化后精确检索，每广告每词计一次。复合词排除另存候选，公开广告数为完整词面命中数，尚未判定全部用法是否指向劳动者。',en:'The existing vocabulary is retained. Body text is searched by exact substring after Unicode NFKC normalization and case folding, once per ad per term. Compound exclusions are retained separately as candidates. Published ad counts include all literal hits; their worker-directed meaning has not been fully reviewed.'},
- sampleNote:{zh:'案例使用归档广告的去识别释义，由AI起草或编辑，复核状态在词条上注明；这些挑选的对照不能代表用法比例。',en:'Examples are deidentified paraphrases of archived ads, drafted or edited by AI. Review status is shown with each entry. These selected contrasts do not represent a distribution of meanings.'},
+ sampleNote:{zh:'案例是归档广告的去识别释义，编写和复核状态见各案例的 reviewStatus。选例不反映各类用法所占的比例。',en:'These examples paraphrase deidentified advertisements from the archive. Each example carries a reviewStatus field. The selection does not show how common each usage is.'},
  candidateVocabulary:config.terms.map(k=>k.term),publishedAt:'2026-11-09',caseN:keywords.reduce((n,k)=>n+k.examples.length,0),semanticValidation:'human_review_pending'},
  keywords,
  report:{title:researchFraming.title,standfirst:researchFraming.lead,thesis:researchFraming.question,

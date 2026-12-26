@@ -142,8 +142,8 @@ export const keywordContexts: Record<string, KeywordContextEntry> = {
           "en": "Compare two paths of a robot arm"
         },
         "expertTake": {
-          "zh": "模型给出一条预计轨迹。哪一段偏得最多、改了参数能否重现，是检验模型的两个办法。",
-          "en": "Compare the predicted path with the observed one. Locate the largest deviation and check whether it recurs when a parameter changes."
+          "zh": "比如，机械臂拐弯时偏离目标路径。改一个参数再仿真，看它在同一个弯道能否贴近目标。",
+          "en": "A simulated arm might stray from its target path on a bend. Change one parameter and see whether it tracks that bend more closely."
         },
         "scenario": {
           "zh": "取同一动作的目标轨迹和仿真轨迹。标出相差最远的一段，只改一个参数再跑一次，看偏差往哪边变。",
@@ -1104,8 +1104,8 @@ export const keywordContexts: Record<string, KeywordContextEntry> = {
           "en": "Plan the call after a test drive"
         },
         "expertTake": {
-          "zh": "售前咨询和长期跟进都写进了职责。公司有没有现成名单，哪次跟进能算进提成，还得另问。",
-          "en": "The role covers initial enquiries and later contact. The source of leads and the rules for crediting a sale remain open questions."
+          "zh": "广告提到了解客户需求、维护客户关系。谁提供名单，卖车后要跟多久，提成算给谁，还得另问。",
+          "en": "The ad mentions identifying customers’ needs and staying in touch. It leaves open who supplies leads, how long follow-up lasts after a sale and who earns the commission."
         },
         "scenario": {
           "zh": "一位顾客关心车位够不够宽，另一位在意每月开支。给两人各写一条回访消息，说明准备替他核实什么。",
@@ -1385,7 +1385,7 @@ export const keywordContexts: Record<string, KeywordContextEntry> = {
         },
         "expertTake": {
           "zh": "岗位还要求提出预防措施。要知道一次改动有没有用，可以比较前后两段同样长的运行记录。",
-          "en": "The role includes preventing repeat faults. Compare equally long operating periods before and after a change to see what happened."
+          "en": "The role includes proposing ways to prevent repeat faults. Compare equally long operating periods before and after a change to see what happened."
         },
         "scenario": {
           "zh": "做两份各覆盖八小时的模拟运行记录，标出停机时段和重复报错。写出还缺什么证据才能判断改善能否持续。",

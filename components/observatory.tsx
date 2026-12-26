@@ -147,9 +147,10 @@ export default function Observatory({admin=false,initialLanguage="zh",initialVie
  // The user may have visited another reading, cleared the form or
  // deleted the original record while this entry was in the back stack.
  // The destination URL determines what can be shown and downloaded.
- useEffect(()=>{
+ const revisit=useRef<(event:PopStateEvent)=>void>(()=>{});
+ useLayoutEffect(()=>{
   if(admin)return;
-  const revisit=(event:PopStateEvent)=>{
+  revisit.current=(event:PopStateEvent)=>{
    const u=new URL(location.href),q=u.searchParams;
    const page=resolvePublicPage(q.get("page")??undefined);
    if(page?.kind!=="observatory")return;
@@ -181,9 +182,15 @@ export default function Observatory({admin=false,initialLanguage="zh",initialVie
    setNotice(missingReadingNotice(language||lang));
    setView("history");
   };
-  window.addEventListener("popstate",revisit,true);
-  return()=>window.removeEventListener("popstate",revisit,true);
  },[admin,boot?.analyses,localReadings,temporaryReadings,preview,loading,historyLoading,lang,detour,sourceId,view,selectedId]);
+ // Keep the listener in place while the store, selected view and language
+ // change. Window listeners may run in registration order even in capture.
+ useLayoutEffect(()=>{
+  if(admin)return;
+  const handle=(event:PopStateEvent)=>revisit.current(event);
+  window.addEventListener("popstate",handle,true);
+  return()=>window.removeEventListener("popstate",handle,true);
+ },[admin]);
  useEffect(()=>{if(!["lexicon","research"].includes(view)||currentIssue||study)return;let active=true;api<{study:PublicStudy}>("/api/research").then(d=>{if(active){if(!d.study)throw new Error("Research data unavailable");setStudy(d.study);setStudyError("");}}).catch(()=>{if(active)setStudyError("研究材料暂未加载 / Research data could not be loaded");});return()=>{active=false};},[view,study,currentIssue]);
  useEffect(()=>{if(view!=="research"||currentIssue||!study)return;const reveal=()=>{let id;try{id=decodeURIComponent(location.hash.slice(1))}catch{return}if(!id)return;const target=document.getElementById(id);if(!target)return;let parent:HTMLElement|null=target;while(parent){if(parent instanceof HTMLDetailsElement)parent.open=true;parent=parent.parentElement;}if(id==="research-methods"){const details=document.querySelector<HTMLDetailsElement>("#research-method details.study-method");if(details)details.open=true;}requestAnimationFrame(()=>target.scrollIntoView());};reveal();window.addEventListener("hashchange",reveal);return()=>window.removeEventListener("hashchange",reveal);},[view,study,currentIssue]);
  useEffect(()=>{browserTranslationAvailable().then(setLocalTranslator);},[]);

@@ -24,6 +24,27 @@ for(const lang of ['zh','en']){
  const bytes=await generateReadingPdf(analysis,lang,{fontBytes});writeFileSync(`${out}/reading.${lang}.pdf`,bytes);const pdf=await PDFDocument.load(bytes);
  check(`${lang}: real PDF with embedded CJK font and paginated content`,()=>{assert.equal(Buffer.from(bytes).subarray(0,5).toString(),'%PDF-');assert(pdf.getPageCount()>=2);assert.equal(pdf.getTitle(),lang==='en'?'Data Analyst Intern':analysis.title);assert(bytes.length>15000);assert(bytes.length<15000000);});
 }
+// Check the PDF's actual text layer. Localised figures can look right while
+// their glyph IDs decode to CJK characters on copy, search and extraction.
+const {decodePDFRawStream,PDFName}=require('pdf-lib');
+function extractText(pdf){
+ const decode=stream=>Buffer.from(decodePDFRawStream(stream).decode()).toString("latin1");
+ const first=pdf.getPage(0),fonts=first.node.Resources().lookup(PDFName.of("Font"));
+ const cmap=decode(fonts.lookup(fonts.keys()[0]).lookup(PDFName.of("ToUnicode")));
+ const pairs=new Map(Array.from(cmap.matchAll(/<([0-9a-f]{4})>\s*<([0-9a-f]{4})>/gi),m=>[m[1].toUpperCase(),String.fromCharCode(parseInt(m[2],16))]));
+ return pdf.getPages().flatMap(page=>page.node.Contents().asArray().map(ref=>{
+  const stream=decode(pdf.context.lookup(ref));
+  return Array.from(stream.matchAll(/<([0-9a-f]+)>\s*Tj/gi),m=>m[1].match(/.{4}/g).map(g=>pairs.get(g.toUpperCase())??"�").join("")).join("\n");
+ })).join("\n");
+}
+const probe="Office floor 4. Job 0123456789. Monthly fee 300.50. Up to 15%.";
+const sample={...analysis,raw_text:probe+"\n每周至少4天，单笔不超过300元。"};
+const selectable=await PDFDocument.load(await generateReadingPdf(sample,'en',{fontBytes}));
+check("Copied amounts, percentages and English words keep the advertised text",()=>{
+ const words=extractText(selectable);
+ assert(words.includes(probe));
+ assert(words.includes("每周至少4天，单笔不超过300元。"));
+});
 const long=structuredClone(analysis);long.raw_text=(raw+' '+ 'https://example.test/'+ 'longword'.repeat(40)+'\n').repeat(60)+'\n结尾验收标记 END-OF-LONG-JD';
 const longBytes=await generateReadingPdf(long,'zh',{fontBytes});writeFileSync(`${out}/reading.long.pdf`,longBytes);const longPdf=await PDFDocument.load(longBytes);
 check('long JDs and unbroken URLs paginate instead of clipping or truncation',()=>assert(longPdf.getPageCount()>8));

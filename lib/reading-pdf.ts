@@ -12,7 +12,9 @@ export async function generateReadingPdf(a:Analysis,lang:"zh"|"en",options:{font
  const [{PDFDocument,rgb},fontkitModule,fontBytes]=await Promise.all([import("pdf-lib"),import("@pdf-lib/fontkit"),options.fontBytes?Promise.resolve(options.fontBytes):loadFont()]);
  const doc=await PDFDocument.create();doc.registerFontkit(fontkitModule.default);
  // Full embedding avoids missing visible CJK glyphs in fontkit subset output.
- const font=await doc.embedFont(fontBytes,{subset:false});
+ // Noto Sans SC has alternate digits and ligatures outside the Unicode
+ // mapping that pdf-lib embeds. Keep the base glyphs for copy and search.
+ const font=await doc.embedFont(fontBytes,{subset:false,features:{locl:false,liga:false}});
  const supported=new Set(font.getCharacterSet()),unmapped=new Set<string>();
  function clean(value:string){return Array.from(value.replace(/\r\n?/g,"\n").replace(/[\u0000-\u0008\u000B\u000C\u000E-\u001F\u007F]/g,"")).map(c=>{
   if(c==="\n"||c==="\t"||supported.has(c.codePointAt(0)!))return c==="\t"?"    ":c;

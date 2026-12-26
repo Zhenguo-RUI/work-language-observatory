@@ -92,7 +92,7 @@ check('published copy matches the bilingual dictionary for all 63 cards',()=>{
  assert.equal(activities.size,data.keywords.length*3*2);
 });
 check('aliases, roles and keywords resolve to the expected entry in both languages',()=>{
- const {matchesEntry,lookupEntry,comparisonQuestion}=local('lib/keyword-directory.ts');
+ const {matchesEntry,lookupEntry,comparisonQuestion,matchesLabel,searchKey}=local('lib/keyword-directory.ts');
  for(const term of ['自驱力','自我驱动',' self‑driven ','Self Motivation','self motivated','self-direction']){
    assert.equal(lookupEntry(data.keywords,term)?.term,'自驱');
    assert.deepEqual(data.keywords.filter(k=>matchesEntry(k,term)).map(k=>k.term),['自驱']);
@@ -104,6 +104,16 @@ check('aliases, roles and keywords resolve to the expected entry in both languag
      for(const e of k.examples)assert(matchesEntry(k,e.role[lang]));
    }
  }
+ for(const [name,canonical] of [['团队合作','协作'],['logical thinking','逻辑'],['self-motivating','自驱'],['self-drive','自驱'],['independent judgment','独立']]){
+   assert.equal(lookupEntry(data.keywords,name)?.term,canonical);
+   assert(matchesEntry(data.keywords.find(k=>k.term===canonical),name));
+ }
+ for(const [query,match] of [['ＡＩ','闭环'],['ai','闭环'],['PR','熟练']]){
+   assert.deepEqual(data.keywords.filter(k=>matchesEntry(k,query)).map(k=>k.term),[match]);
+ }
+ assert(matchesLabel('AI 视频压缩算法工程师',searchKey(' Ai ')));
+ assert(matchesLabel('HR intern',searchKey('HR')));
+ for(const [label,abbr] of [['retail','ai'],['waited','ai'],['practice','pr'],['through','hr']])assert(!matchesLabel(label,abbr));
  assert.equal(lookupEntry(data.keywords,'未知词条'),undefined);
  assert.deepEqual(data.keywords.filter(k=>matchesEntry(k,'试模领班')).map(k=>k.term),['沟通']);
 });

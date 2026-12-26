@@ -943,7 +943,7 @@ export const keywordContexts: Record<string, KeywordContextEntry> = {
       {
         "task": {
           "zh": "跟着学工序，哪一步开始自己做？",
-          "en": "Where does supervised practice begin?"
+          "en": "Which step will you first handle on your own after training?"
         },
         "expertTake": {
           "zh": "学习技术和辅助生产写在同一份职责里。看看带教安排里有没有时间让你试做、提问、再做一遍。",

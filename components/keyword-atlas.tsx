@@ -5,7 +5,7 @@ import {ArrowUpRight, ArrowLeft, ChevronDown, ChevronRight, Copy, Check, Search,
 import {WloIllustration} from "./design-symbols";
 import {trackUsage} from "@/lib/usage-client";
 import type {PublicStudy, KeywordEntry} from "@/lib/public-study-types";
-import {comparisonQuestion, lookupEntry, matchesEntry, searchKey} from "@/lib/keyword-directory";
+import {comparisonQuestion, lookupEntry, matchesEntry, matchesLabel, searchKey} from "@/lib/keyword-directory";
 import {keywordContexts, keywordGroups, type KeywordGroup} from "@/lib/keyword-contexts";
 import {fillStats} from "@/lib/research-stats";
 import "./research-pages.css";
@@ -274,7 +274,8 @@ function TermDetail({entry,lang,corpusN,query}:{entry:KeywordEntry;lang:Lang;cor
     <div className="atlas-contexts-heading"><h3>{entry.exploratory?t("同篇广告还提到什么？","What else do the ads mention?"):t("出现在哪些岗位","Where it appears")}</h3><span>{n(entry.examples.length)} {t("个例子","examples")}</span></div>
     <div className="atlas-jump">
       {entry.examples.map(({role},i)=>{
-        const hit=!!searchKey(query)&&[role.zh,role.en].some(v=>searchKey(v).includes(searchKey(query)));
+        const key=searchKey(query);
+        const hit=!!key&&[role.zh,role.en].some(v=>matchesLabel(v,key));
         return <button type="button" key={i} aria-pressed={open.includes(i)} aria-controls={`atlas-case-${i}`}
           className={hit?"role-hit":""} onClick={()=>select(i)}><small>{String(i+1).padStart(2,"0")}</small><span>{role[lang]}</span><ChevronRight size={17}/></button>;
       })}

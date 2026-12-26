@@ -27,19 +27,19 @@ export const comparisonQuestion: Record<string, [string,string]> = {
 
 // Search aliases affect navigation only. They never change corpus counts.
 const variants: Record<string, string[]> = {
-  自驱: ["自驱力", "自我驱动", "自我驱动力", "自驱力强", "self-driven", "self-motivation", "self-motivated", "self-starter", "self-directed"],
+  自驱: ["自驱力", "自我驱动", "自我驱动力", "自驱力强", "self-drive", "self-driven", "self-motivation", "self-motivated", "self-motivating", "self-starter", "self-directed"],
   沟通: ["沟通能力", "沟通技巧", "communication skills"],
   抗压: ["抗压能力", "抗压能力强", "抗压力", "resilience", "under pressure"],
   责任心: ["责任感", "sense of responsibility"],
-  独立: ["独立工作", "独立性", "independence", "independent"],
-  协作: ["合作", "团队协作", "teamwork"],
+  独立: ["独立工作", "独立性", "独立思考", "independence", "independent", "independently", "independent work", "independent thinking", "independent judgement", "independent judgment"],
+  协作: ["合作", "团队协作", "团队合作", "teamwork"],
   主动: ["主动性", "proactive"],
   熟练: ["熟练掌握", "proficient"],
   严谨: ["rigor"],
   统筹: ["统筹能力"],
   执行力: ["执行能力"],
   学习: ["学习能力"],
-  逻辑: ["逻辑思维"]
+  逻辑: ["逻辑思维", "logical thinking"]
 };
 export const searchKey = (s:string) => s.normalize("NFKC").toLowerCase().replace(/[\s\-‐‑‒–—_]+/gu, "");
 const names = (entry:KeywordEntry) => [entry.term, entry.english, ...(variants[entry.term] || [])];
@@ -49,9 +49,20 @@ export function lookupEntry(entries: KeywordEntry[], value:string) {
   return key ? entries.find(k=>names(k).some(label=>searchKey(label)===key)) : undefined;
 }
 
+// The role abbreviations in this index are words. "AI" is not a hit in
+// "retail" and "PR" is not a hit in "practice". Apply the same rule when
+// choosing a result and when highlighting its matching examples.
+const roleCodes = new Set(["ai","hr","pr"]);
+export function matchesLabel(label:string, key:string) {
+  if(roleCodes.has(key)){
+    return label.normalize("NFKC").toLowerCase().split(/[^a-z0-9]+/).includes(key);
+  }
+  return searchKey(label).includes(key);
+}
+
 export function matchesEntry(entry:KeywordEntry, input:string, other: string[] = []) {
   const key=searchKey(input);
   return !key || [...names(entry), entry.short.zh, entry.short.en, entry.group.zh, entry.group.en,
     ...entry.examples.flatMap(example=>[example.role.zh,example.role.en]),...other
-  ].some(label=>searchKey(label).includes(key));
+  ].some(label=>matchesLabel(label,key));
 }

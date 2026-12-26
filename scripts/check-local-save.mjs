@@ -42,10 +42,12 @@ async function session({blocked="none",language="zh",link=false,otherInput=false
   const events=new Map(),emit=(name,value)=>events.get(name)?.forEach(fn=>fn(value));
   const window={scrollTo(){},addEventListener(name,fn){if(!events.has(name))events.set(name,new Set());events.get(name).add(fn)},removeEventListener:(name,fn)=>events.get(name)?.delete(fn)};
   const stack=[],history={
+    get length(){return stack.length+1},
     state:{},replaceState(state,_,url){this.state=state;location.href=url.href},
     pushState(state,_,url){stack.push([this.state,location.href]);this.replaceState(state,_,url)},
     back(){[this.state,location.href]=stack.pop();emit("popstate",{state:this.state})}
   };
+  window.history=history;
   const hooks=[],effects=[];
   let cursor=0,tree;
   const effect=(fn,deps)=>{
@@ -229,8 +231,14 @@ for(const blocked of ["records","all","denied"]){
   page.get("HandoffReading").onTerm("沟通");await page.render();
   assert(!page.location.searchParams.has("analysis"));
   assert(!JSON.stringify(page.history.state).includes(paste));
+  assert.equal(page.history.state.dictionaryVisit,true);
+  assert.equal(page.history.state.dictionarySource,reading.id);
+  assert.equal(page.history.length,2);
   page.focus();await page.render();
   page.get("KeywordAtlas").onReturn();await page.render();
+  assert.equal(page.history.length,1);
+  assert.equal(page.history.state.dictionaryVisit,undefined);
+  assert.equal(page.history.state.dictionarySource,undefined);
   assert.equal(page.get("HandoffReading").analysis.raw_text,paste);
   assert.match(page.text(),/未能保存到本机/);
   await page.click("我的分析");

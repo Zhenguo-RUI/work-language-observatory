@@ -13,6 +13,13 @@ record.raw_text+="\n与测试人员沟通。";
 record.result.headline={zh:"这份记录来自甲。",en:"This is reading A."};
 const line={zh:"与测试人员沟通。",en:"Talk to testers."};
 record.result.competenceWords=[{term:"沟通",quote:line.zh,evidenceQuotes:[],meaning:line,question:line}];
+async function sharedStorageChange(page){
+ await page.evaluate(()=>{
+  const key="observatory-readings-v1",old=JSON.parse(localStorage.getItem(key))[0];
+  localStorage.setItem(key,JSON.stringify([{...old,id:"another-test-reading"}]));
+  window.dispatchEvent(new Event("focus"));
+ });
+}
 const browser=await chromium.launch({channel:"chrome",headless:true});
 const results=[];
 try{
@@ -49,6 +56,14 @@ try{
    if(reloaded.back){
     await page.locator(".atlas-back-reading").first().click();
     await opened();returned=true;
+    // A different, newer reading must never become the return destination.
+    await page.locator(".handoff-competence-words a").first().click();
+    await status(page);
+    await page.reload({waitUntil:"domcontentloaded",timeout:35000});
+    await page.locator(".atlas-back-reading").first().waitFor();
+    await sharedStorageChange(page);
+    await page.locator(".atlas-back-reading").waitFor({state:"detached"});
+    assert(!page.url().includes(record.id));
    }
    results.push({width,lang,before,copied,reloaded,returned,issues,pass:before.detour&&before.back&&
      !copied.detour&&!copied.back&&reloaded.detour&&reloaded.back&&returned&&!issues.length&&

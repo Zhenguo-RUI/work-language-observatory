@@ -45,6 +45,9 @@ export function checkReadingScope({local,bi,fixture,render}){
   assert.match(harder[0].zh,/三个数/);
   assert.match(harder[0].en,/three figures/);
   assert.equal(practiceMaterials(twoSheets,[exercise(inventory,bi("复点有五件，列出三个数。","Keep the three counts."))],inventory),twoSheets.materials);
+  for(const detail of ["结果仅仓库可见，文员对未查清的差异只标异常，不填写数量。","不得查看复点数量。","Only the stockroom sees the results."]){
+    assert.equal(practiceMaterials(twoSheets,[{quote:inventory}],inventory+detail),twoSheets.materials);
+  }
   const labels={materials:[bi("用表格给反馈分类，统计每组有几条。","Count requests in a spreadsheet."),bi("用卡片给需求分组，统计每组有几条。","Count requests on cards.")],practice:[]};
   const classify="按功能分类用户反馈，写成周报。";
   assert.match(practiceMaterials(labels,[{quote:classify}],classify)[1].zh,/来源编号/);
@@ -54,6 +57,9 @@ export function checkReadingScope({local,bi,fixture,render}){
   assert.equal(practiceMaterials(labels,[mixed],classify),labels.materials);
   assert.equal(practiceMaterials(labels,[{quote:classify}],classify+"每条只能选一个功能。"),labels.materials);
   assert.equal(practiceMaterials(labels,[{quote:classify}],"卖场接待顾客。"),labels.materials);
+  for(const detail of ["每条仅归一个功能，周报只列合计，不附明细和来源编号。","明细不附编号。","Use only one feature per response."]){
+    assert.equal(practiceMaterials(labels,[grouped],classify+detail),labels.materials);
+  }
   const run=sample("回看日志，同一种错误连续出现四次时通知值班员。");
   const text=bi("出现四次时通知；夹入其他错误时如何计数原文未写。","Notify at four; the ad does not say how to count when another error appears in between.");
   const item=run.result.depth.deliverables[0];item.action=text;
@@ -61,7 +67,7 @@ export function checkReadingScope({local,bi,fixture,render}){
   run.result.terms=[{term:"连续",quote:run.raw_text,meaning:bi("连续四次","Four in a row"),alternative:text,question:prompt}];
   both(run,"zh",["出现四次时通知","从一次算起","打断连续计数",prompt.zh],["计数原文未写"]);
   both(run,"en",["Notify at four","start at one","breaks the run",prompt.en],["does not say how to count"]);
-  for(const detail of ["同一类错误单独计数。","忽略后台报错。","另有累计条件。","其他错误不打断连续。"]){
+  for(const detail of ["同一类错误单独计数。","忽略后台报错。","另有累计条件。","其他错误不打断连续。","同组内允许夹杂其他报错，已有次数保留。只有检查成功才清零。"]){
     const asIs=shown({...run,raw_text:run.raw_text+detail});
     assert.deepEqual(asIs.depth.deliverables[0].action,text);
     assert.deepEqual(asIs.terms[0].alternative,text);

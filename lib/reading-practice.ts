@@ -16,15 +16,17 @@ export function practiceMaterials(p:ReadingPreparation,tasks:DutyBreakdown[],raw
   const activity=[...list,...tasks.flatMap(t=>t.scenario?[t.scenario.text]:[]),...p.practice.flatMap(v=>[v.question,v.approach])].map(b=>b.zh+" "+b.en).join("\n");
   const extend=(i:number,zh:string,en:string)=>list.map((v,j)=>j===i?more(v,zh,en):v);
 
+  const restrictions=raw+"\n"+list.map(m=>m.zh+" "+m.en).join("\n");
+
   // If two exercises only sort and count, let the learner trace one
   // observation across categories. Counts of responses and requests differ.
   if(list.length>1&&list.every(m=>/反馈|请求|需求/.test(m.zh)&&/计数|数一数|数每|统计|合计|数量/.test(m.zh))
     && !/跨.{0,5}功能|(?:提到|涉及|含|提及|对应|一条|同一条).{0,8}(?:多个|两个|两项)功能|同时涉及|来源行|原始行|编号|row (?:id|number)|multiple features|(?:one|single|same) (?:comment|response|item|request|piece of feedback).{0,32}two features/i.test(activity)
-    && !/不得|无需|不用|禁止|只能|限选|单选|不必|不按|\b(?:not|never|no need|single choice|only one)\b/i.test(raw)
+    && !/不得|无需|不用|禁止|只能|限选|单选|不必|不按|仅|只(?:列|报|选|归|填|记|看|含|允许|展示)|不(?:附|列|填|写|报|留|展示|提供|记录|含)|限(?:一|1|单)|\b(?:not|never|no need|single choice|only|restricted|without|exclude|omit)\b/i.test(restrictions)
     && lines.some(q=>/按(?:产品)?功能.{0,12}(?:分类|分组|归类)|\b(?:group|sort|categorize|classify)\b[^.\n]{0,40}\bby feature\b/i.test(q))
     && lines.some(q=>/周报|每周.{0,7}简报|\bweekly (?:note|digest|report)\b/i.test(q))){
-    return extend(1,"再改一条反馈，让同一个人对两个功能各提一个请求。写周报时，给这两个请求标上同一个来源编号。你收到了几条反馈，记下了几个请求？",
-      "Now change one note so the same person requests a change to each of two features. Give the two requests the same source ID in the weekly note. How many responses did you receive, and how many requests did they contain?");
+    return extend(1,"再改一条反馈，让同一个人对两个功能各提一个请求。在自己的练习表里，给这两个请求标上同一个来源编号。你收到了几条反馈，记下了几个请求？",
+      "Now change one note so the same person requests a change to each of two features. Give both requests the same source ID on your practice sheet. How many responses did you receive, and how many requests did they contain?");
   }
 
   // A recount can produce a third figure. The exercise concerns the origin
@@ -33,10 +35,12 @@ export function practiceMaterials(p:ReadingPreparation,tasks:DutyBreakdown[],raw
   const recount=lines.some(q=>countAction.test(q)&&/数量|件数|货单|库存|实物|盘点|账面|\b(?:stock|inventory|quantit(?:y|ies)|units)\b/i.test(q));
   const unresolved=lines.some(q=>/未(?:查清|结|处理|解决|核实).{0,10}(?:差异|差额|数量)|\bunresolved (?:discrepancies|differences)\b/i.test(q));
   const i=list.findIndex(m=>/数量/.test(m.zh)&&/不符|不同|差异|不一致/.test(m.zh)&&/(?:两|2)张|各.{0,3}行/.test(m.zh)&&/表|Excel/.test(m.zh));
-  if(i>=0&&recount&&unresolved&&!/不用|不必|无需|不得|取消|禁止|不允许|\b(?:do not|must not|no need|never)\b/i.test(lines.flatMap(q=>q.split(/[，；;。,\n]/)).filter(q=>countAction.test(q)).join(" "))
+  if(i>=0&&recount&&unresolved
+    && !/仅|只(?:读|标|记|能|报|填|看|限)|不可见|不公开|不提供|无权|保密|限于|禁止|不(?:可|得|用|写|填|要|展示|记录|显示|列出).{0,14}(?:数|复点|记录|填|查看|明细|结果)|\b(?:only|unavailable|restricted|confidential|do not|inaccessible|cannot|must not|no access|without)\b/i.test(restrictions)
+    && !/不用|不必|无需|不得|取消|禁止|不允许|\b(?:do not|must not|no need|never)\b/i.test(lines.flatMap(q=>q.split(/[，；;。,\n]/)).filter(q=>countAction.test(q)).join(" "))
     && !/第三个|三(?:项|个|列|种)数|复点.{0,10}(?:仍|还|也).{0,6}(?:不一|不同|不符)|three (?:counts|quantities|figures)|third (?:figure|count)/i.test(activity)){
-    return extend(i,"再试一次，让复点数和两张表都对不上。在未查清的那一行列出三个数，让别人一眼看出每个数从哪来。",
-      "Try a recount that matches neither sheet. Keep the row open and show all three figures with their sources.");
+    return extend(i,"另做一行练习，给复点结果编个和两张表都不同的数。三个数各出自哪里？把来源写在这一行，差异先留着。",
+      "On a practice row, invent a recount that matches neither sheet. Show all three figures with their sources and leave the discrepancy open.");
   }
   return list;
 }

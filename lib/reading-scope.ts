@@ -83,7 +83,7 @@ function followUp(word:CompetenceWord,raw:string):CompetenceWord{
 // cumulative counts are different policies, so leave those texts intact.
 function singleSeries(quote:string,raw:string){
   return /同(?:一个|一|种|一种)(?:报错|错误|故障)连续(?:出现|发生)?[两二三四五六七八九十\d]+次/.test(quote)
-    && !/累计|累积|不(?:要求|必|用|计|限|按|再|连续)|无须|无需|忽略|例外|排除|除外|筛选|过滤|跳过|跨版本|合并|穿插|间隔|中断|重置|重新计数|不影响|不打断|计数范围|(?:分别|单独)(?:统计|计数|计算)|\b(?:except|ignore|reset|cumulative|filter)\b/i.test(raw);
+    && !/累计|累积|不(?:要求|必|用|计|限|按|再|连续)|无须|无需|忽略|例外|排除|除外|筛选|过滤|跳过|跨版本|合并|穿插|夹杂|夹入|间隔|中断|重置|重新计数|清零|保留次数|次数保留|允许|无视|不影响|不打断|不算|另计|计数范围|(?:分别|单独)(?:统计|计数|计算)|\b(?:except|ignore|reset|cumulative|filter)\b/i.test(raw);
 }
 function sequenceNote(value:Bi,field:"task"|"term"):Bi{
   if(quoted(value))return value;

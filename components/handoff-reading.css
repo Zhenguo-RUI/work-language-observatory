@@ -31,6 +31,7 @@
 
 .handoff-competence-words{margin:24px 0}.handoff-competence-words h2{font-size:20px}.handoff-competence-words article{padding:16px 0;border-bottom:1px solid var(--rule)}.handoff-competence-words h3{font-size:18px;margin:0 0 10px}.handoff-competence-words p{font-size:15px;line-height:1.75}.handoff-competence-words .quote{width:100%;text-align:left}.handoff-coverage{margin:14px 0}.handoff-company-row>p{margin:0}
 
+.handoff-reading .handoff-explanation-label{display:inline-block;margin-inline-end:.8em;color:var(--slate);font:500 .88em/1.5 var(--f-sans,system-ui)}
 .handoff-task-reference{margin:12px 0;color:var(--grey);font-size:12px;line-height:1.7}
 
 .handoff-quick-read .handoff-condition{display:block}

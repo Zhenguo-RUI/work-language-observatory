@@ -1,5 +1,6 @@
-import type {Analysis, Bi, DutyBreakdown, TermReading} from "./observatory-types";
+import type {Analysis, Bi, CompetenceWord, DutyBreakdown, ReadingPreparation, TermReading} from "./observatory-types";
 import {lensSections} from "./reading-sections";
+import {renewalCopy} from "./renewal-copy";
 
 // Read-only presentation of model readings. Never patch saved results, quoted
 // material, source translations, audit records, or the inputs to a second pass.
@@ -33,6 +34,47 @@ function offerQuestion(quote:string, q:Bi):Bi{
     };
   }
   return q;
+}
+
+// A bare quality may be explained elsewhere. In a list of actual requirements
+// retain only the quality if that is the complete, independently cited clause.
+// Never split a multi-part requirement or translate an unknown label by guesswork.
+const qualities=new Map([
+  ["自驱力","Self-motivation"],["主动性","Initiative"],["责任心","A sense of responsibility"],
+  ["沟通能力","Communication skills"],["学习能力","Ability to learn"],["团队协作","Teamwork"],
+]);
+function statedSkill(item:ReadingPreparation["competencies"][number],raw:string,words:CompetenceWord[]|undefined){
+  if((item.level!=="required"&&item.level!=="preferred")||!item.quote||!raw.includes(item.quote)||quoted(item.skill))return item;
+  const term=words?.find(w=>w.term&&raw.includes(w.quote)&&w.quote.includes(w.term)&&item.quote.includes(w.term))?.term;
+  const en=term&&qualities.get(term);
+  if(!term||!en||!item.skill.zh.startsWith(term)||!/^[:：，,]/.test(item.skill.zh.slice(term.length))||raw.includes(item.skill.zh))return item;
+  const expansion=item.skill.zh.slice(term.length+1).trim();
+  if(!expansion||raw.includes(expansion)||/(?:至少|至多|或|同时|以及|另需|还须|必须|还[要需]|[；、\d]|[一二三四五六七八九十]+[笔次个项天日小时周月年])/.test(expansion)
+    ||/\d|\b(?:or|at least|at most|minimum|maximum)\b/i.test(item.skill.en))return item;
+  const clause=item.quote.trim().replace(/[。；，,;]$/,"");
+  if(!raw.split(/[。；，,;\n]/).some(s=>s.trim()===clause))return item;
+  const phrase=clause.replace(/^(?:需要?|要求|希望你|须|必须)?(?:具备|具有|有)?/,"").replace(/(?:者)?优先$/,"");
+  if(phrase!==term||item.level==="required"&&/优先|希望/.test(clause))return item;
+  return {...item,skill:{zh:term,en}};
+}
+
+// Following up does not impose a stopping rule. If both versions add one,
+// turn the unsupported part into a question. Explicit contact policies win.
+function followUp(word:CompetenceWord,raw:string):CompetenceWord{
+  if(!word.quote||!raw.includes(word.quote)||quoted(word.meaning))return word;
+  const question=offerQuestion(word.quote,word.question);
+  const evidence=[word.quote,...word.evidenceQuotes].filter(s=>s&&raw.includes(s));
+  const basic={...word,question};
+  if(!evidence.some(s=>/(?:跟进|联系|回访)(?:未|没|尚未)(?:有)?(?:回复|回应|答复)的?客户/.test(s))
+    ||/直到|直至|为止|至(?:有|得到|收到|对方)|停止|暂停|不再|免打扰|拒绝|退订|勿扰|上限|最多|不得|无需|禁止|次|轮|\b(?:until|till|stop|limit|opt[ -]?out)\b/i.test(raw))return basic;
+  const zh=word.meaning.zh.replace(/([，,]|并|再)(?:持续|反复|继续)(?:联系|跟进)(?:直到|直至)(?:有|客户|对方)(?:回复|答复)(?=[。.]?$)/,"$1跟进未回复的客户");
+  const en=word.meaning.en.replace(/\band (?:keeping up contact|continuing to (?:contact|follow up with) them|following up) until they (?:reply|respond)(?=\.?$)/i,"and following up with customers who have not replied");
+  if(zh===word.meaning.zh||en===word.meaning.en)return basic;
+  const ask=question.zh.trim()||question.en.trim()?question:{
+    zh:"客户一直没回复，什么时候停止跟进？",
+    en:"When should I stop following up if a customer doesn’t reply?"
+  };
+  return {...basic,meaning:{zh,en},question:ask};
 }
 
 function termView(term:TermReading,raw:string){
@@ -184,8 +226,11 @@ export function readingView(stored:Analysis,lang:"zh"|"en"){
   const byBatch=batchRule.test(raw)&&!itemRule.test(raw)&&!englishItemRule.test(raw)&&!negatedBatch.test(raw);
   const tasks=d.deliverables.map(t=>viewTask(t,raw,byBatch));
   const terms=r.terms.map(t=>termView(t,raw));
-  const competenceWords=r.competenceWords?.map(w=>w.quote&&raw.includes(w.quote)?{...w,question:offerQuestion(w.quote,w.question)}:w);
-  const preparation=d.preparation?{...d.preparation,practice:d.preparation.practice.map(p=>practiceView(p,raw,byBatch))}:d.preparation;
+  const competenceWords=r.competenceWords?.map(w=>followUp(w,raw));
+  const preparation=d.preparation?{...d.preparation,
+    competencies:d.preparation.competencies.map(item=>statedSkill(item,raw,competenceWords)),
+    practice:d.preparation.practice.map(p=>practiceView(p,raw,byBatch))
+  }:d.preparation;
   const result={...r,conditions:scheduleView(raw,r.conditions),terms,...(competenceWords?{competenceWords}:{}),depth:{...d,deliverables:tasks,...(preparation?{preparation}:{})}};
   // "May confirm directly" specifies who decides, not how fast a case closes.
   // Prefer the existing scope summary over a claim of immediate resolution.
@@ -196,5 +241,5 @@ export function readingView(stored:Analysis,lang:"zh"|"en"){
     && /自行确认/.test(summary.zh)){
     lens.reading=clarifyTiming(lens.reading,summary[lang]);
   }
-  return {analysis:{...stored,result},lens,rules:restrictions(tasks,raw,d.workMap.authority)};
+  return {analysis:{...stored,result:renewalCopy(result,raw)},lens,rules:restrictions(tasks,raw,d.workMap.authority)};
 }

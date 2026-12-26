@@ -18,7 +18,7 @@ export function readingBlocks(stored:Analysis,lang:"zh"|"en"):ReadingBlock[]{
  if(lang==="en")add("meta",`${translation?"Original job title":"Original job title (full translation not yet generated)"}: ${a.title}`);
  add("subheading",r.headline[lang]);add("body",r.role[lang]);
  if(priority){add("subheading",t("先核对这句","Check this clause"));add("quote",priority);}
- if(r.competenceWords?.length){add("heading",t("这份 JD 里的能力词","Competence words in this JD"));for(const word of r.competenceWords){add("subheading",word.term);add("quote",word.quote);add("body",word.meaning[lang]);for(const q of word.evidenceQuotes)add("quote",q);add("body",word.question[lang]);}}
+ if(r.competenceWords?.length){add("heading",t("这份 JD 里的能力词","Competence words in this JD"));for(const word of r.competenceWords){add("subheading",word.term);add("quote",word.quote);add("meta",t("一种理解","One interpretation"));add("body",word.meaning[lang]);for(const q of word.evidenceQuotes)add("quote",q);add("body",word.question[lang]);}}
  if(a.company!==undefined&&!a.company.trim())add("body",t("未填写公司，本次只依据 JD 原文","No company was entered; this reading uses the JD only."));
  if((a.company===undefined||a.company.trim())&&r.context){
   const c=r.context;
@@ -53,7 +53,7 @@ export function readingBlocks(stored:Analysis,lang:"zh"|"en"):ReadingBlock[]{
   if(d.preparation&&(d.preparation.competencies.length||d.preparation.materials.length||d.preparation.practice.length)){
    add("heading",t("能力与准备","Skills and preparation"));
    const labels={required:t("明确要求","Required"),preferred:t("优先考虑","Preferred"),suggested:t("准备建议","Suggested"),clarify:t("待确认","Clarify")};
-   for(const item of d.preparation.competencies){add("subheading",`${labels[item.level]} · ${item.skill[lang]}`);add("body",item.application[lang]);if(item.quote)add("quote",item.quote);}
+   for(const item of d.preparation.competencies){add("subheading",`${labels[item.level]} · ${item.skill[lang]}`);if(item.application[lang]&&(item.level==="required"||item.level==="preferred"))add("meta",t("工作中怎么用","In practice"));add("body",item.application[lang]);if(item.quote)add("quote",item.quote);}
    if(d.preparation.materials.length){add("subheading",t("可以准备的材料（建议）","Materials you could prepare (suggested)"));for(const item of d.preparation.materials)add("body",item[lang]);}
    if(d.preparation.practice.length){add("subheading",t("面试练习","Interview practice"));for(const item of d.preparation.practice){add("body",item.question[lang]);add("body",item.approach[lang]);}}
   }

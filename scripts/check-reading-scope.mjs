@@ -23,6 +23,35 @@ export function checkReadingScope({local,bi,fixture,render}){
     assert.deepEqual(a,before);
   };
   const shown=a=>readingView(a,"zh").analysis.result;
+  const contact=sample("需具备主动性，联系未答复的客户，记录时间。");
+  contact.result.competenceWords=[{term:"主动性",quote:"需具备主动性，联系未答复的客户，记录时间。",
+    evidenceQuotes:["联系未答复的客户"],question:bi(""),
+    meaning:bi("安排回访，并继续跟进直至对方答复。","Planning calls and following up until they respond.")}];
+  contact.result.depth.preparation.competencies=[{level:"required",quote:"需具备主动性",
+    skill:bi("主动性，没人催办也会回访","Initiative, calling without daily prompting"),
+    application:bi("可以按上次通话时间安排。","Use the date of the last call.")}];
+  const form=x=>shown(x).depth.preparation.competencies[0];
+  assert.deepEqual(form(contact).skill,bi("主动性","Initiative"));
+  both(contact,"zh",["一种理解","工作中怎么用","安排回访，并跟进未回复的客户。","什么时候停止跟进？"],["没人催办","直至对方答复"]);
+  both(contact,"en",["One interpretation","In practice","customers who have not replied","When should I stop"],["until they respond","without daily prompting"]);
+  for(const policy of ["回访直至客户回复。","一次未回就停止。","Do not call until they respond.","客户拒绝后不再联系。"]){
+    const withPolicy={...contact,raw_text:contact.raw_text+policy};
+    assert.deepEqual(shown(withPolicy).competenceWords,contact.result.competenceWords);
+  }
+  const compound=structuredClone(contact);
+  compound.raw_text="需具备主动性和较强的沟通能力。";
+  compound.result.competenceWords[0].quote=compound.raw_text;
+  compound.result.depth.preparation.competencies[0].skill=bi("主动性，沟通能力","Initiative and communication skills");
+  assert.deepEqual(form(compound),compound.result.depth.preparation.competencies[0]);
+  for(const [zh,en] of [["主动性，每班回访五次","Initiative and five calls per shift"],["主动性，记录时间","Initiative, recording the time"]]){
+    const grounded=structuredClone(contact);
+    grounded.result.depth.preparation.competencies[0].skill=bi(zh,en);
+    assert.deepEqual(form(grounded).skill,bi(zh,en));
+  }
+  const existing=structuredClone(contact);
+  existing.result.competenceWords[0].question=bi("应记录哪些内容？","What should I record?");
+  assert.deepEqual(shown(existing).competenceWords[0].question,existing.result.competenceWords[0].question);
+  assert.deepEqual(shown({...contact,revision:2}),contact.result);
   const glossary=(quote,question,alternative=bi("还要了解细节","Ask about the details"))=>({
     quote,term:"行业用语",meaning:bi("说明","Meaning"),alternative,question
   });

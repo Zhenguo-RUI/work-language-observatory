@@ -1,5 +1,6 @@
 import assert from 'node:assert/strict';
 import {checkReadingScope} from "./check-reading-scope.mjs";
+import {checkRenewalCopy} from "./check-renewal-copy.mjs";
 import {readFileSync,existsSync} from 'node:fs';
 import {createRequire} from 'node:module';
 import {resolve,dirname} from 'node:path';
@@ -196,3 +197,4 @@ console.log(JSON.stringify({legacy_draft_source_and_export:true}));
 console.log(JSON.stringify({explicit_lens_boundaries:true,multiline_screen_and_exports:true,independent_english_lens_repairs:true}));
 
 checkReadingScope({local,bi,fixture,render});
+checkRenewalCopy({local,bi,fixture,render});

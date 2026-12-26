@@ -1,12 +1,12 @@
 {
-  "release": "jd-lexicon-v13-20261226",
-  "baseCommit": "0d479950249ab9e7f0829f0191085afc31779f53",
-  "scope": "jd-v13-and-bilingual-lexicon",
+  "release": "jd-practice-v13-1-20261226",
+  "baseCommit": "f1a9c1c802df35eff3ae1240855440e0fae05f51",
+  "scope": "jd-reader-practice-and-bilingual-exports",
   "analysisContractRevision": "source-and-decision-v11",
   "preparedDate": "2026-12-26",
   "analysisVersion": "work-language-v13",
   "modelTestCommit": "9037b14bd404a001d54a0e3dfd0261c64ba936f7",
-  "readerCommit": "14bf48d701a399972877a7d171b0574f953a5327",
+  "readerCommit": "a8cee8d798120615e45a791d31a2c5ff7cc16016",
   "holdoutPassed": false,
   "releaseNotes": "docs/prompts/eval/work-language-v13.md"
 }

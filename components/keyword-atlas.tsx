@@ -5,7 +5,7 @@ import {ArrowUpRight, ArrowLeft, ChevronDown, ChevronRight, Copy, Check, Search,
 import {WloIllustration} from "./design-symbols";
 import {trackUsage} from "@/lib/usage-client";
 import type {PublicStudy, KeywordEntry} from "@/lib/public-study-types";
-import {comparisonQuestion, lookupEntry, matchesEntry, matchesLabel, searchKey} from "@/lib/keyword-directory";
+import {comparisonQuestion, lookupEntry, matchesEntry, matchesLabel, orderMatches, searchKey} from "@/lib/keyword-directory";
 import {keywordContexts, keywordGroups, type KeywordGroup} from "@/lib/keyword-contexts";
 import {fillStats} from "@/lib/research-stats";
 import "./research-pages.css";
@@ -58,8 +58,7 @@ export function KeywordAtlas({data,lang,initialTerm="",onResearch,onSelectTerm,o
     const context = keywordContexts[k.term];
     return (!group || context?.group === group) && matchesEntry(k, query, context ? [context.short.zh,context.short.en] : []);
   });
-  const exact = lookupEntry(matches,query);
-  const filtered = exact ? [exact,...matches.filter(k=>k!==exact)] : matches;
+  const filtered = orderMatches(matches,query);
   const closeDirectory = () => {setDirectoryOpen(false);menu.current?.focus({preventScroll:true});};
   const choose = (value: string) => {
     trackUsage("keyword_select", {view: "keywords"});

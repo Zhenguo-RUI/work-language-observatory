@@ -365,8 +365,8 @@ export const keywordContexts: Record<string, KeywordContextEntry> = {
       }
     ],
     "short": {
-      "zh": "同样写着会用办公软件，前台要登记来宾，视频编辑要核对财报里的数字。",
-      "en": "The role might involve logging visitors or checking figures in a financial video. Both ads mention office software."
+      "zh": "都要用办公软件。登记来宾和制作演示稿，各要熟练到哪一步？",
+      "en": "Both roles use office software. What does proficiency mean for registering visitors and for preparing slides?"
     }
   },
   "独立": {

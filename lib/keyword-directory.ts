@@ -66,3 +66,18 @@ export function matchesEntry(entry:KeywordEntry, input:string, other: string[] =
     ...entry.examples.flatMap(example=>[example.role.zh,example.role.en]),...other
   ].some(label=>matchesLabel(label,key));
 }
+
+// Enter opens the first result. Keep the published order within each group.
+export function orderMatches(matches:KeywordEntry[], input:string) {
+  const key=searchKey(input);
+  if(!key)return matches;
+  const exact=lookupEntry(matches,input);
+  const roles:KeywordEntry[]=[], others:KeywordEntry[]=[];
+  for(const entry of matches){
+    if(entry===exact)continue;
+    const roleHit=entry.examples.some(({role})=>matchesLabel(role.zh,key)||matchesLabel(role.en,key));
+    if(roleHit)roles.push(entry);
+    else others.push(entry);
+  }
+  return exact?[exact,...roles,...others]:[...roles,...others];
+}

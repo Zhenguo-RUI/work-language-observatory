@@ -91,6 +91,16 @@ check('published copy matches the bilingual dictionary for all 63 cards',()=>{
  }
  assert.equal(activities.size,data.keywords.length*3*2);
 });
+check('the proficiency summary uses advertised tasks and the HR translation preserves multitasking',()=>{
+ const proficiency=data.keywords.find(k=>k.term==='熟练').short;
+ assert.match(proficiency.zh,/登记来宾/);
+ assert.match(proficiency.en,/slides/i);
+ assert.doesNotMatch(proficiency.zh,/财报/);
+ assert.doesNotMatch(proficiency.en,/checking figures/i);
+ const hr=data.keywords.find(k=>k.term==='适应').examples.find(e=>e.role.zh==='人力业务伙伴');
+ assert.match(hr.context.zh,/多任务/);
+ assert.match(hr.context.en,/multiple tasks|multitask/i);
+});
 check('aliases, roles and keywords resolve to the expected entry in both languages',()=>{
  const {matchesEntry,lookupEntry,comparisonQuestion,matchesLabel,searchKey}=local('lib/keyword-directory.ts');
  for(const term of ['自驱力','自我驱动',' self‑driven ','Self Motivation','self motivated','self-direction']){
@@ -116,6 +126,23 @@ check('aliases, roles and keywords resolve to the expected entry in both languag
  for(const [label,abbr] of [['retail','ai'],['waited','ai'],['practice','pr'],['through','hr']])assert(!matchesLabel(label,abbr));
  assert.equal(lookupEntry(data.keywords,'未知词条'),undefined);
  assert.deepEqual(data.keywords.filter(k=>matchesEntry(k,'试模领班')).map(k=>k.term),['沟通']);
+});
+check('directory search puts exact terms and aliases first, then roles, without changing published ranks',()=>{
+ const {matchesEntry,orderMatches}=local('lib/keyword-directory.ts');
+ const search=query=>orderMatches(data.keywords.filter(k=>matchesEntry(k,query)),query);
+ const original=data.keywords.map(k=>[k.term,k.rank]);
+ for(const query of ['客户','customer',' Ｃｕｓｔｏｍｅｒ ']){
+   assert.deepEqual(search(query).map(k=>k.term),['主动','自驱','协作']);
+ }
+ for(const {term,english} of data.keywords){
+   for(const label of [term,english])assert.equal(search(label)[0]?.term,term,label);
+ }
+ for(const [label,term] of [['团队合作','协作'],['self‑starter','自驱'],['under pressure','抗压'],['ＡＩ','闭环']]){
+   assert.equal(search(label)[0]?.term,term,label);
+ }
+ assert.deepEqual(search('  ').map(k=>[k.term,k.rank]),original);
+ assert.deepEqual(search('未收录的岗位'),[]);
+ assert.deepEqual(data.keywords.map(k=>[k.term,k.rank]),original);
 });
 check('research SSR renders hypotheses, validation status, references and stat-backed findings',()=>{
  for(const lang of ['zh','en']){const html=renderToStaticMarkup(React.createElement(ResearchReport,{data,lang}));contains(html,fillStats(researchTitle[lang],lang));assert(!html.includes('{{stat:'));assert(!html.includes('作者与分工')&&!html.includes('research-authorship'));for(const h of ['H1','H2','H3'])assert(html.includes(h));for(const ref of data.report.bibliography)contains(html,ref.author);for(const f of observations){const title=f.headline||f.title;if(title)contains(html,fillStats(title[lang],lang));if(f.numbers)contains(html,fillStats(f.numbers[lang],lang));for(const key of f.statKeys||[])stat(key);for(const row of f.rows||[])for(const field of ['rateKey','countKey','denominatorKey'])stat(row[field]);}assert(/pending|not yet|unvalidated|待|尚未/i.test(plain(html)));}

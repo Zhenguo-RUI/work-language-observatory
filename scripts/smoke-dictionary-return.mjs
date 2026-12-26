@@ -26,6 +26,17 @@ try{
  for(const [width,lang] of [[375,"zh"],[1366,"en"]]){
   const ctx=await browser.newContext({viewport:{width,height:844},isMobile:width<500,hasTouch:width<500,reducedMotion:"reduce"});
   const issues=[];
+  let restores=0;
+  // A local Back/Forward pair should not fetch the analysis route again.
+  // Delay the stale request if it happens. Reloading mid-flight used to
+  // replace the second dictionary visit with a different page on WebKit.
+  await ctx.route("**/*_rsc=*",async route=>{
+   if(new URL(route.request().url()).searchParams.get("analysis")===record.id){
+    restores++;
+    await new Promise(r=>setTimeout(r,2600));
+   }
+   await route.continue().catch(()=>{});
+  });
   await ctx.addInitScript(a=>localStorage.setItem("observatory-readings-v1",JSON.stringify([a])),record);
   await ctx.route("**/api/**",route=>route.request().method()==="GET"?route.continue():route.fulfill({status:204}));
   const page=await ctx.newPage();page.on("pageerror",e=>issues.push(e.message.slice(0,90)));
@@ -33,9 +44,14 @@ try{
   const status=async p=>{
    await p.locator("#atlas-detail-title").waitFor();
    await p.waitForFunction(()=>[...document.querySelectorAll("button")].some(b=>/回到刚才的分析|Back to your reading|回到 JD 分析|Back to JD analysis/.test(b.textContent)));
-   await p.waitForTimeout(300);
+   // The title is server rendered. Wait for the client and local store
+   // before interpreting the presence or absence of a return button.
+   await p.locator('.atlas-directory-toggle[aria-busy="false"]').waitFor({state:"attached"});
+   if(await p.evaluate(()=>history.state?.dictionaryVisit===true)){
+    await p.waitForFunction(()=>!!document.querySelector(".atlas-back-reading"),null,{timeout:5500}).catch(()=>{});
+   }
    return p.evaluate(()=>({
-     detour:history.state?.dictionaryVisit===true,back:!!document.querySelector(".atlas-back-reading"),
+     entries:history.length,detour:history.state?.dictionaryVisit===true,back:!!document.querySelector(".atlas-back-reading"),
      sharedURL:!new URL(location.href).searchParams.has("analysis")&&!location.href.includes("local-only-test-id"),
      fit:document.documentElement.clientWidth===document.documentElement.scrollWidth
    }));
@@ -56,6 +72,10 @@ try{
    if(reloaded.back){
     await page.locator(".atlas-back-reading").first().click();
     await opened();returned=true;
+    await page.goForward({waitUntil:"domcontentloaded"});
+    assert((await status(page)).back);
+    await page.goBack({waitUntil:"domcontentloaded"});
+    await opened();
     // A different, newer reading must never become the return destination.
     await page.locator(".handoff-competence-words a").first().click();
     await status(page);
@@ -65,7 +85,7 @@ try{
     await page.locator(".atlas-back-reading").waitFor({state:"detached"});
     assert(!page.url().includes(record.id));
    }
-   results.push({width,lang,before,copied,reloaded,returned,issues,pass:before.detour&&before.back&&
+   results.push({width,lang,before,copied,reloaded,returned,restores,issues,pass:restores===0&&before.detour&&before.back&&
      !copied.detour&&!copied.back&&reloaded.detour&&reloaded.back&&returned&&!issues.length&&
      [before,copied,reloaded].every(v=>v.sharedURL&&v.fit)});
   }finally{await ctx.close()}

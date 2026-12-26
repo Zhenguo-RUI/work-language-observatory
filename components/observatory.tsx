@@ -149,7 +149,7 @@ export default function Observatory({admin=false,initialLanguage="zh",initialVie
  // The destination URL determines what can be shown and downloaded.
  useEffect(()=>{
   if(admin)return;
-  const revisit=()=>{
+  const revisit=(event:PopStateEvent)=>{
    const u=new URL(location.href),q=u.searchParams;
    const page=resolvePublicPage(q.get("page")??undefined);
    if(page?.kind!=="observatory")return;
@@ -158,6 +158,15 @@ export default function Observatory({admin=false,initialLanguage="zh",initialVie
    if(page.view==="lexicon")setInitialTerm(q.get("term")||"");
    if(page.view==="research")setArchive(q.get("issue")===previousIssue||/^#research-(?!methods$)/.test(u.hash));
    const id=page.view==="analyze"?q.get("analysis"):null;
+   // These two entries belong to this same mounted view. Let the browser
+   // move its cursor, then restore the local reading ourselves. A second
+   // router traversal can send the local id back to the server and, on
+   // a slow connection, overwrite a more recent dictionary visit. Leave
+   // every other Back/Forward event to the normal route handlers.
+   const backToSource=detour&&id&&sourceId===id;
+   const forwardToTerm=view==="read"&&selectedId&&page.view==="lexicon"
+     &&event.state?.dictionaryVisit===true&&event.state.dictionarySource===selectedId;
+   if(backToSource||forwardToTerm)event.stopImmediatePropagation?.();
    if(!id){setView(page.view);return}
    const exists=preview?.id===id||[localReadings,temporaryReadings,boot?.analyses].some(rows=>rows?.some(a=>a.id===id));
    translationRun.current++;setTranslating(false);setTranslationError("");setSelectedQuote("");
@@ -172,9 +181,9 @@ export default function Observatory({admin=false,initialLanguage="zh",initialVie
    setNotice(missingReadingNotice(language||lang));
    setView("history");
   };
-  window.addEventListener("popstate",revisit);
-  return()=>window.removeEventListener("popstate",revisit);
- },[admin,boot?.analyses,localReadings,temporaryReadings,preview,loading,historyLoading,lang]);
+  window.addEventListener("popstate",revisit,true);
+  return()=>window.removeEventListener("popstate",revisit,true);
+ },[admin,boot?.analyses,localReadings,temporaryReadings,preview,loading,historyLoading,lang,detour,sourceId,view,selectedId]);
  useEffect(()=>{if(!["lexicon","research"].includes(view)||currentIssue||study)return;let active=true;api<{study:PublicStudy}>("/api/research").then(d=>{if(active){if(!d.study)throw new Error("Research data unavailable");setStudy(d.study);setStudyError("");}}).catch(()=>{if(active)setStudyError("研究材料暂未加载 / Research data could not be loaded");});return()=>{active=false};},[view,study,currentIssue]);
  useEffect(()=>{if(view!=="research"||currentIssue||!study)return;const reveal=()=>{let id;try{id=decodeURIComponent(location.hash.slice(1))}catch{return}if(!id)return;const target=document.getElementById(id);if(!target)return;let parent:HTMLElement|null=target;while(parent){if(parent instanceof HTMLDetailsElement)parent.open=true;parent=parent.parentElement;}if(id==="research-methods"){const details=document.querySelector<HTMLDetailsElement>("#research-method details.study-method");if(details)details.open=true;}requestAnimationFrame(()=>target.scrollIntoView());};reveal();window.addEventListener("hashchange",reveal);return()=>window.removeEventListener("hashchange",reveal);},[view,study,currentIssue]);
  useEffect(()=>{browserTranslationAvailable().then(setLocalTranslator);},[]);

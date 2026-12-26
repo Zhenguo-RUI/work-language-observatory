@@ -4,6 +4,8 @@ import type {Metadata} from "next";
 import Observatory from "@/components/observatory";
 import {SampleReading} from "@/components/sample-reading";
 import {PageNotFound} from "@/components/page-not-found";
+import {databaseConfigured} from "@/lib/database";
+import {modelRuntime} from "@/lib/model-client";
 import {resolvePublicPage} from "@/lib/page-routes";
 export const dynamic="force-dynamic";
 type SearchParams=Promise<Record<string,string|string[]|undefined>>;
@@ -24,5 +26,10 @@ export default async function Home({searchParams}:{searchParams:Promise<Record<s
  if(page.kind==="sample")return <SampleReading lang={lang}/>;
  const archive=page.view==="research"&&query.issue===previousIssue;
  const study=page.view==="lexicon"||archive?(await import("@/data/public-study.json")).default as PublicStudy:null;
- return <Observatory initialLanguage={lang} initialView={page.view} initialKeyword={typeof query.term==="string"?query.term:""} initialStudy={study} initialArchive={archive}/>;
+ // A boolean lets the form request analysis before the separate history
+ // fetch completes. Never send credentials, the model name or account data.
+ // The analysis endpoint still validates the current database setting.
+ const runtime=modelRuntime(process.env);
+ const initialModelConfigured=databaseConfigured()&&!!runtime.apiKey&&!!runtime.model;
+ return <Observatory initialModelConfigured={initialModelConfigured} initialLanguage={lang} initialView={page.view} initialKeyword={typeof query.term==="string"?query.term:""} initialStudy={study} initialArchive={archive}/>;
 }

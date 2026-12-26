@@ -33,3 +33,24 @@ for (const lang of ["zh","en"]) {
   assert(!issue.includes("data-terms="), "The current publication must not require the dictionary payload.");
 }
 console.log(JSON.stringify({localized_server_metadata:true,previous_issue_and_atlas:true,standalone_current_issue:true,passed:true}));
+
+// The early form hint may be serialized into public HTML. Only a boolean
+// may cross the server/client boundary, even when credentials are present.
+const mockSettings={
+  ANALYSIS_PROVIDER:"deepseek",ANALYSIS_MODEL:"private-test-model",DEEPSEEK_API_KEY:"private-test-credential",
+  DATABASE_URL:"postgresql://local.invalid/test-only",POSTGRES_URL:"",NODE_ENV:"production"
+};
+const previousSettings=Object.fromEntries(Object.keys(mockSettings).map(k=>[k,process.env[k]]));
+try{
+  for(const [override,expected] of [[{},true],[{DEEPSEEK_API_KEY:""},false],[{DATABASE_URL:""},false]]){
+    Object.assign(process.env,mockSettings,override);
+    const {props}=await Home({searchParams:Promise.resolve({lang:"zh"})});
+    assert.equal(props.initialModelConfigured,expected);
+    assert.doesNotMatch(JSON.stringify(props),/private-test-credential|private-test-model|local\.invalid/);
+  }
+}finally{
+  for(const [k,value] of Object.entries(previousSettings)){
+    if(value===undefined)delete process.env[k];else process.env[k]=value;
+  }
+}
+console.log(JSON.stringify({booleanOnly:true,missingKey:true,missingStorage:true}));

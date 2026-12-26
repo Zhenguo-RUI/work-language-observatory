@@ -18,7 +18,7 @@ runInNewContext(source("lib/reading-retry.ts"),{exports:retry});
 
 // Exercise the actual top-level component, effects, and localStorage fallback.
 // Child components are inert. The only network-shaped stub serves a fake bootstrap.
-async function session({blocked="none",language="zh",link=false,otherInput=false,authenticated=false,withSaved=false,firstRequest="success",deferBootstrap=false}={}){
+async function session({blocked="none",language="zh",link=false,otherInput=false,authenticated=false,withSaved=false,firstRequest="success",deferBootstrap=false,initialModelConfigured=false,connected=true,failBootstrap=false}={}){
   const submitted=authenticated?{...reading,id:"account-test"}:reading;
   const requests=[];
   let unblock;
@@ -98,7 +98,8 @@ async function session({blocked="none",language="zh",link=false,otherInput=false
     fetch:async path=>{
       assert.equal(path,"/api/bootstrap");
       if(deferBootstrap)await hold;
-      return {ok:true,json:async()=>({analyses:accountReadings,user:{authenticated},settings:{modelConnected:true}})};
+      if(failBootstrap)throw new Error("timed out");
+      return {ok:true,json:async()=>({analyses:accountReadings,user:{authenticated},settings:{modelConnected:connected}})};
     }
   });
   function nodes(n){return Array.isArray(n)?n.flatMap(nodes):n?.props?[n,...nodes(n.props.children)]:[]}
@@ -107,7 +108,7 @@ async function session({blocked="none",language="zh",link=false,otherInput=false
   async function render(){
     for(let pass=0;pass<4;pass++){
       cursor=0;
-      tree=exports.default({initialLanguage:language,initialStudy:{}});
+      tree=exports.default({initialLanguage:language,initialStudy:{},initialModelConfigured});
       effects.splice(0).forEach(fn=>fn());
       await new Promise(resolve=>setImmediate(resolve));
     }
@@ -119,8 +120,40 @@ async function session({blocked="none",language="zh",link=false,otherInput=false
     button.props.onClick();await render();
   }
   await render();
-  return {data,render,click,get,findButton,requests,unblock,text:()=>text(tree),focus:()=>emit("focus"),location,history};
+  return {data,render,click,get,findButton,requests,unblock,modelCheckbox:()=>nodes(tree).find(n=>n.type==="input"&&n.props.type==="checkbox")?.props,text:()=>text(tree),focus:()=>emit("focus"),location,history};
 }
+
+// Startup is independent of the account/history round trip. A delayed or
+// failed status request must never send a JD or select draft mode by itself.
+for(const failBootstrap of [true,false]){
+  const page=await session({initialModelConfigured:true,deferBootstrap:true,failBootstrap});
+  assert.equal(page.modelCheckbox().checked,true);
+  assert.equal(page.modelCheckbox().disabled,false);
+  page.get("textarea").onChange({target:{value:paste}});await page.render();
+  assert(!page.findButton("分析一份 JD").props.disabled);
+  if(failBootstrap){page.unblock();await page.render()}
+  assert.equal(page.requests.length,0);
+  await page.click("分析一份 JD");
+  assert.equal(page.requests[0].useModel,true);
+  page.unblock();await page.render();
+  assert.equal(page.requests.length,1);
+}
+{
+  const page=await session({initialModelConfigured:true,deferBootstrap:true});
+  page.modelCheckbox().onChange({target:{checked:false}});await page.render();
+  page.unblock();await page.render();
+  assert.equal(page.modelCheckbox().checked,false);
+  page.get("textarea").onChange({target:{value:paste}});await page.render();
+  await page.click("生成证据草稿");
+  assert.equal(page.requests[0].useModel,false);
+}
+{
+  const page=await session({initialModelConfigured:true,connected:false});
+  assert.equal(page.modelCheckbox().disabled,true);
+  assert.equal(page.modelCheckbox().checked,false);
+  assert.equal(page.requests.length,0);
+}
+console.log(JSON.stringify({slowBootstrap:true,failedBootstrap:true,choicePreserved:true,serverDisabled:true}));
 
 // The draft belongs to this tab only until somebody else replaces it.
 // Clearing it cannot depend on an in-flight bootstrap response.

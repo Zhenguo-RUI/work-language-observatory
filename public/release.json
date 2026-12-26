@@ -1,7 +1,7 @@
 {
-  "release": "jd-practice-v13-1-20261226",
-  "baseCommit": "f1a9c1c802df35eff3ae1240855440e0fae05f51",
-  "scope": "jd-reader-practice-and-bilingual-exports",
+  "release": "jd-startup-v13-1-1-20261226",
+  "baseCommit": "cfdd098b5d696ee92f835fba77bccafa59a8e8a0",
+  "scope": "jd-form-startup",
   "analysisContractRevision": "source-and-decision-v11",
   "preparedDate": "2026-12-26",
   "analysisVersion": "work-language-v13",

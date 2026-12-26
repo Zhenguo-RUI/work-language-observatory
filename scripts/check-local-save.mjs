@@ -18,9 +18,11 @@ runInNewContext(source("lib/reading-retry.ts"),{exports:retry});
 
 // Exercise the actual top-level component, effects, and localStorage fallback.
 // Child components are inert. The only network-shaped stub serves a fake bootstrap.
-async function session({blocked="none",language="zh",link=false,otherInput=false,authenticated=false,withSaved=false,firstRequest="success"}={}){
+async function session({blocked="none",language="zh",link=false,otherInput=false,authenticated=false,withSaved=false,firstRequest="success",deferBootstrap=false}={}){
   const submitted=authenticated?{...reading,id:"account-test"}:reading;
   const requests=[];
+  let unblock;
+  const hold=new Promise(done=>{unblock=done});
   let accountReadings=[];
   const data=new Map([[draftKey,draft("earlier input")]]);
   if(link)data.set(recordsKey,JSON.stringify([reading]));
@@ -61,7 +63,7 @@ async function session({blocked="none",language="zh",link=false,otherInput=false
     useEffect:effect,useLayoutEffect:effect
   };
   const jsx=(type,props)=>{
-    if(props.ref&&!props.ref.current)props.ref.current={value:props.id==="jd-text"&&!link?paste:"",focus(){}};
+    if(props.ref&&!props.ref.current)props.ref.current={value:props.id==="jd-text"&&!link&&!deferBootstrap?paste:"",focus(){}};
     return {type,props};
   };
   const modules={
@@ -76,6 +78,7 @@ async function session({blocked="none",language="zh",link=false,otherInput=false
     "@/lib/analysis-stream":{requestAnalysis:async (input,_stage,signal)=>{
       requests.push({...input});
       if(requests.length===1){
+        if(firstRequest==="later")await hold;
         if(firstRequest==="draft")return {analysis:{...submitted,engine:"rules",raw_text:input.rawText},ephemeral:true,modelError:true,modelFailure:"model_contract_invalid_after_one_repair"};
         if(firstRequest==="fail")throw new Error("analysis_rate_limited");
         if(firstRequest==="wait")return new Promise((_,reject)=>signal.addEventListener("abort",()=>reject(signal.reason),{once:true}));
@@ -92,6 +95,7 @@ async function session({blocked="none",language="zh",link=false,otherInput=false
     URL,URLSearchParams,AbortController,DOMException,crypto:{randomUUID:()=>"synthetic-id"},queueMicrotask,requestAnimationFrame:queueMicrotask,cancelAnimationFrame(){},setTimeout,clearTimeout,
     fetch:async path=>{
       assert.equal(path,"/api/bootstrap");
+      if(deferBootstrap)await hold;
       return {ok:true,json:async()=>({analyses:accountReadings,user:{authenticated},settings:{modelConnected:true}})};
     }
   });
@@ -113,7 +117,42 @@ async function session({blocked="none",language="zh",link=false,otherInput=false
     button.props.onClick();await render();
   }
   await render();
-  return {data,render,click,get,findButton,requests,text:()=>text(tree),focus:()=>emit("focus"),location,history};
+  return {data,render,click,get,findButton,requests,unblock,text:()=>text(tree),focus:()=>emit("focus"),location,history};
+}
+
+// The draft belongs to this tab only until somebody else replaces it.
+// Clearing it cannot depend on an in-flight bootstrap response.
+for(const other of [true,false]){
+  const page=await session({deferBootstrap:true});
+  assert.equal(page.get("textarea").value,"earlier input");
+  if(other)page.data.set(draftKey,draft("newer tab"));
+  await page.click("清空");
+  assert.equal(page.data.get(draftKey),other?draft("newer tab"):undefined);
+  page.unblock();await page.render();
+  assert.equal(page.data.get(draftKey),other?draft("newer tab"):undefined);
+  assert.equal(page.get("textarea").value,"");
+}
+
+// A retry can finish in history or while a different draft is being read.
+for(const openOther of [false,true]){
+  const page=await session({withSaved:true,firstRequest:"later"});
+  const second={...saved,id:"second-draft",title:"Second",raw_text:paste};
+  page.data.set(recordsKey,JSON.stringify([second,saved]));
+  page.focus();await page.render();await page.click("我的分析");
+  page.get("ReadingHistory").onRead(saved);await page.render();
+  page.get("ModelRetryPanel").onRetry();await page.render();
+  assert(page.get("ModelRetryPanel").generating);
+  await page.click("我的分析");
+  if(openOther){
+    page.get("ReadingHistory").onRead(second);await page.render();
+    assert(!page.get("ModelRetryPanel").generating);
+  }
+  page.unblock();await page.render();
+  assert(JSON.parse(page.data.get(recordsKey)).some(r=>r.id===reading.id&&r.raw_text===saved.raw_text));
+  if(openOther){
+    assert.equal(page.get("HandoffReading").analysis.id,second.id);
+    assert.equal(page.location.searchParams.get("analysis"),second.id);
+  }else assert.equal(page.location.searchParams.get("page"),"history");
 }
 
 // Retrying saved role A must not advertise a retry for the unsent form B.

@@ -1,4 +1,5 @@
-import {dutyLabels,lensSections,readingSections} from "./reading-sections";
+import {dutyLabels,readingSections} from "./reading-sections";
+import {readingView} from "./reading-scope";
 import {displayTerm} from "./localization";
 import {sociologyReference} from "./sociology-references";
 import type {Analysis} from "./observatory-types";
@@ -6,7 +7,8 @@ import type {Analysis} from "./observatory-types";
 export type ReadingBlock={kind:"title"|"heading"|"subheading"|"body"|"quote"|"meta";text:string};
 
 /** Shared content keeps PDF and Markdown exports faithful to the reading on screen. */
-export function readingBlocks(a:Analysis,lang:"zh"|"en"):ReadingBlock[]{
+export function readingBlocks(stored:Analysis,lang:"zh"|"en"):ReadingBlock[]{
+ const {analysis:a,lens,rules}=readingView(stored,lang);
  const r=a.result,t=(zh:string,en:string)=>lang==="zh"?zh:en,translation=r.sourceTranslation;
  const blocks:ReadingBlock[]=[];
  const {attached,standalone,mapQuotes,priority,draftDuties,showReading,displayConditions,limits}=readingSections(a),labels=dutyLabels(a,lang);
@@ -59,9 +61,18 @@ export function readingBlocks(a:Analysis,lang:"zh"|"en"):ReadingBlock[]{
   add("heading",t("工具、协作与决定权","Tools, collaboration and decisions"));
   for(const key of ["object","tools","partners","authority"] as const){
    const label={object:t("工作对象","Work object"),tools:t("工具","Tools"),partners:t("协作对象","Participants"),authority:t("权限","Authority")}[key];
-   add("body",`${label}: ${d.workMap[key][lang]}`);
+   if(key==="authority"&&rules.length){
+    add("subheading",t("分开核对这些限制","Check each restriction separately"));
+    for(const rule of rules){
+     add("quote",rule.quote);
+     if(lang==="en"&&/[\u3400-\u9fff]/.test(rule.quote)){
+      add("body",rule.action?.en);
+      add("body",`How to check it · ${rule.check.en}`);
+     }
+    }
+   }else add("body",`${label}: ${d.workMap[key][lang]}`);
   }
-  for(const quote of mapQuotes)add("quote",quote);
+  for(const quote of mapQuotes)if(!rules.some(t=>t.quote===quote))add("quote",quote);
   }
   if(d.example){add("heading",t("虚构案例（非实测）","Fictional example — not measured"));add("body",d.example.scenario[lang]);d.example.steps.forEach((s,i)=>add("body",`${i+1}. ${s[lang]}`));add("body",d.example.lesson[lang]);}
  }
@@ -72,7 +83,7 @@ export function readingBlocks(a:Analysis,lang:"zh"|"en"):ReadingBlock[]{
  }
  if(showReading&&r.sociology[lang].trim()){
  add("heading",t("社会学分析","Sociological reading"));
- const {reading,limit}=lensSections(a,lang);
+ const {reading,limit}=lens;
  for(const q of r.depth?.sociologyQuotes||[])add("quote",q);
  if(limit)add("subheading",t("一种读法","One interpretation"));
  else if(r.depth?.sociologySummary)add("subheading",r.depth.sociologySummary[lang]);

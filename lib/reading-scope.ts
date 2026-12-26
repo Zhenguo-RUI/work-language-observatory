@@ -1,0 +1,180 @@
+import type {Analysis, Bi, DutyBreakdown, TermReading} from "./observatory-types";
+import {lensSections} from "./reading-sections";
+
+// Read-only presentation of model readings. Never patch saved results, quoted
+// material, source translations, audit records, or the inputs to a second pass.
+// Limit each clarification to the field whose own evidence supports it.
+
+const quoted=(x:Bi)=>/[“”「」『』"«»]/.test(x.zh+x.en);
+
+const offers = [
+  {name:/调休|补休/, en:/\b(?:time off in lieu|comp(?:ensatory)? (?:time|leave)|TOIL)\b/i, ask:"Is time off in lieu available?"},
+  {name:/年终奖|奖金/, en:/\bbonus(?:es)?\b/i, ask:"Is a bonus offered?"},
+  {name:/加班费/, en:/\bovertime pay\b/i, ask:"Is overtime paid?"},
+].map(o=>({...o, undecided:new RegExp(
+  `(?:能否|有无|是否|有没有|能不能)(?:提供|可以|安排|享受|发放|申请|有|给|可|能|获得)?(${o.name.source})(?=尚未|面议|面谈|待定|另议|另谈|待商量|不确定|[，。；;!?？！]|$)`
+)}));
+
+function offerQuestion(quote:string, q:Bi):Bi{
+  // "If I work on Sunday" does not settle whether time off is offered.
+  // If the date alone is negotiable, keep the question as written.
+  for(const offer of offers){
+    const match=offer.undecided.exec(quote);
+    if(!match||quoted(q))continue;
+    const zh=offer.name.test(q.zh)&&/哪天|多久|怎么|如何|什么时候|几天|几次|多少|计[算发]|按[日月年天时次]|还是/.test(q.zh)
+      && !/(?:能否|是否|有无|有没有|能不能)|(?:如果|若|要是)[^，。]{0,8}(?:获批|可以|提供|给|有|能)|(?:可以|有|能).{0,8}吗/.test(q.zh);
+    const en=offer.en.test(q.en)&&/\b(?:when|how|which|what|or|counted|calculated)\b/i.test(q.en)
+      && !/\bwhether\b|\b(?:if|assuming|provided that)\b[^,.]{0,32}\b(?:so|available|granted|offered|provided|given|get|receive|approved)\b/i.test(q.en);
+    if(!zh&&!en)continue;
+    const question=match[1]==="年终奖"?"Is a year-end bonus offered?":offer.ask;
+    return {
+      zh:zh?`有${match[1]}吗？如果有，${q.zh}`:q.zh,
+      en:en?`${question} If so, ${q.en.replace(/^(?:When|How|What|Which|Is|Are|Do|Does|Will|Can)\b/,w=>w.toLowerCase())}`:q.en
+    };
+  }
+  return q;
+}
+
+function termView(term:TermReading,raw:string){
+  if(!term.quote||!raw.includes(term.quote))return term;
+  let alternative=term.alternative;
+  // A question about which units are sampled remains useful. A passing
+  // inspection within the same series explicitly breaks a consecutive run.
+  if(!quoted(alternative)&&/连续[两二三四五六七八九十\d]+(?:次|箱|件|批|个|笔)(?:检查|检验|检测)?不合格/.test(term.quote)
+    && !/累计|累积|无须连续|无需连续|不要求连续|不连续|不计入|忽略|例外|除外|不按|不以|取消|不再/.test(raw)
+    && /(?:没说|未说|没写|未说明|未写).{0,20}(?:中间|之间|夹).{0,12}(?<!不)合格.{0,12}(?:断|连续)/.test(alternative.zh)
+    && !/抽查|抽检|跳过|未检|漏检|复检|批次不同/.test(alternative.zh)){
+    alternative={zh:"按检查顺序看，中间有一次合格，前后的不合格记录就不算连续。",en:"A passing check between two failures breaks the sequence of failed checks."};
+  }
+  return {...term,alternative,question:offerQuestion(term.quote,term.question)};
+}
+
+const days=["一","二","三","四","五","六","日"];
+const names=["Monday","Tuesday","Wednesday","Thursday","Friday","Saturday","Sunday"];
+function scheduleView(raw:string,conditions:Bi[]){
+  // Only condense an explicit, unqualified weekday range with one matching
+  // time interval. Never infer a day off. Keep every separate shift or exception.
+  const dayRange=/(?:^|[。；\n])\s*工作日\s*(\d{1,2}:\d\d\s*[-–—至到]\s*\d{1,2}:\d\d)\s*[,，]\s*周([一二三四五])(?:至|到|[-–—])周([一二三四五])(?=[。；;\n]|$)/u.exec(raw);
+  if(!dayRange||/另排|轮值|轮休|值班|调班|节假日|另行|例外|轮班/.test(raw))return conditions;
+  const [,time,a,b]=dayRange,from=days.indexOf(a),to=days.indexOf(b);
+  if(from>=to||/(?:周|星期)[一二三四五六日天末]/.test(raw.replace(dayRange[0],"")))return conditions;
+  return conditions.map(c=>{
+    const extra=c.zh.match(/[，,]周([一二三四五六日])(?:是否)?(?:需要)?(?:出勤|上班|到岗)(?:尚|还)?(?:未定|没写|待定|未明确|不清楚)(?=[，,。；;]|$)/);
+    if(!extra||days.indexOf(extra[1])>=from&&days.indexOf(extra[1])<=to)return c;
+    const day=names[days.indexOf(extra[1])];
+    const ungrounded=new RegExp(`, (?:leaving )?${day} (?:attendance|work|hours) (?:is )?(?:unresolved|unclear|not specified|uncertain)(?=[;,.]|$)`,"i");
+    if(!ungrounded.test(c.en)||!c.en.includes(names[from])||!c.en.includes(names[to]))return c;
+    const zh=c.zh.replace(extra[0],""),en=c.en.replace(ungrounded,"");
+    // Condense only a repeated day and time. Preserve any other detail,
+    // even if it was in the same sentence as the unsupported extra day.
+    const remainder=zh.replaceAll(time,"").replace(/工作日|周[一二三四五]|原文|时间|时段|写|又|限定|说明|可确认|上班|出勤|是|为|的|到|至|[“”「」；;，,。.\s]/g,"");
+    if(remainder||!zh.includes(time)||!zh.includes("周"+a)||!zh.includes("周"+b)||!en.includes(time))return {zh,en};
+    const leftover=en.replaceAll(time,"").replaceAll(names[from],"").replaceAll(names[to],"")
+      .replace(/\b(?:the|advert|ad|says|and|also|workdays|weekdays|from|to|through|confirmed|slot|is|hours|are)\b|[“”"';,.\s]/gi,"");
+    if(leftover)return {zh,en};
+    return {zh:`周${a}至周${b} ${time}。`,en:`${names[from]} to ${names[to]}, ${time}.`};
+  });
+}
+
+function renewalWording(en:string,subject:string){
+  if(/["“”‘’]/.test(en))return en;
+  // Customers stay on the list. Their contracts or subscriptions expire.
+  return en.replace(/\bexpiring (customers|clients)\b/gi,(_,who)=>`${who} whose ${subject}s are expiring`)
+    .replace(/\b([Aa]) (customer|client)( on the list)? is (exactly )?(\d+) (days?|weeks?|months?) from expiry\b/g,
+      (_,article,who,list,exact,n,unit)=>`${article} ${who}${list||""} has a ${subject} that expires in ${exact||""}${n} ${unit}`);
+}
+
+function markScope(s:Bi):Bi{
+  if(quoted(s)||/(?:不[得能可用必]?|无需|禁止|别|并非|不能只)(?:再|只|仅|自行|另外|单独|擅自|手动){0,3}(?:标|把)|\b(?:not|no|never|avoid|without|don't)\b.{0,16}\b(?:mark|label|tag)/i.test(s.zh+s.en))return s;
+  return {
+    zh:s.zh.replace(/(标记|标出|标注|把|将)(?:所有)?受影响的?(?:箱子?|产品|包装|零件|件)(?=标|做标记|贴标|并|，|。|$)/g,"$1受影响的批次")
+      .replace(/标记是否(?:盖住|覆盖)受影响的?(?:箱子?|产品|包装|零件)(?=，|、|。|$)/g,"受影响的批次是否都已标记"),
+    en:s.en.replace(/\b(mark|tag|label|marking|tagging|labelling|the mark covers) the affected (?:boxes|cartons|packages|units|parts|items)\b/gi,"$1 the affected batch")
+  };
+}
+
+function viewTask(t:DutyBreakdown,raw:string,byBatch:boolean):DutyBreakdown{
+  if(!t.quote||!raw.includes(t.quote))return t;
+  let {task,output,check,scenario}=t;
+  if(/到期|expir/i.test(t.quote)&&/续[费签约]|renew/i.test(raw)&&/客户|\b(?:customer|client)/i.test(t.quote)){
+    // An employment contract in the benefits section tells us nothing
+    // about the object that is being renewed by a customer.
+    const context=t.quote+" "+(t.object?.zh||"")+" "+(t.object?.en||"");
+    const contract=/(?:合同|合约)(?:即将)?到期|到期(?:的)?(?:合同|合约)|\bcontracts?\b/i.test(context)
+      && /(?<!劳动)(?<!雇佣)(?<!用工)(?:合同|合约)|\bcontracts?\b/i.test(raw)
+      && !/劳动合同|雇佣合同|用工合同|会员卡|资格|employment contract|membership/i.test(context);
+    const subscription=/订阅|\bsubscription/i.test(t.quote);
+    if(contract!==subscription){
+      const subject=contract?"contract":"subscription";
+      task={...task,en:renewalWording(task.en,subject)};
+      if(scenario)scenario={...scenario,text:{...scenario.text,en:renewalWording(scenario.text.en,subject)}};
+    }
+  }
+  // Redacting two fields does not, on its own, establish anonymity.
+  if(!quoted(output)&&!/(?:不要|不得|不必|无需|禁止|不可|严禁|不应).{0,6}(?:删除|删去|去除|移除)|\b(?:not|never|without|don't|cannot|avoid)\b.{0,20}\bremov/i.test(t.quote)
+    && /(?:删除|删去|去除|移除)姓名(?:和|与|及)联系方式|remove names and contact (?:details|information)/i.test(t.quote)
+    && !/匿名|所有.{0,4}个人信息|anonym|all (?:personal|identifying)/i.test(raw)){
+    output={
+      zh:output.zh.replace(/无(?:任何)?可识别信息的(笔记|记录|文档)/g,"已删去姓名和联系方式的$1"),
+      en:output.en.replace(/with no (?:personally )?identif(?:ying|iable) information/gi,"with names and contact details removed")
+    };
+  }
+  if(byBatch&&batchRule.test(t.quote))check=markScope(check);
+  return {...t,task,output,check,...(scenario?{scenario}:{})};
+}
+const batchRule=/(?:标记|标注|标明|标出)(?:所?有)?受影响的?批次|\b(?:mark|label|tag) (?:the )?affected batch\b/i;
+const negatedBatch=/(?:不[得能可用必]?|没有?|无需|无须|禁止|严禁|别|取消)(?:再|只|仅|自行|另外|单独|擅自|手动){0,3}(?:标记|标注|标明|标出)[^，。；\n]{0,8}批次|\b(?:not|never|avoid|without|don't|cannot)\b.{0,20}\b(?:mark|tag|label)/i;
+const itemRule=/(?:逐(?:箱|件)|(?:标记|标注|标出|贴标).{0,6}(?:每箱|单箱|逐箱|每件|受影响的?(?:箱|件|产品|零件|包装)))|(?:mark|label|tag) (?:each|the affected) (?:box|carton|item|unit)/i;
+
+function practiceView(p:{question:Bi;approach:Bi},raw:string,byBatch:boolean){
+  let {approach}=p;
+  if(byBatch&&/不合格|巡检|检查|defect|inspect|fail/i.test(p.question.zh+" "+p.question.en))approach=markScope(approach);
+  // When two claims go for review, don't accidentally assign the missing
+  // document to the complete one in the trailing phrase of an answer.
+  if(!quoted(approach)&&/凭证齐全/.test(raw)&&/缺|少/.test(raw)&&/补偿|理赔/.test(raw)
+    && /(?:缺|少).{0,5}凭证.{0,20}另.{0,20}凭证齐全/.test(p.question.zh)
+    && /(?:missing|lacks?).{0,45}(?:other|second).{0,42}complete doc/i.test(p.question.en)){
+    approach={
+      zh:approach.zh.replace(/[，,](?:并|同时)?(?:把|将)(?:所缺|缺少?|缺失)的?(?:凭证|材料|文件)(?:写清|列出|注明|写明|标清)(?:楚|白|来)?。$/,"。我会在缺件的那笔上写清少了哪份凭证。"),
+      en:approach.en.replace(/ with (?:the )?missing (?:document|item|evidence|documentation) (?:stated|noted|specified|identified|listed)\.$/i,". I would list the missing document on the incomplete claim only.")
+    };
+  }
+  return {...p,approach};
+}
+
+// A single paraphrase can merge two independent restrictions under the last
+// trigger. Let readers see which action each restriction actually belongs to.
+function restrictions(tasks:DutyBreakdown[],raw:string,authority:Bi){
+  if(quoted(authority))return [];
+  const rows=tasks.filter(t=>t.quote&&raw.includes(t.quote)&&/不自行|不得(?:自行|擅自)|禁止(?:自行|擅自)|不可擅自/.test(t.quote));
+  const clauses=authority.zh.split(/[，]?[\uFF1B;。]/).filter(Boolean);
+  if(rows.length<2||clauses.length!==rows.length)return [];
+  // Check for actual transfer of a restriction. Multiple distinct decisions
+  // alone are not evidence of a mix-up. Do not replace an unrelated decision.
+  const actions=rows.map(t=>t.quote.match(/(?:不自行|不得(?:自行|擅自)|禁止(?:自行|擅自)|不可擅自)([^，。；、或和及]{2,8})/)?.[1]);
+  if(actions.some(x=>!x)||new Set(actions).size!==rows.length)return [];
+  const merged=clauses.find(s=>/不(?:能|可|得)?(?:自行|擅自)/.test(s)&&actions.every(verb=>verb&&s.includes(verb)));
+  return merged&&clauses.every((s,i)=>rows[i].quote.includes(s.slice(0,2)))?rows:[];
+}
+
+export function readingView(stored:Analysis,lang:"zh"|"en"){
+  const {raw_text:raw,result:r}=stored,d=r.depth;
+  const lens=lensSections(stored,lang);
+  if(stored.engine!=="model"||stored.status!=="draft"||stored.revision!==1||r.analysisVersion!=="work-language-v13"||!d)return {analysis:stored,lens,rules:[]};
+  const byBatch=batchRule.test(raw)&&!itemRule.test(raw)&&!negatedBatch.test(raw);
+  const tasks=d.deliverables.map(t=>viewTask(t,raw,byBatch));
+  const terms=r.terms.map(t=>termView(t,raw));
+  const competenceWords=r.competenceWords?.map(w=>w.quote&&raw.includes(w.quote)?{...w,question:offerQuestion(w.quote,w.question)}:w);
+  const preparation=d.preparation?{...d.preparation,practice:d.preparation.practice.map(p=>practiceView(p,raw,byBatch))}:d.preparation;
+  const result={...r,conditions:scheduleView(raw,r.conditions),terms,...(competenceWords?{competenceWords}:{}),depth:{...d,deliverables:tasks,...(preparation?{preparation}:{})}};
+  // "May confirm directly" specifies who decides, not how fast a case closes.
+  // Prefer the existing scope summary over a claim of immediate resolution.
+  const summary=d.sociologySummary;
+  if(d.sociologyConceptId==="classification"&&lens.limit&&summary?.zh&&summary.en
+    && d.sociologyQuotes.some(q=>raw.includes(q)&&/可直接确认|may confirm directly/i.test(q))
+    && !/当场|当即|即刻|立刻|即时|马上|immediate|on the spot/i.test(raw+summary.zh+summary.en)
+    && /当场有结果|immediate result/i.test(lens.reading)&&/自行确认/.test(summary.zh)){
+    lens.reading=summary[lang];
+  }
+  return {analysis:{...stored,result},lens,rules:restrictions(tasks,raw,d.workMap.authority)};
+}

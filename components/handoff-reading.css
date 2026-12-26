@@ -46,3 +46,10 @@
 .handoff-term-explanation .handoff-term-question {margin-block:10px 6px;font-weight:500}
 .handoff-sociology h3 {margin:18px 0 4px;font:600 14px/1.5 var(--f-sans);color:var(--grey)}
 .handoff-sociology .small a {overflow-wrap:anywhere}
+.handoff-work-map dd:has(.handoff-decision-rule) {min-width:0;overflow-wrap:anywhere}
+.handoff-decision-rule + .handoff-decision-rule {margin-top:16px}
+.handoff-decision-rule .handoff-quote {margin:0;line-height:1.6}
+.handoff-decision-rule p {margin:6px 0 0}
+@media (max-width:540px) {
+ .handoff-work-map>div:has(.handoff-decision-rule) {grid-template-columns:minmax(0,1fr);gap:8px}
+}

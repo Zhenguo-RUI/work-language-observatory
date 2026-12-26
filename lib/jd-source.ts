@@ -1,4 +1,3 @@
-import {followUpHints} from "./jd-followup";
 /**
  * Source-side hints. Keep the original spelling, punctuation and ownership of
  * each clause. Hints are never a translation and never evidence of a policy.
@@ -176,7 +175,6 @@ export function scopeHints(raw:string){
 export function scopeInstructions(raw:string){
   const {contactOnly,certificates,packaging}=scopeHints(raw);
   return [
-    followUpHints(raw),
     /到期|\bexpir\w*/i.test(raw)&&/续费|续约|续签|\brenew\w*/i.test(raw)&&"到期的是合同、服务或订阅。联系客户确认续费时，别把到期日写成已约定的续费日。英文也要区分 the subscription expires 和 the customer has agreed to renew。示例沿用原文时间。",
     contactOnly&&"同意被联系只涉及联系这一步。中英两栏都别写成已同意受访、参会或参加研究。保留两次决定的区别。",
     certificates&&"毕业证用 graduation certificate，学位证用 degree certificate。保留原文对两份材料的要求和连接词。",

@@ -3,6 +3,7 @@ import {domainNote} from "./analysis-domain";
 import {onlyConditions,scopeInstructions,sourceSections} from "./jd-source";
 import {pruneUnsupportedLens} from "./jd-lens";
 import {unpackReading} from "./jd-wire";
+import {followUpHints} from "./jd-followup";
 import {jobInstructions,FLAT_LAYOUT} from "./jd-instructions";
 import {MAX_DUTY_GROUPS,currentReadingErrors,extractAdvertisedCompetenceTerms,extractNumberedDuties} from "./current-reading-contract";
 import {companyBriefSchema,companyBriefErrors,attachCompanyBrief,companyBriefOutputSchema,type CompanyBrief} from "./company-brief";
@@ -57,7 +58,7 @@ export async function runModelReading(options:ReadingRequest):Promise<{result:An
  const flat=deepseek&&sources.length<=MAX_DUTY_GROUPS;
  const includeBrief=options.context?.lookup?.status==="matched",includePeers=options.comparators.length>0;
  const scope=scopeInstructions(options.raw);
- const instructions=flat?[jobInstructions(short,includeBrief,includePeers),scope,short?"":domainNote(options.title,options.raw)].filter(Boolean).join("\n"):ANALYSIS_INSTRUCTIONS;
+ const instructions=flat?[jobInstructions(short,includeBrief,includePeers),scope,followUpHints(options.raw),short?"":domainNote(options.title,options.raw)].filter(Boolean).join("\n"):ANALYSIS_INSTRUCTIONS;
  const indexed=flat&&!short?sources.map((text,i)=>({id:`D${i+1}`,text})):[];
  const schema=flat?readingWireSchema(short,includeBrief,includePeers,indexed.map(x=>x.id)):modelOutputSchema;
  const hints=sourceSections(options.raw);

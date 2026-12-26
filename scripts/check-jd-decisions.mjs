@@ -159,7 +159,7 @@ for(const [raw,zh,en,okZh,okEn] of cases){
 // No made-up wage for an explicitly deferred fee. A fee per class or
 // per day should not become a claim about the date of the bank transfer.
 {
- const {presumesBenefit}=load(out+"/jd-followup.js");
+ const {presumesBenefit,followUpHints}=load(out+"/jd-followup.js");
  const unknown="加班后能否调休面议。";
  const when=bi("调休怎么安排？","How is time off in lieu arranged?");
  assert(presumesBenefit(unknown,when));
@@ -174,8 +174,8 @@ for(const [raw,zh,en,okZh,okEn] of cases){
  assert(!presumesBenefit(unknown,bi("调休若获批，哪天能休？","When can I take time off in lieu if approved?")));
  assert(!presumesBenefit("有调休，是否能转正未定。",when));
  assert(!presumesBenefit(unknown,bi("若可以调休，怎么安排？","When can I take time off in lieu if approved?"),{answerA:bi("当月"),answerB:bi("次月")}));
- assert(!scopeInstructions("Tag the support tickets with user feedback."));
- assert.match(scopeInstructions("Mark the affected batch."),/标记范围/);
+ assert(!followUpHints("Tag the support tickets with user feedback."));
+ assert.match(followUpHints("Mark the affected batch."),/标记范围/);
  assert(!presumesBenefit(unknown,bi("若可以调休，什么时候能用？","If offered, when can I take time off in lieu?")));
  assert(!presumesBenefit(unknown,bi("我能调休吗？","Can I take time off in lieu?")));
  assert(!presumesBenefit("周末需到岗，是否提供奖金面议。",bi("周末要来几次？","How many weekend shifts are there?")));

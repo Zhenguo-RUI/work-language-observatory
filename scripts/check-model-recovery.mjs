@@ -16,6 +16,12 @@ const checks=[];
 async function check(name,fn){await fn();checks.push({name,passed:true});}
 const raw='广告投放实习岗位。为商家测试广告素材，分析点击与成交数据，提出预算调整建议，预算由经理批准。与设计团队沟通并独立完成复盘。';
 const valid=withOperationalModelFields(ruleDraft(raw,'广告投放实习',[]),raw,'advertising');valid.questions=[{zh:'预算建议怎样验收？',en:'How are budget recommendations assessed?'}];valid.depth.questionTests=[{questionIndex:0,quote:'提出预算调整建议',answerA:{zh:'单独评估建议的证据。',en:'Assess evidence for the recommendation separately.'},answerB:{zh:'只评估整体成交结果。',en:'Assess only overall sales.'},difference:{zh:'前者评价判断依据，后者评价总结果，个人成果认定不同。',en:'The first evaluates the judgment basis; the second evaluates the overall outcome, changing attribution of individual work.'}}];
+// Use the explicit proposal/approval distinction to exercise recovery with
+// a genuinely anchored lens. A spreadsheet by itself supplies no categories.
+valid.depth.sociologyConceptId='jurisdiction';
+valid.depth.sociologyQuotes=['提出预算调整建议，预算由经理批准'];
+valid.depth.sociologySummary={zh:'实习生给出预算建议，经理批准。',en:'The intern proposes a budget and the manager approves it.'};
+valid.sociology={zh:'实习生可以提出调整金额的理由，是否拨款由经理决定。广告没写实习生能否自己选出要测试的素材。',en:'The intern can make a case for changing the amount. The manager controls approval. The ad leaves open who chooses the creatives to test.'};
 const invalid=structuredClone(valid);invalid.terms[0].quote='NOT A SOURCE QUOTE';
 const time='2026-11-05T00:00:00.000Z',snippet='Meituan is an internet company connecting merchants and consumers.';
 const match={id:'wiki-Q15907772',title:'Meituan',url:'https://www.wikidata.org/wiki/Q15907772',snippet,kind:'encyclopedia',retrievedAt:time,match:'exact',nameZh:'美团',nameEn:'Meituan'};
@@ -41,6 +47,17 @@ async function scenario(responder,extra={}){
  finally{AbortSignal.timeout=originalTimeout;}
 }
 
+await check('an unrelated optional lens is dropped without losing a duty or paying for another request',async()=>{
+ const mock=structuredClone(valid);
+ mock.depth.sociologyConceptId='boundary_objects';
+ mock.depth.sociologyQuotes=['分析点击与成交数据'];
+ const r=await scenario(()=>deep(mock));
+ assert.equal(r.requests.length,1);
+ assert.deepEqual(r.value.result.depth.deliverables,valid.depth.deliverables);
+ assert.deepEqual(r.value.result.sociology,{zh:"",en:""});
+ assert.deepEqual(r.value.result.depth.sociologyQuotes,[]);
+ assert.equal(r.value.result.depth.sociologyConceptId,null);
+});
 await check('first DeepSeek request retains high reasoning with a 32K completion allowance and 200-second budget',async()=>{
  const r=await scenario(()=>deep(valid));assert.equal(r.value.calls,1);assert.equal(r.requests[0].body.reasoning_effort,'high');assert.equal(r.requests[0].body.max_tokens,32768);assert.equal(r.budgets[0],200000);corePreserved(r.value.result);
 });

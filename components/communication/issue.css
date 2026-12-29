@@ -170,6 +170,8 @@
 .investigation .evidence{width:100%;max-width:100%;border-collapse:collapse;margin:1.5em 0 .75em;color:#223129;font:430 15px/1.5 var(--sans);letter-spacing:0;font-variant-numeric:tabular-nums}
 .investigation .evidence th,.investigation .evidence td{text-align:right;padding:11px 8px;border-bottom:1px solid var(--line);font-weight:420;vertical-align:middle}
 .investigation .evidence td{font-family:var(--mono)}
+.article-space .investigation .evidence tbody :is(th,td){color:#23362f}
+.article-space .investigation .evidence tbody th{font-weight:510}
 .investigation .evidence th:first-child{text-align:left;padding-left:4px}
 .investigation .evidence thead th{font-size:.93em;color:#4c6259;font-weight:520;border-bottom:1px solid #8ea59a}
 .investigation .evidence tbody tr:hover{background:#eef2e9}

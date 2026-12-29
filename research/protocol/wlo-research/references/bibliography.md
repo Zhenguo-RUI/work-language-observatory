@@ -24,6 +24,11 @@
 
 ## 招聘广告作为数据
 
+- Garzone, Giuliana Elena. 2018. "Job Advertisements on LinkedIn. Generic Integrity and Evolution." *Lingue e Linguaggi* 26, 197–218. [期刊页](https://ese-journals.unisalento.it/index.php/linguelinguaggi/article/view/18893) · [作者存档，第 203–204 页](https://apeiron.iulm.it/retrieve/dd257434-3d32-c9a9-e053-6605fe0a2f53/Job%20Ads%20-%20Lingue%20e%20Linguaggi%202018.pdf#page=7)
+  用途：区分交代岗位职能和描写合适人选两项写作任务，为栏目差异提供一个可以检验的替代解释。文中的 LinkedIn 样本无法直接证明中文广告的写作过程。
+- 莫怡青、王安琪、李力行，2026，《人工智能技术重塑劳动技能需求——基于在线招聘数据的发现》，《经济学（季刊）》26(3)，811–830。[北大收录记录](https://ir.pku.edu.cn/handle/20.500.11897/788091) · [第 817–818 页，表 1](https://nsd.pku.edu.cn/docs/2026-07/35bbe61dfd924c63a677e50c7f90f375.pdf#page=7)
+  用途：以社会能力下的分类说明技能标签回答的问题。本文另行核对句法关系，考察同一份广告中的两类能力是否指向同一项任务。
+
 - Deming, David, and Lisa B. Kahn. 2018. "Skill Requirements across Firms and Labor Markets: Evidence from Job Postings for Professionals." *Journal of Labor Economics* 36(S1): S337–S369. https://doi.org/10.1086/694106
   用途：用关键词把招聘广告里的技能要求当作需求数据。本研究与它对照：不只数词，还看词在语境里描述什么。
 - Kuhn, Peter, and Kailing Shen. 2013. "Gender Discrimination in Job Ads: Evidence from China." *Quarterly Journal of Economics* 128(1): 287–336. https://doi.org/10.1093/qje/qjs046

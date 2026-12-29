@@ -18,10 +18,10 @@ export function Chapters({choice, select}: ReadingProps) {
     <details className="study-more study-abstract">
     <summary>Abstract<ChevronDown aria-hidden="true" /></summary>
     <div className="open-note">
-    <p>What can a requirement for communication skills tell us about the interactions a job entails? Of 2,000 Chinese job advertisements, 1,497 distinguish duties from requirements. In 163 of these, both sections mention 沟通 (<i>gōutōng</i>, communication). A phrase denoting communication skills occurs in 95 statements of requirements and in just one description of duties. In 8 advertisements, the duties name a counterpart and the requirements specify the skill. Random reassignment within strata defined by platform and occupation gives an expected count of 8.15. The two sections share at least one role term in 33 advertisements, against an expectation of 18.77. In 11 cases a term from the duties recurs in the sentence specifying the skill. In all but one, punctuation separates the two expressions. Where employers list several qualifications together, lexical proximity can make a second criterion of selection look like evidence of a working relationship.</p></div></details>
-    <p className="lead-study">Suppose a job advertisement lists ‘discussing delivery dates with customers’ among the duties and ‘good communication skills’ among the requirements. What evidence would justify reading the qualification as a summary of that particular task?</p>
-    <p className="e-note">The examples are constructed. Both use 沟通 in Chinese, as shown in Section 3.</p>
-    <p><a target="_blank" rel="noopener noreferrer" href="https://doi.org/10.1086/694106">Deming and Kahn (2018)</a> use keywords in job advertisements to measure the demand for skills. In their study of the Chinese recruitment platform 51job, <a target="_blank" rel="noopener noreferrer" href="https://link.springer.com/article/10.1057/s41294-026-00280-w">Chang and Wu (2026)</a> construct separate indicators for communication and collaboration. A document-level indicator for 沟通 (<i>gōutōng</i>, communication) would assign the same value to both examples. One describes a relation between parties to a transaction. The other specifies a quality of the applicant.</p>
+    <p>Which of the exchanges described in a job advertisement does a requirement for communication skills summarise? Of 2,000 Chinese advertisements, 1,497 distinguish duties from requirements and 163 mention 沟通 (<i>gōutōng</i>, communication) in both. A skill phrase occurs in 95 requirements sections and in one description of duties. Of 14 advertisements in which the duties name a counterpart under a word-order rule, 8 specify the skill, close to the 8.15 expected under stratified reassignment. None of those 8 repeats the term for that counterpart in the requirements. A broader search finds a shared role term in 33 advertisements. Restricting reassignment to the 46 with a role term on each side raises the expected count to 28.96. A common setting may account for shared vocabulary. Identifying an interlocutor requires evidence of how the term figures in the action described.</p></div></details>
+    <p className="lead-study">One advertisement asks the successful applicant to establish what services a client needs. Its requirements mention communication skills and refer to a project manager. Which of these people is to exercise the skill, and with whom?</p>
+    <p className="e-note">The opening case and the readings in Sections 5 and 7 paraphrase archived advertisements. Section 3 uses constructed examples to illustrate the rules.</p>
+    <p><a target="_blank" rel="noopener noreferrer" href="https://doi.org/10.1086/694106">Deming and Kahn (2018)</a> use keywords in job advertisements to compare skill demand across firms. Studying advertisements on the Chinese recruitment platform 51job, <a target="_blank" rel="noopener noreferrer" href="https://link.springer.com/article/10.1057/s41294-026-00280-w">Chang and Wu (2026)</a> distinguish communication from collaboration. These measures allow a comparison of the skills advertised for different jobs. To identify the task to which a particular qualification refers, we need evidence linking passages within a single advertisement.</p>
     <p>Of the 2,000 advertisements in two archives, 1,233 contain 沟通. Figure 1 covers all 1,497 advertisements in which duties and requirements can be distinguished, whether or not the word occurs.</p>
     <figure className="barplot" aria-labelledby="legend-en"><figcaption id="legend-en">Fig. 1　Where 沟通 appears<small>Ads · n = 1,497</small></figcaption>
     <div className="report-line count-0"><span>Requirements only</span><i><b style={{"width": "100.0000%"}}></b></i><strong>749</strong></div>
@@ -34,9 +34,9 @@ export function Chapters({choice, select}: ReadingProps) {
     <section className="sheet p2" tabIndex={-1} id="en-2" aria-labelledby="hen-2">
     <div className="pad">
     <div className="kicker"><b>02</b> Questions<i></i></div>
-    <h2 id="hen-2">From interaction to individual attribute</h2>
-    <p>A purchasing officer may negotiate a delivery date with a supplier. A customer service representative may have to explain a delay without being able to alter the date. Both positions can call for ‘good communication skills’. Yet the authority to make a commitment on the firm’s behalf may belong to one position alone.</p>
-    <p>In the introduction to <i>Keywords</i>, <a target="_blank" rel="noopener noreferrer" href="https://urbanpolicy.net/wp-content/uploads/2015/06/Williams_19831976_Keywords.pdf#page=12">Williams (1983)</a> locates questions of meaning in the social relations in which words are used. <a target="_blank" rel="noopener noreferrer" href="https://doi.org/10.1111/j.1548-1425.2008.00031.x">Urciuoli (2008)</a> describes how the language of skills makes a joint activity available for assessment as an attribute of an individual. On this account, a selection criterion might condense the particulars of an exchange. The same criterion could also be standard across quite different jobs. The first interpretation calls for evidence linking the two sections of the same advertisement.</p>
+    <h2 id="hen-2">When does a qualification summarise a task?</h2>
+    <p>In the introduction to <i>Keywords</i>, <a target="_blank" rel="noopener noreferrer" href="https://urbanpolicy.net/wp-content/uploads/2015/06/Williams_19831976_Keywords.pdf#page=12">Williams (1983)</a> locates disagreements over meaning in the social relations in which words are used. Recruitment poses a particular puzzle. An exchange takes at least two parties, yet only the applicant has to demonstrate a capacity for it. As <a target="_blank" rel="noopener noreferrer" href="https://doi.org/10.1111/j.1548-1425.2008.00031.x">Urciuoli (2008)</a> argues, the language of skills can make social conduct an attribute of a person while leaving considerable latitude as to what that person does.</p>
+    <p>The form of the advertisement offers a rival explanation. <a target="_blank" rel="noopener noreferrer" href="https://doi.org/10.1285/i22390359v26p197">Garzone (2018, pp. 203–204)</a> distinguishes specifying the function of a post from outlining the profile of a candidate. The vocabulary of the two sections could differ even if an employer used identical selection criteria for many posts. A stronger claim, that a criterion summarises a particular exchange, calls for a comparison with the criteria attached to similar jobs.</p>
     <div className="thesis"><span>RQ1</span>
     <div>
     <h3>How does the use of 沟通 vary by section?</h3>
@@ -47,8 +47,8 @@ export function Chapters({choice, select}: ReadingProps) {
     <p><b>H2.</b> If the skill phrase regularly summarises an exchange with a specified party, the two constructions should co-occur more often in the original advertisements than we would expect if requirements were randomly reassigned among comparable posts. H1 alone makes no such prediction.</p></div></div>
     <div className="thesis"><span>RQ3</span>
     <div>
-    <h3>Do terms for participants recur across sections?</h3>
-    <p><b>H3.</b> If both sections retain information about the parties involved, terms such as ‘customer’ or ‘supplier’ should recur across sections in more advertisements than expected under random reassignment. This prediction can hold even if H2 receives little support.</p></div></div>
+    <h3>Do the two sections tend to name the same kinds of participants?</h3>
+    <p><b>H3.</b> The original pairs should share a role term more often than reassigned pairs. A subsequent check asks how much of the contrast remains when each section already contains a role term.</p></div></div>
     <p className="scope-line">The analysis is exploratory. Initial counts had already revealed the difference between sections. I introduced the permutation comparison after observing the joint frequency of the two constructions. The result of that comparison prompted H3. None of the hypotheses has been tested on a fresh sample.</p></div>
         </section>
     <section className="sheet p3" tabIndex={-1} id="en-3" aria-labelledby="hen-3">
@@ -75,7 +75,7 @@ export function Chapters({choice, select}: ReadingProps) {
     <p>‘Good communication skills.’ 能力 (ability) follows 沟通 directly or with one intervening term from a list of four.</p></div>
     <div className="syntax-card"><small>Explicit counterpart</small>
     <div lang="zh-CN">与<mark>客户</mark>沟通交期</div>
-    <p>‘Discuss delivery dates with a customer.’ A preposition introduces the other party before the verb 沟通. A limited set of intervening modifiers is permitted.</p></div></div>
+    <p>‘Discuss delivery dates with a customer.’ A preposition introduces the other party before the string 沟通. A limited set of intervening modifiers is permitted.</p></div></div>
     <p>The two rules can apply to the same text. The list of roles comprises 34 terms. The expression 客户需求 (‘customer needs’) mentions customers without identifying anyone as the addressee. H2 therefore requires a particular word order. H3 requires only that the term recur across sections.</p>
     <p><a target="_blank" rel="noopener noreferrer" href="https://doi.org/10.1017/9781108649209.001">Gal and Irvine (2019)</a> draw attention to the distinctions that analysts themselves make salient. Consider 与客户沟通的能力 (‘the ability to communicate with customers’). The particle 的 interrupts the sequence that defines a skill phrase, so only the rule for an explicit counterpart applies. Allowing for 的 raises the count of requirements sections with a skill phrase from 95 to 96.</p>
     <details className="study-more screen-only">
@@ -101,21 +101,21 @@ export function Chapters({choice, select}: ReadingProps) {
     <tr><th scope="row">Skill</th><td>0</td><td>94</td><td>1</td><td>68</td></tr>
     <tr><th scope="row">Party</th><td>14</td><td>3</td><td>0</td><td>146</td></tr></tbody></table>
     <p className="e-note">For each construction the four counts sum to the number of paired advertisements.</p>
-    <p>The proportion of sections containing a skill phrase is 57.67 percentage points higher for requirements than for duties (95% bootstrap interval [49.39, 65.81]). The proportion identifying a counterpart is 6.75 points higher for duties (95% interval [1.79, 12.26]).</p></div>
+    <p>The skill phrase is 57.7 percentage points more frequent in requirements (95% bootstrap interval [49.4, 65.8]). The counterpart construction is 6.7 points more frequent in duties (95% interval [1.8, 12.3]).</p></div>
     <div data-panel="subset" data-index="1" hidden={choice.subset !== 1}>
     <table className="evidence margin-table"><caption>Table 2　Duties (D) and requirements (R) · n = 118</caption><thead>
     <tr><th scope="col">Form</th><th scope="col">D only</th><th scope="col">R only</th><th scope="col">Both</th><th scope="col">Neither</th></tr></thead><tbody>
     <tr><th scope="row">Skill</th><td>0</td><td>66</td><td>0</td><td>52</td></tr>
     <tr><th scope="row">Party</th><td>9</td><td>0</td><td>0</td><td>109</td></tr></tbody></table>
     <p className="e-note">Each section contains exactly one occurrence of 沟通.</p>
-    <p>The proportion of sections containing a skill phrase is 55.93 percentage points higher for requirements than for duties (95% bootstrap interval [46.21, 65.22]). The proportion identifying a counterpart is 7.63 points higher for duties (95% interval [2.75, 13.56]).</p></div>
+    <p>The skill phrase is 55.9 percentage points more frequent in requirements (95% bootstrap interval [46.2, 65.2]). The counterpart construction is 7.6 points more frequent in duties (95% interval [2.8, 13.6]).</p></div>
     <div data-panel="subset" data-index="2" hidden={choice.subset !== 2}>
     <table className="evidence margin-table"><caption>Table 2　Duties (D) and requirements (R) · n = 153</caption><thead>
     <tr><th scope="col">Form</th><th scope="col">D only</th><th scope="col">R only</th><th scope="col">Both</th><th scope="col">Neither</th></tr></thead><tbody>
     <tr><th scope="row">Skill</th><td>0</td><td>88</td><td>1</td><td>64</td></tr>
     <tr><th scope="row">Party</th><td>14</td><td>3</td><td>0</td><td>136</td></tr></tbody></table>
     <p className="e-note">The comparison excludes any advertisement whose normalised duties or requirements duplicate the corresponding section of another parsed advertisement.</p>
-    <p>The proportion of sections containing a skill phrase is 57.52 percentage points higher for requirements than for duties (95% bootstrap interval [48.92, 65.75]). The proportion identifying a counterpart is 7.19 points higher for duties (95% interval [1.97, 12.75]).</p></div></div>
+    <p>The skill phrase is 57.5 percentage points more frequent in requirements (95% bootstrap interval [48.9, 65.8]). The counterpart construction is 7.2 points more frequent in duties (95% interval [2.0, 12.8]).</p></div></div>
     <p>In 62 of the 95 requirements sections, the skill phrase carries a modifier such as 良好 (‘good’) or 较强 (‘fairly strong’). These expressions set a standard of proficiency without necessarily identifying the other party to the exchange.</p>
     <p>The distinction between sections is imperfect. Of the 3 advertisements that specify a counterpart in the requirements, 2 refer to communication skills elsewhere in that section. Even a single list of qualifications can describe both a relationship and a personal quality.</p>
     <h3 className="measure-h">Does the pattern extend to coordination?</h3>
@@ -126,9 +126,9 @@ export function Chapters({choice, select}: ReadingProps) {
     <section className="sheet p5" tabIndex={-1} id="en-5" aria-labelledby="hen-5">
     <div className="pad">
     <div className="kicker"><b>05</b> Pairing test<i></i></div>
-    <h2 id="hen-5">Does the pairing of duties and requirements matter?</h2>
-    <p>Of the 14 advertisements that identify a counterpart in the duties, 8 specify communication skills in the requirements. The proportion (57.1%) is close to that in the remaining advertisements (87 of 149, or 58.4%).</p>
-    <p>Would assigning these requirements to comparable vacancies yield as many matches? I hold the duties fixed and randomly reassign entire requirements sections within groups defined by platform and occupation. This preserves the frequency of each construction in each group. A positive association would place the observed count towards the upper end of this distribution.</p>
+    <h2 id="hen-5">Do the two constructions co-occur more often than expected?</h2>
+    <p>Of the 14 advertisements whose duties match the counterpart construction, 8 specify communication skills in the requirements (57.1%). The proportion is similar in the remaining advertisements (87 of 149, or 58.4%).</p>
+    <p>Would assigning these requirements to comparable posts yield as many matches? I hold the duties fixed and randomly reassign entire requirements sections within strata defined by platform and occupational group. This preserves the frequency of each construction in each stratum.</p>
     <div className="switches" role="group" aria-label="Permute within" data-set="setting">
     <button type="button" data-option="0" aria-pressed={choice.setting === 0} onClick={() => select("setting", 0)}>Platform × job group</button>
     <button type="button" data-option="1" aria-pressed={choice.setting === 1} onClick={() => select("setting", 1)}>Platform</button>
@@ -211,25 +211,43 @@ export function Chapters({choice, select}: ReadingProps) {
     <tr><th scope="row">Named firm</th><td>102</td><td>5</td><td>5.14</td><td>3–7</td></tr>
     <tr><th scope="row">Any mention in R</th><td>912</td><td>8</td><td>8.43</td><td>5–12</td></tr>
     <tr><th scope="row">All parsed</th><td>1,497</td><td>8</td><td>6.91</td><td>3–11</td></tr></tbody></table>
-    <p className="e-note">¹ Reference range. Strict parsing imposes additional conditions on heading boundaries. Near-duplicates may remain. The last two rows relax the selection criterion and retain the same pair of constructions.</p></div></details></div>
+    <p className="e-note">¹ Reference range. Strict parsing imposes additional conditions on heading boundaries. Near-duplicates may remain. The last two rows relax the selection criterion and retain the same pair of constructions.</p></div></details>
+    <h3 className="measure-h">Who recurs in the requirements?</h3>
+    <p>Each of the 14 advertisements contains one qualifying construction in the duties. It names 客户 (a client or customer) in 12 cases, 供应商 (a supplier) in one and 设计师 (a designer) in one. I traced each term into the requirements and examined its use there. In <a target="_blank" rel="noopener noreferrer" href="https://doi.org/10.1177/0049124117729703">Nelson’s (2020)</a> terms, returning to the same texts can refine the interpretation. Confirmation would require independent evidence.</p>
+    <table className="evidence follow"><caption>Close reading　Does the term recur in the requirements?</caption><thead>
+    <tr><th scope="col">Skill phrase</th><th scope="col">Ads</th><th scope="col">Same</th><th scope="col">Other only</th><th scope="col">None</th></tr></thead><tbody>
+    <tr><th scope="row">Present</th><td>8</td><td>0</td><td>2</td><td>6</td></tr>
+    <tr><th scope="row">Absent</th><td>6</td><td>3</td><td>1</td><td>2</td></tr></tbody></table>
+    <p className="e-note">“None” means that no listed term occurs anywhere in the requirements. The readings paraphrase the advertisements, retaining individual words where the distinction turns on them.</p>
+    <p>None of the 8 advertisements specifying the skill repeats the original term in the requirements. The only other term to appear there is 项目经理 (project manager), in two advertisements. The opening case asks whether the applicant has managed projects and could do so independently. The second also mentions a client in the duties and specifies a project manager’s credentials and experience in the requirements. In both cases the project manager is the applicant.</p>
+    <p>A task can leave a trace even when the term disappears. One advertisement describes advising customers by phone and gives preference to applicants with experience in telephone support or sales. What recurs is the medium of contact, 电话 (telephone).</p>
+    <p>Of the 6 advertisements without a skill phrase, 3 repeat 客户 in the requirements. One post involves following up orders. It calls for someone who can converse fluently with customers. The verb changes to 交流 (converse), but the interlocutor is still explicit. In another, candidates must know how to acquire new clients. In a logistics post, they must cooperate with clients and a team. A count of 客户 treats these uses alike.</p>
+    <details className="study-more case-notes">
+    <summary>The other cases and the limits of the rule<ChevronDown aria-hidden="true" /></summary>
+    <div className="open-note">
+    <p><b>The other 5 cases with a skill phrase and no listed role in the requirements.</b> One describes gathering client feedback on goods and services. Its requirements couple communication and coordination with teamwork. Another names a designer in the duties and specifies communication and coordination skills in the requirements. Two others describe translating client needs into product requirements. Their duties share a run of 27 characters, suggesting possible reuse of wording.</p>
+    <p>The remaining case uses 擅长 (be good at) to assess proficiency in speaking to clients by phone. The evaluation appears under duties. A heading locates a passage but cannot settle what the passage does.</p>
+    <p><b>The remaining 3 cases without a match on either criterion.</b> One pairs online enquiries with a service orientation. Another concerns helping staff approach prospective clients. The term 领导 in the requirements denotes leadership ability. In the last, 沟通 modifies 渠道 (channel). The duty is to maintain a channel of communication with a supplier. The rule counts maintaining this channel just as it would count a conversation.</p></div></details></div>
         </section>
     <section className="sheet p6" tabIndex={-1} id="en-6" aria-labelledby="hen-6">
     <div className="pad">
     <div className="kicker"><b>06</b> Shared roles<i></i></div>
     <h2 id="hen-6">The recurrence of role terms</h2>
-    <p>Both sections might mention suppliers, for example, even at some distance from 沟通.</p>
-    <p>In 33 of the 163 paired advertisements, at least one role term recurs across sections. Permutation within platform and occupational group yields a mean of 18.77. Excluding 客户 (customer) leaves 15 observed pairs against a mean of 6.02.</p>
-    <p>Only 46 advertisements contain role terms in both sections. Reassigning requirements among these alone retains all 33 matches but raises the expected count to 28.96.</p>
-    <div className="switches" role="group" aria-label="Location of the role term" data-set="span">
-    <button type="button" data-option="0" aria-pressed={choice.span === 0} onClick={() => select("span", 0)}>Section</button>
-    <button type="button" data-option="1" aria-pressed={choice.span === 1} onClick={() => select("span", 1)}>Omit 客户</button>
-    <button type="button" data-option="2" aria-pressed={choice.span === 2} onClick={() => select("span", 2)}>Sentence</button>
-    <button type="button" data-option="3" aria-pressed={choice.span === 3} onClick={() => select("span", 3)}>Segment</button></div>
+    <p className="lead-study">A job may involve speaking to existing clients or winning new ones. H3 sets that distinction aside. In 33 of the 163 advertisements, the two sections share at least one role term. Reassigning requirements within platform and occupational group gives a mean of 18.77.</p>
+    <p>Two features of an advertisement enter this comparison. A match is possible only if each section mentions someone. Even allowing the terms to differ, 46 original pairs meet this condition, against 40.50 expected. Among those pairs we can then ask whether the particular terms coincide.</p>
+    <p><strong>Restricting reassignment to those 46 advertisements leaves 33 observed matches against a mean of 28.96 and a reference range of 26–32.</strong> The excess is now about 4 advertisements. The restriction changes which sections can be paired. The difference between the two means therefore cannot tell us how much of the original excess arose from either feature.</p>
+    <div className="switches" role="group" aria-label="Sample or search span" data-set="span">
+    <button type="button" data-option="0" aria-pressed={choice.span === 0} onClick={() => select("span", 0)}>All pairs</button>
+    <button type="button" data-option="1" aria-pressed={choice.span === 1} onClick={() => select("span", 1)}>Both name roles</button>
+    <button type="button" data-option="2" aria-pressed={choice.span === 2} onClick={() => select("span", 2)}>Plus skill phrase</button>
+    <button type="button" data-option="3" aria-pressed={choice.span === 3} onClick={() => select("span", 3)}>Omit 客户</button>
+    <button type="button" data-option="4" aria-pressed={choice.span === 4} onClick={() => select("span", 4)}>Sentence</button>
+    <button type="button" data-option="5" aria-pressed={choice.span === 5} onClick={() => select("span", 5)}>Segment</button></div>
     <div className="lookup" aria-live="polite" aria-atomic="true">
     <div data-panel="span" data-index="0" hidden={choice.span !== 0}>
     <figure className="range-plot">
         <figcaption>Fig. 3　Advertisements sharing a role term<small>n = 163</small></figcaption>
-    <div className="plot-key">Anywhere in the two sections</div>
+    <div className="plot-key">All paired advertisements, entire sections</div>
     <div className="scale-line" aria-hidden="true">
         <i className="cloud" style={{"left": "40.0000%", "width": "28.5714%"}}></i>
         <i className="centre" style={{"left": "53.6156%"}}></i>
@@ -239,8 +257,30 @@ export function Chapters({choice, select}: ReadingProps) {
     <div className="stats-ribbon"><span>Observed <b>33</b></span><span>Mean <b>18.77</b></span><span>Range <b>14–24</b></span></div></figure></div>
     <div data-panel="span" data-index="1" hidden={choice.span !== 1}>
     <figure className="range-plot">
+        <figcaption>Fig. 3　Advertisements sharing a role term<small>n = 46</small></figcaption>
+    <div className="plot-key">At least one term in each section, whether or not the terms agree</div>
+    <div className="scale-line" aria-hidden="true">
+        <i className="cloud" style={{"left": "74.2857%", "width": "17.1429%"}}></i>
+        <i className="centre" style={{"left": "82.7551%"}}></i>
+        <i className="given" style={{"left": "94.2857%"}}></i>
+        <span>0</span><span>35</span>
+        </div>
+    <div className="stats-ribbon"><span>Observed <b>33</b></span><span>Mean <b>28.96</b></span><span>Range <b>26–32</b></span></div></figure></div>
+    <div data-panel="span" data-index="2" hidden={choice.span !== 2}>
+    <figure className="range-plot">
+        <figcaption>Fig. 3　Advertisements sharing a role term<small>n = 29</small></figcaption>
+    <div className="plot-key">A term in each section and a skill phrase in the requirements</div>
+    <div className="scale-line" aria-hidden="true">
+        <i className="cloud" style={{"left": "48.5714%", "width": "8.5714%"}}></i>
+        <i className="centre" style={{"left": "52.3810%"}}></i>
+        <i className="given" style={{"left": "57.1429%"}}></i>
+        <span>0</span><span>35</span>
+        </div>
+    <div className="stats-ribbon"><span>Observed <b>20</b></span><span>Mean <b>18.33</b></span><span>Range <b>17–20</b></span></div></figure></div>
+    <div data-panel="span" data-index="3" hidden={choice.span !== 3}>
+    <figure className="range-plot">
         <figcaption>Fig. 3　Advertisements sharing a role term<small>n = 163</small></figcaption>
-    <div className="plot-key">Across sections, excluding 客户 from both lists</div>
+    <div className="plot-key">All pairs, omitting 客户 from both inventories</div>
     <div className="scale-line" aria-hidden="true">
         <i className="cloud" style={{"left": "8.5714%", "width": "20.0000%"}}></i>
         <i className="centre" style={{"left": "17.2007%"}}></i>
@@ -248,10 +288,10 @@ export function Chapters({choice, select}: ReadingProps) {
         <span>0</span><span>35</span>
         </div>
     <div className="stats-ribbon"><span>Observed <b>15</b></span><span>Mean <b>6.02</b></span><span>Range <b>3–10</b></span></div></figure></div>
-    <div data-panel="span" data-index="2" hidden={choice.span !== 2}>
+    <div data-panel="span" data-index="4" hidden={choice.span !== 4}>
     <figure className="range-plot">
         <figcaption>Fig. 3　Advertisements sharing a role term<small>n = 163</small></figcaption>
-    <div className="plot-key">Only sentences containing 沟通 in each section</div>
+    <div className="plot-key">All pairs, sentences containing 沟通 in each section</div>
     <div className="scale-line" aria-hidden="true">
         <i className="cloud" style={{"left": "17.1429%", "width": "20.0000%"}}></i>
         <i className="centre" style={{"left": "27.0918%"}}></i>
@@ -259,10 +299,10 @@ export function Chapters({choice, select}: ReadingProps) {
         <span>0</span><span>35</span>
         </div>
     <div className="stats-ribbon"><span>Observed <b>18</b></span><span>Mean <b>9.48</b></span><span>Range <b>6–13</b></span></div></figure></div>
-    <div data-panel="span" data-index="3" hidden={choice.span !== 3}>
+    <div data-panel="span" data-index="5" hidden={choice.span !== 5}>
     <figure className="range-plot">
         <figcaption>Fig. 3　Advertisements sharing a role term<small>n = 163</small></figcaption>
-    <div className="plot-key">Only short segments containing 沟通 in each section</div>
+    <div className="plot-key">All pairs, short segments containing 沟通 in each section</div>
     <div className="scale-line" aria-hidden="true">
         <i className="cloud" style={{"left": "2.8571%", "width": "11.4286%"}}></i>
         <i className="centre" style={{"left": "7.8912%"}}></i>
@@ -270,18 +310,26 @@ export function Chapters({choice, select}: ReadingProps) {
         <span>0</span><span>35</span>
         </div>
     <div className="stats-ribbon"><span>Observed <b>5</b></span><span>Mean <b>2.76</b></span><span>Range <b>1–5</b></span></div></figure></div></div>
-    <p className="e-note">The dot marks the observed count. The line marks the permutation mean and the band spans the 2.5th to 97.5th percentiles. Each advertisement counts at most once.</p>
+    <p className="e-note">The dot marks the observed count, the line the permutation mean and the band the 2.5th to 97.5th percentiles. Each advertisement counts at most once.</p>
+    <p>How much room is there for an excess of four? Of the 20 strata, 13 together contribute 14 matches under every permissible reassignment. The other 7 strata contain 27 advertisements. The original pairing attains the maximum in every one of them. A count of 33 is just one above the upper reference quantile and also the largest possible count under these constraints.</p>
+    <p>Requiring a skill phrase as well leaves 29 advertisements. Their 20 matches fall within the range of 17–20 around a mean of 18.33. Only 3 strata, containing 7 advertisements, allow any variation. The comparison most pertinent to the skill claim has little scope to discriminate between pairings.</p>
+    <div className="result-note"><b>H3</b>
+    <p>H3 finds support for lexical recurrence across whole sections. Among advertisements with a term in each section and a skill phrase in the requirements, the count falls within the reference range. A shared term alone cannot identify an interlocutor.</p></div>
+    <details className="study-more term-sensitivity">
+    <summary>What changes if 客户 is excluded?<ChevronDown aria-hidden="true" /></summary>
+    <div className="open-note">
+    <p>Omitting 客户 yields 15 matches against a mean of 6.02 across all 163 pairs. Keeping the earlier 46 gives the same 15 matches against 11.83. Selecting afresh leaves 23 advertisements with other terms in both sections. The count is still 15, against 13.50 (range 12–15). Only 2 strata containing 4 advertisements permit variation.</p>
+    <p>With the original list and the 46 eligible pairs, I also omit each variable stratum in turn. The remaining observed count exceeds its own permutation mean by 3.04–3.75 advertisements. This checks dependence on any one stratum.</p></div></details>
     <h3 className="measure-h">How close is the role term to the skill phrase?<span aria-hidden="true" className="slot illustration-scale-stone"><WloIllustration name="scale-stone" width={160} loading="lazy" /></span></h3>
-    <p><a target="_blank" rel="noopener noreferrer" href="https://doi.org/10.3167/choc.2019.140104">de Bolla et al. (2019)</a> examine how lexical associations vary with distance. Here I narrow the span around the skill phrase in the requirements, retaining the duties in full.</p>
+    <p>Following <a target="_blank" rel="noopener noreferrer" href="https://doi.org/10.3167/choc.2019.140104">de Bolla et al. (2019)</a> in asking how an association varies with distance, I return to all 95 advertisements specifying the skill. I retain the duties in full and restrict the search in the requirements first to sentences and then to short segments containing the phrase.</p>
     <table className="evidence windows"><caption>Table 3　Text surrounding the skill phrase · n = 95</caption><thead>
     <tr><th scope="col">Text read</th><th scope="col">Any role¹</th><th scope="col">Shared</th><th scope="col">Mean</th></tr></thead><tbody>
     <tr><th scope="row">Section</th><td>29</td><td>20</td><td>11.22</td></tr>
     <tr><th scope="row">Sentence</th><td>11</td><td>11</td><td>5.87</td></tr>
     <tr><th scope="row">Segment</th><td>1</td><td>1</td><td>1.00</td></tr></tbody></table>
     <p className="e-note">¹ Any term from the list within the indicated span of the requirements. A shared term must also appear in the duties. Short segments split sentences at commas and enumeration commas.</p>
-    <p>Table 3 reassigns requirements across advertisements. A second comparison keeps each advertisement intact. Where <i>k</i> sentences specify the skill, I sample <i>k</i> sentences at random from that section. The mean is 6.44 matches, against 11 observed. For short segments the corresponding counts are 2.37 and 1.</p>
-    <div className="result-note"><b>H3</b>
-    <p>Role terms recur disproportionately in the same advertisement, often in the sentence specifying the skill. They seldom occur in the same segment as the phrase itself.</p></div>
+    <p>The first row counts the same 20 matches as before. The comparison now includes all 95 advertisements, even those with no listed term in one section. The permutation mean falls from 18.33 to 11.22. What if the pairs stay intact? For each advertisement I count the sentences containing the phrase and draw that many at random from the requirements. The mean is 6.44 matches, against 11 observed. For short segments the counts are 2.37 and 1.</p>
+    <p>Splitting at commas removes 10 of the 11 matches. In the remaining case, 与 (‘and’) joins two qualifications, communication skills and a commitment to customer service. 客户 modifies the second. In the duties, the client really is the interlocutor, but 清晰 (‘clearly’) intervenes before 沟通. It falls outside the rule’s list of modifiers. Proximity invites a false inference in one section of this advertisement. The stricter rule misses an explicit relation in the other.</p>
     <details className="study-more screen-only">
     <summary>Does the location within the advertisement matter?<ChevronDown aria-hidden="true" /></summary>
     <div className="open-note">
@@ -293,25 +341,21 @@ export function Chapters({choice, select}: ReadingProps) {
     <tr><th scope="row">Sentence</th><td>By length</td><td>11</td><td>5.84</td><td>3–9</td></tr>
     <tr><th scope="row">Segment</th><td>Uniform</td><td>1</td><td>2.37</td><td>0–5</td></tr>
     <tr><th scope="row">Segment</th><td>By length</td><td>1</td><td>3.03</td><td>0–6</td></tr></tbody></table>
-    <p className="e-note">Of 568 sentences in the 95 requirements sections, 99 contain a skill phrase. The corresponding count for segments is 100 of 1,535. The length check preserves the number selected on either side of the median character count within each section, assigning ties to the shorter group. Ranges run from the 2.5th to the 97.5th percentile. Only 19 advertisements can change the total under uniform sentence sampling. These calculations do not test the difference between the two units.</p></div></details>
-    <details className="study-more screen-only">
-    <summary>Alternative restrictions on both sections<ChevronDown aria-hidden="true" /></summary>
-    <div className="open-note">
-    <p>Among the 46 advertisements with at least one role term in each section, the observed count remains 33. The mean rises to 28.96 (range 26–32). Only 27 advertisements fall in strata where the count can vary. Part of the original difference may reflect whether both sections mention any participants at all.</p>
-    <p>A second check narrows the span in both sections of all 163 advertisements. Restricting both to sentences containing 沟通 yields 18 advertisements with a shared term (range 6–13). For shorter segments, the count of 5 lies at the upper endpoint of the range (1–5). This comparison takes any occurrence of 沟通 as its starting point. Table 3 requires a skill phrase.</p></div></details></div>
+    <p className="e-note">Of 568 sentences in the 95 requirements sections, 99 contain a skill phrase. The corresponding count for segments is 100 of 1,535. The length check preserves the number selected on either side of the median character count within each section, assigning ties to the shorter group. Ranges run from the 2.5th to the 97.5th percentile. Only 19 advertisements can change the total under uniform sentence sampling. These calculations do not test the difference between the two units.</p></div></details></div>
         </section>
     <section className="sheet p7" tabIndex={-1} id="en-7" aria-labelledby="hen-7">
     <div className="pad">
     <div className="kicker"><b>07</b> Discussion<i></i></div>
     <h2 id="hen-7">What a skill requirement leaves open</h2>
-    <p className="lead-study">The requirement for ‘good communication skills’ locates competence in the applicant. Evidence of the relationship in which that competence is to be exercised often lies outside the phrase itself.</p>
-    <p>To explain a delay to a customer is to convey a decision already taken. To negotiate a new delivery date is to have a part in making it. Both jobs might call for clarity of expression. Only one might carry the authority to make a commitment.</p>
-    <p><a target="_blank" rel="noopener noreferrer" href="https://doi.org/10.1111/j.1548-1425.2008.00031.x">Urciuoli (2008)</a> invites us to consider what remains of a joint activity when it figures as an attribute of an individual. The contrast between duties and requirements (H1) is consistent with such a shift. Yet duties that specify a counterpart are paired with a skill phrase about as often as one would expect under reassignment (H2). The difference between sections alone gives us little reason to infer that a writer derived a criterion of selection from a particular duty.</p>
-    <p>Role terms do recur across sections more often than expected (H3). Of the 11 advertisements in which the term recurs in a sentence specifying the skill, 10 place a comma or an enumeration comma between the two expressions. A single sentence may list several qualifications.</p>
+    <p className="lead-study">One advertisement requires an applicant to converse with clients. Another calls for a commitment to customer service. In the first, the customer is a party to the conversation. In the second, the criterion would remain intelligible if the neighbouring reference to communication skills were deleted. The same noun supplies different evidence about the exchange.</p>
+    <p>Consider the implications for measuring skill demand. <a target="_blank" rel="noopener noreferrer" href="https://nsd.pku.edu.cn/docs/2026-07/35bbe61dfd924c63a677e50c7f90f375.pdf#page=7">Mo, Wang and Li (2026, pp. 817–818)</a> code Chinese advertisements using keywords and phrases. Their Table 1 distinguishes interpersonal, customer service and managerial skills within a broader category of social skills. Assigning the first two codes to a single advertisement records two demands. Reading them as a requirement to communicate with customers introduces a relation between them. The conjunction 与 tells us only that both qualities are sought.</p>
+    <p><a target="_blank" rel="noopener noreferrer" href="https://doi.org/10.1093/pan/mps028">Grimmer and Stewart (2013)</a> argue for validation specific to the question being asked. Identifying customers as interlocutors requires evidence about the verb governing 客户. How far can a more inclusive list of role terms supply that evidence?</p>
     <h3>When does ‘team’ name a counterpart?</h3>
     <p>Holding the 95 advertisements and the segment boundaries constant, I expanded the list of role terms from 34 to 84. The number of advertisements with a role term in the same short segment as the skill phrase rose from 1 to 25. Of the 24 additional matches, 5 involved 部门 (department) and 19 involved 团队 (team). In all 19 cases, 团队 occurred in an expression denoting teamwork, team spirit or awareness of the team. In 与团队沟通 (‘communicate with the team’), the team is the addressee. In 团队协作 (‘teamwork’), it forms part of a second criterion of selection.</p>
-    <p>Matching Danish advertisements to workers’ accounts of their main skills, <a target="_blank" rel="noopener noreferrer" href="https://doi.org/10.1016/j.labeco.2024.102661">Daly, Groes and Jensen (2025)</a> find that the mention of a skill is informative about its use at work. That finding leaves open how much the activities grouped under a single heading have in common. A single indicator for communication would obscure the distinction between explaining a delay and renegotiating a deadline. Retaining the verb, its complement and the section in which they occur preserves that distinction for analysis.</p>
-    <p>Successive drafts of a vacancy notice could help distinguish a requirement derived from the duties from one retained by convention. If a job comes to involve renegotiating delivery dates, does the wording of the requirement change? Establishing who could actually promise a new date would require evidence from the people doing the work.</p>
+    <h3>Who is being assessed?</h3>
+    <p>In the opening case, establishing a client’s needs depends both on what the applicant asks and on what the client can explain. A requirement for communication skills allows an employer to assess just one party to that exchange. <a target="_blank" rel="noopener noreferrer" href="https://doi.org/10.1111/j.1548-1425.2008.00031.x">Urciuoli (2008)</a> examines how the language of skills attributes features of working relations to individuals. Here the criterion can be quite precise about who is to be judged while leaving the other party unspecified.</p>
+    <p>The contrast between sections is pronounced (Section 4). Yet where the duties name a counterpart, skill phrases in the requirements are no more frequent than expected under reassignment (Section 5). A common business setting could also account for shared vocabulary (Section 6). The distribution of expressions across sections tells us little about how a particular duty came to figure in the selection criteria.</p>
+    <p>Comparing Danish job advertisements with workers’ reports of the skills they use, <a target="_blank" rel="noopener noreferrer" href="https://doi.org/10.1016/j.labeco.2024.102661">Daly, Groes and Jensen (2025)</a> find that advertised skills are informative about skill use. A narrower question remains. Given that a job involves communication, how far can we recover the particular exchange from the qualification? Successive advertisements for the same post could help distinguish a criterion specific to its duties from a standing formula. When the parties to the exchange change, does the requirement change with them?</p>
     <details className="study-more screen-only">
     <summary>Counts for the additional terms<ChevronDown aria-hidden="true" /></summary>
     <div className="open-note">
@@ -328,8 +372,8 @@ export function Chapters({choice, select}: ReadingProps) {
     <div className="kicker"><b>08</b> Sources<i></i></div>
     <h2 id="hen-8">Data, inference and sources</h2>
     <p><a target="_blank" rel="noopener noreferrer" href="https://huggingface.co/datasets/Shifat2110724169/job-market-intel-corpus">Job Market Intel Corpus</a> supplies 1,000 51job advertisements with dates but no employer names. <a target="_blank" rel="noopener noreferrer" href="https://github.com/zeitvex/JobResearchHub">JobResearchHub</a> supplies 500 each from BOSS Zhipin and Liepin, with employer names but no posting dates. Technology firms are prominent in the latter archive. Differences in selection preclude estimates of platform effects or market prevalence.</p>
-    <p>Distinct texts can describe the same vacancy. I classify posts by title and retain the 20 unclassified cases in separate strata by platform. For H1, I draw 10,000 bootstrap samples from 126 employer clusters, treating each of the 61 unnamed records as a singleton. For H2, I convolve the hypergeometric distributions of the strata. For H3, I compute the mean over all possible pairings within strata and estimate quantiles from 20,000 permutations. A section may return to its original position.</p>
-    <p>The rules match strings. A recurring term can denote different people, and synonyms can escape detection. The accompanying files include aggregate data, rules and code. The archive texts are not redistributed.</p>
+    <p>Distinct texts can describe the same vacancy. I classify posts by title and retain the 20 unclassified cases in separate strata by platform. For H1, I draw 10,000 bootstrap samples from 126 employer clusters, treating each of the 61 unnamed records as a singleton. For H2, I convolve the hypergeometric distributions of the strata. For Figure 3 and the conditional comparisons, I count assignments within each stratum and combine the resulting distributions to obtain exact quantiles. A section may return to its original position.</p>
+    <p>Rights to redistribute the underlying advertisements have not been established. The public archive supplies rules, anonymous counts, code and research notes. The readings paraphrase the archived material. The arithmetic can be checked from the released tables. The interpretations have not been independently validated by human coding. No reader submissions entered the study.</p>
     <details className="study-more screen-only">
     <summary>Resampling and permutation<ChevronDown aria-hidden="true" /></summary>
     <div className="open-note">
@@ -347,6 +391,10 @@ export function Chapters({choice, select}: ReadingProps) {
     <li lang="en">de Bolla, Peter, Ewan Jones, Paul Nulty, Gabriel Recchia, and John Regan. 2019. <a target="_blank" rel="noopener noreferrer" href="https://doi.org/10.3167/choc.2019.140104">Distributional Concept Analysis: A Computational Model for History of Concepts.</a> <i>Contributions to the History of Concepts</i> 14 (1), 66–92.</li>
     <li lang="en">Deming, David, and Lisa B. Kahn. 2018. <a target="_blank" rel="noopener noreferrer" href="https://doi.org/10.1086/694106">Skill Requirements across Firms and Labor Markets: Evidence from Job Postings for Professionals.</a> <i>Journal of Labor Economics</i> 36 (S1), S337–S369.</li>
     <li lang="en">Gal, Susan, and Judith T. Irvine. 2019. <a target="_blank" rel="noopener noreferrer" href="https://doi.org/10.1017/9781108649209.001"><i>Signs of Difference: Language and Ideology in Social Life.</i></a> Cambridge University Press. Introduction, pp. 1–26.</li>
+    <li lang="en">Garzone, Giuliana Elena. 2018. <a target="_blank" rel="noopener noreferrer" href="https://doi.org/10.1285/i22390359v26p197">Job Advertisements on LinkedIn. Generic Integrity and Evolution.</a> <i>Lingue e Linguaggi</i> 26, 197–218.</li>
+    <li lang="en">Grimmer, Justin, and Brandon M. Stewart. 2013. <a target="_blank" rel="noopener noreferrer" href="https://doi.org/10.1093/pan/mps028">Text as Data: The Promise and Pitfalls of Automatic Content Analysis Methods for Political Texts.</a> <i>Political Analysis</i> 21 (3), 267–297.</li>
+    <li lang="en">Mo, Yiqing, Anqi Wang, and Lixing Li. 2026. <a target="_blank" rel="noopener noreferrer" href="https://nsd.pku.edu.cn/docs/2026-07/35bbe61dfd924c63a677e50c7f90f375.pdf#page=7">人工智能技术重塑劳动技能需求——基于在线招聘数据的发现.</a> <i>China Economic Quarterly</i> 26 (3), 811–830.</li>
+    <li lang="en">Nelson, Laura K. 2020. <a target="_blank" rel="noopener noreferrer" href="https://doi.org/10.1177/0049124117729703">Computational Grounded Theory: A Methodological Framework.</a> <i>Sociological Methods &amp; Research</i> 49 (1), 3–42.</li>
     <li lang="en">Urciuoli, Bonnie. 2008. <a target="_blank" rel="noopener noreferrer" href="https://doi.org/10.1111/j.1548-1425.2008.00031.x">Skills and Selves in the New Workplace.</a> <i>American Ethnologist</i> 35 (2), 211–228.</li>
     <li lang="en">Williams, Raymond. 1983. <a target="_blank" rel="noopener noreferrer" href="https://urbanpolicy.net/wp-content/uploads/2015/06/Williams_19831976_Keywords.pdf#page=12"><i>Keywords: A Vocabulary of Culture and Society.</i></a> Revised edition. Oxford University Press. Introduction.</li></ol>
     <div className="article-close"><Downloads lang="en" /><a href="#en-1">Back to the article<ArrowUp aria-hidden="true" /></a></div></div>

@@ -18,10 +18,10 @@ export function Chapters({choice, select}: ReadingProps) {
     <details className="study-more study-abstract">
     <summary>摘要<ChevronDown aria-hidden="true" /></summary>
     <div className="open-note">
-    <p>招聘广告列出的“沟通能力”，在多大程度上概括了同一岗位的具体交涉？在 2,000 份中文招聘广告中，有 1,497 份能区分职责和要求，其中 163 份两栏都写到“沟通”。在这组广告中，95 份在要求栏使用“沟通能力”等短语，只有 1 份在职责栏这样写。职责点明沟通对象、要求同时列出能力短语的有 8 份。在同平台、同职位大类内随机互换要求栏，预期为 8.15 份。两栏出现同一角色称谓的却有 33 份，重排预期为 18.77 份。在能力短语所在句复现称谓的 11 份中，10 份的称谓与短语之间隔着逗号或顿号。同一句话可以列出几项独立的资格。研究者若仅凭词语相邻就判定沟通对象，容易把雇主对个人的另一项评价当成工作关系的证据。</p></div></details>
-    <p className="lead-study">“与客户沟通交期”写明了同谁谈、谈什么。“具备良好的沟通能力”给出了筛选应聘者的标准。两句话同见于一份广告，是否就足以说明后一项要求概括了前一项工作？</p>
-    <p className="e-note">两句为说明用法而拟写。下文按中文原文计数。</p>
-    <p><a target="_blank" rel="noopener noreferrer" href="https://doi.org/10.1086/694106">Deming 与 Kahn（2018）</a>用招聘广告中的关键词衡量技能需求。<a target="_blank" rel="noopener noreferrer" href="https://link.springer.com/article/10.1057/s41294-026-00280-w">Chang 与 Wu（2026）</a>研究前程无忧的广告时，分别为沟通和协作等技能设立指标。以整份广告为单位，研究者可以比较各类岗位提到“沟通”的比例。若只记录这个词的有无，开篇两句就会得到同一个标记。谁和谁交涉，谁又因此受到评价，这一区别在计数时消失了。</p>
+    <p>招聘广告要求的“沟通能力”，概括了职责里写的哪一项交涉？在 2,000 份中文招聘广告中，1,497 份能分出职责和要求，163 份两栏都写到“沟通”。其中，能力短语出现在 95 份要求栏和 1 份职责栏。职责符合点名对象句式的 14 份里，8 份在要求中列出能力短语，与同类岗位间互换要求栏的预期（8.15 份）接近。这 8 份要求都没有复用该对象的称谓。放宽到整栏，33 份广告两栏写到同一称谓。只在两栏各有称谓的 46 份中重排，均值已达 28.96 份。称谓的复现与两栏共享的业务背景相容。要判断这项能力指向谁，还得看称谓在句中同哪个动作相连。</p></div></details>
+    <p className="lead-study">一份广告让应聘者跟客户确认服务需求，要求栏列了沟通能力，还提到项目经理。谁需要这项能力，又要同谁沟通？</p>
+    <p className="e-note">此例及第 5、7 节的个案据归档文字释义。第 3 节用拟写例句说明计数规则。</p>
+    <p><a target="_blank" rel="noopener noreferrer" href="https://doi.org/10.1086/694106">Deming 与 Kahn（2018）</a>用招聘广告里的关键词比较企业对技能的需求。<a target="_blank" rel="noopener noreferrer" href="https://link.springer.com/article/10.1057/s41294-026-00280-w">Chang 与 Wu（2026）</a>研究前程无忧的广告时，将沟通和协作分别计数。这种区分回答了哪些岗位提到哪类技能。若想知道一个岗位要求的沟通能力究竟用在何处，还须在同一份广告里找到把能力和任务联系起来的文字。</p>
     <p>两份归档共有 2,000 份广告，其中 1,233 份正文出现“沟通”。另按栏目标题筛选，无论正文用词如何，共有 1,497 份能分出工作职责与任职要求。图 1 以这 1,497 份为分母。</p>
     <figure className="barplot" aria-labelledby="legend-zh"><figcaption id="legend-zh">图 1　「沟通」在两栏中的分布<small>广告数 · n = 1,497</small></figcaption>
     <div className="report-line count-0"><span>仅任职要求</span><i><b style={{"width": "100.0000%"}}></b></i><strong>749</strong></div>
@@ -34,9 +34,9 @@ export function Chapters({choice, select}: ReadingProps) {
     <section className="sheet p2" tabIndex={-1} id="zh-2" aria-labelledby="hzh-2">
     <div className="pad">
     <div className="kicker"><b>02</b> 研究问题<i></i></div>
-    <h2 id="hzh-2">工作关系如何被写成个人属性？</h2>
-    <p>采购员同供应商商定交期，客服向顾客解释延期，两个岗位都可以要求“沟通能力”。区别在于，采购员可能有权更改日期，客服或许只能转述别人作出的决定。雇主要求同一种能力，却未必授予员工同样的权限。</p>
-    <p><a target="_blank" rel="noopener noreferrer" href="https://urbanpolicy.net/wp-content/uploads/2015/06/Williams_19831976_Keywords.pdf#page=12">威廉斯（1983）</a>在《关键词》导言中提出，理解日常词语的分歧，须回到使用这些词的社会关系。<a target="_blank" rel="noopener noreferrer" href="https://doi.org/10.1111/j.1548-1425.2008.00031.x">Urciuoli（2008）</a>进一步指出，技能用语让共同完成的活动成为可以归于个人、供人评价的属性。对招聘广告而言，两种解释有必要区分。任职要求可能概括了本岗位特有的交涉，也可能沿用许多岗位通用的甄选标准。前一种解释需要在同一份广告的两栏之间找到联系。</p>
+    <h2 id="hzh-2">何以认定一项要求概括了具体工作？</h2>
+    <p><a target="_blank" rel="noopener noreferrer" href="https://urbanpolicy.net/wp-content/uploads/2015/06/Williams_19831976_Keywords.pdf#page=12">威廉斯（1983）</a>在《关键词》导言中把词义的分歧放回人们使用这些词的社会关系中。“沟通”在招聘广告里有一个特别之处。客户和员工要共同完成的事，在录用时却由求职者一人证明自己擅长。<a target="_blank" rel="noopener noreferrer" href="https://doi.org/10.1111/j.1548-1425.2008.00031.x">Urciuoli（2008）</a>指出，技能词可以把人与人之间的交往归到个人名下，而这个人究竟要做什么，仍有很大的解释余地。</p>
+    <p>还有一种更简单的解释。<a target="_blank" rel="noopener noreferrer" href="https://doi.org/10.1285/i22390359v26p197">Garzone（2018，第 203–204 页）</a>在分析网上招聘广告时，区分了说明岗位职能和勾勒人选形象两种写作任务。即使许多岗位沿用相同的要求，两栏也会有显著的措辞差别。要说某一项要求概括了本岗位的交涉，就要看它同原配职责的联系，能否超过它同其他相似岗位的联系。</p>
     <div className="thesis"><span>RQ1</span>
     <div>
     <h3>同一个词在两栏中分别怎样使用？</h3>
@@ -47,8 +47,8 @@ export function Chapters({choice, select}: ReadingProps) {
     <p><b>H2　任务与要求的对应。</b>若能力短语经常概括职责中写明的交涉，这两种写法在原广告中同时出现的次数，应当高于在同类岗位间随机交换要求栏后的预期。仅凭栏目分工，推不出这一结果。</p></div></div>
     <div className="thesis"><span>RQ3</span>
     <div>
-    <h3>职责中出现的角色称谓，能在要求栏中找到吗？</h3>
-    <p><b>H3　角色称谓的复现。</b>若两栏保留了有关本岗位交往对象的信息，“客户”“供应商”等称谓在两栏中重复出现的广告数应高于随机互换后的预期。这一预期可以独立于 H2 成立。</p></div></div>
+    <h3>两栏是否倾向于提到同一种人？</h3>
+    <p><b>H3　称谓复现。</b>同一份广告的两栏应比重新配对的两栏更常用到同一称谓。随后再追问，若两栏本来就各有称谓，这个差距还剩多少？</p></div></div>
     <p className="scope-line">这是一项探索性研究。早期计数已显示栏目差异。看到两种写法的同现数后，本文引入重排检验，随后才提出角色复现的假设。三项判断均在原样本上考察。</p></div>
         </section>
     <section className="sheet p3" tabIndex={-1} id="zh-3" aria-labelledby="hzh-3">
@@ -75,7 +75,7 @@ export function Chapters({choice, select}: ReadingProps) {
     <p>“沟通”后接“能力”。中间可有“协调”“表达”“交流”或“谈判”中的一个词。</p></div>
     <div className="syntax-card"><small>点明沟通对象的句式</small>
     <div lang="zh-CN">与<mark>客户</mark>沟通交期</div>
-    <p>用“与”“跟”等介词引出角色称谓，再接“沟通”。允许“保持”“及时”等修饰语。</p></div></div>
+    <p>用“与”“跟”等介词引出角色称谓，后面出现“沟通”。允许“保持”“及时”等修饰语。</p></div></div>
     <p>两项规则可以同时命中。角色词表共 34 项。“客户需求”中虽有“客户”，却不能据此认定客户是交谈对象。检验 H2 时要看称谓和动词的先后位置。检验 H3 时只查同一称谓是否在两栏复现。</p>
     <p><a target="_blank" rel="noopener noreferrer" href="https://doi.org/10.1017/9781108649209.001">Gal 与 Irvine（2019）</a>指出，研究者选择比较的尺度，也就决定了哪些差异会显现。以“与客户沟通的能力”为例，多了一个“的”，它就只符合对象规则。将“的”也纳入能力短语，要求栏的计数从 95 份升至 96 份。</p>
     <details className="study-more screen-only">
@@ -101,21 +101,21 @@ export function Chapters({choice, select}: ReadingProps) {
     <tr><th scope="row">能力短语</th><td>0</td><td>94</td><td>1</td><td>68</td></tr>
     <tr><th scope="row">写明对象</th><td>14</td><td>3</td><td>0</td><td>146</td></tr></tbody></table>
     <p className="e-note">每行统计一种写法，行内四项合计为配对样本数。</p>
-    <p>能力短语在要求栏的出现率比职责栏高 57.67 个百分点，95% 重抽区间为 [49.39, 65.81]。点明对象的句式在职责栏多 6.75 个百分点，区间为 [1.79, 12.26]。</p></div>
+    <p>能力短语在要求栏的出现率比职责栏高 57.7 个百分点，95% 重抽区间为 [49.4, 65.8]。点明对象的句式在职责栏多 6.7 个百分点，区间为 [1.8, 12.3]。</p></div>
     <div data-panel="subset" data-index="1" hidden={choice.subset !== 1}>
     <table className="evidence margin-table"><caption>表 2　两种写法在同一份广告中的位置 · n = 118</caption><thead>
     <tr><th scope="col">句式</th><th scope="col">仅职责</th><th scope="col">仅要求</th><th scope="col">两栏</th><th scope="col">均无</th></tr></thead><tbody>
     <tr><th scope="row">能力短语</th><td>0</td><td>66</td><td>0</td><td>52</td></tr>
     <tr><th scope="row">写明对象</th><td>9</td><td>0</td><td>0</td><td>109</td></tr></tbody></table>
     <p className="e-note">只看职责和要求各写一次“沟通”的广告。</p>
-    <p>能力短语在要求栏的出现率比职责栏高 55.93 个百分点，95% 重抽区间为 [46.21, 65.22]。点明对象的句式在职责栏多 7.63 个百分点，区间为 [2.75, 13.56]。</p></div>
+    <p>能力短语在要求栏的出现率比职责栏高 55.9 个百分点，95% 重抽区间为 [46.2, 65.2]。点明对象的句式在职责栏多 7.6 个百分点，区间为 [2.8, 13.6]。</p></div>
     <div data-panel="subset" data-index="2" hidden={choice.subset !== 2}>
     <table className="evidence margin-table"><caption>表 2　两种写法在同一份广告中的位置 · n = 153</caption><thead>
     <tr><th scope="col">句式</th><th scope="col">仅职责</th><th scope="col">仅要求</th><th scope="col">两栏</th><th scope="col">均无</th></tr></thead><tbody>
     <tr><th scope="row">能力短语</th><td>0</td><td>88</td><td>1</td><td>64</td></tr>
     <tr><th scope="row">写明对象</th><td>14</td><td>3</td><td>0</td><td>136</td></tr></tbody></table>
     <p className="e-note">剔除任一栏与其他可分栏广告的对应栏完全相同的记录。比较前统一字符，移除标点和空格。</p>
-    <p>能力短语在要求栏的出现率比职责栏高 57.52 个百分点，95% 重抽区间为 [48.92, 65.75]。点明对象的句式在职责栏多 7.19 个百分点，区间为 [1.97, 12.75]。</p></div></div>
+    <p>能力短语在要求栏的出现率比职责栏高 57.5 个百分点，95% 重抽区间为 [48.9, 65.8]。点明对象的句式在职责栏多 7.2 个百分点，区间为 [2.0, 12.8]。</p></div></div>
     <p>在这 95 份任职要求中，62 份用“良好”“较强”等词修饰沟通能力。招聘方可以为一项能力规定程度，而不必在同一句里说明应聘者将同谁交涉。</p>
     <p>也有例外。3 份在要求栏点明沟通对象的广告中，2 份还在另一短分句里列出了沟通能力。同一栏可以同时描述一段关系和一种品质。</p>
     <h3 className="measure-h">这种差异是否为“沟通”所独有？</h3>
@@ -127,8 +127,8 @@ export function Chapters({choice, select}: ReadingProps) {
     <div className="pad">
     <div className="kicker"><b>05</b> 配对检验<i></i></div>
     <h2 id="hzh-5">同一份广告中，两种写法是否更常并存？</h2>
-    <p>在职责点明沟通对象的 14 份广告中，8 份把沟通能力列入任职要求。在其余 149 份里，有 87 份这样写。两组中列出能力短语的比例分别为 57.1% 和 58.4%。</p>
-    <p>如果把相似岗位的任职要求对调，能否得到同样多的配对？本文固定职责栏，在同一平台、同一职位大类内随机调换整栏要求。每组中两种写法各自的出现次数保持不变。若一份广告里的两种写法存在正关联，实测的重合数就应靠近重排分布的右端。</p>
+    <p>职责栏符合对象句式的 14 份广告中，8 份在要求栏列出能力短语。其余 149 份中有 87 份这样写。两组的比例很接近，分别为 57.1% 和 58.4%。</p>
+    <p>如果把相似岗位的任职要求对调，能否得到同样多的配对？本文固定职责栏，在同一平台、同一职位大类内随机调换整栏要求。每组中两种写法各自的出现次数保持不变。</p>
     <div className="switches" role="group" aria-label="重排范围" data-set="setting">
     <button type="button" data-option="0" aria-pressed={choice.setting === 0} onClick={() => select("setting", 0)}>同平台与职位大类</button>
     <button type="button" data-option="1" aria-pressed={choice.setting === 1} onClick={() => select("setting", 1)}>同平台</button>
@@ -211,25 +211,43 @@ export function Chapters({choice, select}: ReadingProps) {
     <tr><th scope="row">雇主名可用</th><td>102</td><td>5</td><td>5.14</td><td>3–7</td></tr>
     <tr><th scope="row">要求写沟通</th><td>912</td><td>8</td><td>8.43</td><td>5–12</td></tr>
     <tr><th scope="row">全部可分栏</th><td>1,497</td><td>8</td><td>6.91</td><td>3–11</td></tr></tbody></table>
-    <p className="e-note">¹ 参照范围。严格分栏另加标题边界限制。剔除重复栏不能排除近似模板。最后两行放宽了入选条件，仍按同一对句式计数。</p></div></details></div>
+    <p className="e-note">¹ 参照范围。严格分栏另加标题边界限制。剔除重复栏不能排除近似模板。最后两行放宽了入选条件，仍按同一对句式计数。</p></div></details>
+    <h3 className="measure-h">职责里的沟通对象，在要求栏里怎样出现？</h3>
+    <p>在这 14 份广告中，职责栏每份只命中一次对象句式。12 份写客户，另两份分别写供应商和设计师。我逐份查找要求栏是否沿用这一称谓，再看它在句中指谁。依照 <a target="_blank" rel="noopener noreferrer" href="https://doi.org/10.1177/0049124117729703">Nelson（2020）</a> 的区分，回看同一批材料可以修正解释，确认发现还需要独立的证据。</p>
+    <table className="evidence follow"><caption>细读　要求栏是否沿用这一称谓？</caption><thead>
+    <tr><th scope="col">能力短语</th><th scope="col">份数</th><th scope="col">原称谓</th><th scope="col">仅其他称谓</th><th scope="col">均无</th></tr></thead><tbody>
+    <tr><th scope="row">有</th><td>8</td><td>0</td><td>2</td><td>6</td></tr>
+    <tr><th scope="row">无</th><td>6</td><td>3</td><td>1</td><td>2</td></tr></tbody></table>
+    <p className="e-note">“均无”指要求栏没有词表中的任何称谓。下文按原文释义，保留用于辨义的短词。</p>
+    <p>列出能力短语的 8 份广告，要求栏都没有沿用原称谓。其中两份出现了别的称谓，写的都是“项目经理”。开篇那份广告要应聘者跟客户确认需求，又问他是否做过项目经理、能否独立担任这一职务。另一份也在职责里写客户，在要求里写项目经理的资格和经历。两份要求说的都是应聘者本人。</p>
+    <p>称谓消失了，有时仍能从别处认出这项工作。一份广告的职责是通过电话给客户提供咨询，要求栏优先考虑有电话客服或销售经验的人。两栏反复出现的是“电话”。这里延续下来的是联系客户的方式。</p>
+    <p>没有列出能力短语的 6 份中有 3 份沿用“客户”，用法各异。跟进订单的那份要求能同客户口头交流，动词换了，交谈双方仍在。另一份要求熟悉开发新客户的流程，“客户”是开发的对象。物流岗位要求同客户和团队合作，合作还可以包括交谈以外的工作。只查“客户”，这三份会得到相同的结果。</p>
+    <details className="study-more case-notes">
+    <summary>其余广告与句式的边界<ChevronDown aria-hidden="true" /></summary>
+    <div className="open-note">
+    <p><b>其余 5 份有能力短语、要求栏无称谓的广告。</b>一份职责写收集客户对产品和服务的反馈，要求把沟通协调和团队合作并列。另一份职责点名设计师，要求列出沟通协调能力。还有两份把客户需求转为产品需求，要求都提到沟通能力。两份职责最长的相同片段有 27 个连续字符，可能沿用了相同表述。</p>
+    <p>余下一份的职责栏用“擅长”评价同客户通电话的本领。这条命中说明，栏目标题只能标出文字摆放的位置。评价人选的话也可能出现在职责里。</p>
+    <p><b>没有命中能力短语，亦未复用原称谓的 3 份。</b>一份写跟进线上咨询，要求提到服务意识。另一份写协助员工接触潜在客户，要求中的“领导”指领导能力。最后一份写维护同供应商的沟通渠道。“沟通”在这里修饰“渠道”，整句要求维护一种联系。词序规则把它和一次具体交谈计在了一起。</p></div></details></div>
         </section>
     <section className="sheet p6" tabIndex={-1} id="zh-6" aria-labelledby="hzh-6">
     <div className="pad">
     <div className="kicker"><b>06</b> 角色复现<i></i></div>
     <h2 id="hzh-6">同一岗位的两栏怎样彼此联系？</h2>
-    <p>职责与要求还可能通过其他措辞相连。例如，两栏都出现“供应商”这个称谓，即使它并未紧挨着“沟通”。</p>
-    <p>在同一批 163 份广告中，33 份的两栏至少共享一个角色称谓。按平台和职位大类重排，预期只有 18.77 份。从词表中删去“客户”，仍有 15 份，重排预期为 6.02 份。</p>
-    <p>若仅在两栏都有称谓的 46 份广告中重排，原配仍有 33 份，重排均值却升到 28.96 份。可见，样本中哪些广告有机会复现称谓，也会影响结果。</p>
-    <div className="switches" role="group" aria-label="角色词的查找范围" data-set="span">
-    <button type="button" data-option="0" aria-pressed={choice.span === 0} onClick={() => select("span", 0)}>整栏</button>
-    <button type="button" data-option="1" aria-pressed={choice.span === 1} onClick={() => select("span", 1)}>去掉客户</button>
-    <button type="button" data-option="2" aria-pressed={choice.span === 2} onClick={() => select("span", 2)}>同句</button>
-    <button type="button" data-option="3" aria-pressed={choice.span === 3} onClick={() => select("span", 3)}>同分句</button></div>
+    <p className="lead-study">“客户”可以指交谈对象，也可以出现在开发客户的要求中。H3 先放下这个区别，只问两栏有没有用到同一个称谓。在 163 份广告中，33 份有，按平台和职位大类重排的均值为 18.77 份。</p>
+    <p>这里有两层问题。两栏各有称谓，才有重合的可能。暂且不管两栏写的是谁，满足这个前提的原配有 46 份，多于重排预期的 40.50 份。先固定这个前提，原配是否仍然更常用到同一个称谓？</p>
+    <p><strong>只在这 46 份广告内分组交换要求栏，33 份原配重合所对应的均值升到 28.96 份，参照范围为 26–32 份。</strong>这一次原配比均值多约 4 份。两次重排允许交换的广告不同，不能把均值的变化折算成某个原因所占的比例。</p>
+    <div className="switches" role="group" aria-label="改变样本或查找范围" data-set="span">
+    <button type="button" data-option="0" aria-pressed={choice.span === 0} onClick={() => select("span", 0)}>全部</button>
+    <button type="button" data-option="1" aria-pressed={choice.span === 1} onClick={() => select("span", 1)}>两栏有称谓</button>
+    <button type="button" data-option="2" aria-pressed={choice.span === 2} onClick={() => select("span", 2)}>另有能力短语</button>
+    <button type="button" data-option="3" aria-pressed={choice.span === 3} onClick={() => select("span", 3)}>去掉客户</button>
+    <button type="button" data-option="4" aria-pressed={choice.span === 4} onClick={() => select("span", 4)}>同句</button>
+    <button type="button" data-option="5" aria-pressed={choice.span === 5} onClick={() => select("span", 5)}>同分句</button></div>
     <div className="lookup" aria-live="polite" aria-atomic="true">
     <div data-panel="span" data-index="0" hidden={choice.span !== 0}>
     <figure className="range-plot">
         <figcaption>图 3　两栏复现同一称谓的广告数<small>n = 163</small></figcaption>
-    <div className="plot-key">分别查找两栏中的全部角色词</div>
+    <div className="plot-key">配对样本，查两栏全文</div>
     <div className="scale-line" aria-hidden="true">
         <i className="cloud" style={{"left": "40.0000%", "width": "28.5714%"}}></i>
         <i className="centre" style={{"left": "53.6156%"}}></i>
@@ -239,8 +257,30 @@ export function Chapters({choice, select}: ReadingProps) {
     <div className="stats-ribbon"><span>原配 <b>33</b></span><span>重排均值 <b>18.77</b></span><span>参照范围 <b>14–24</b></span></div></figure></div>
     <div data-panel="span" data-index="1" hidden={choice.span !== 1}>
     <figure className="range-plot">
+        <figcaption>图 3　两栏复现同一称谓的广告数<small>n = 46</small></figcaption>
+    <div className="plot-key">仅在两栏各有称谓的广告中重排</div>
+    <div className="scale-line" aria-hidden="true">
+        <i className="cloud" style={{"left": "74.2857%", "width": "17.1429%"}}></i>
+        <i className="centre" style={{"left": "82.7551%"}}></i>
+        <i className="given" style={{"left": "94.2857%"}}></i>
+        <span>0</span><span>35</span>
+        </div>
+    <div className="stats-ribbon"><span>原配 <b>33</b></span><span>重排均值 <b>28.96</b></span><span>参照范围 <b>26–32</b></span></div></figure></div>
+    <div data-panel="span" data-index="2" hidden={choice.span !== 2}>
+    <figure className="range-plot">
+        <figcaption>图 3　两栏复现同一称谓的广告数<small>n = 29</small></figcaption>
+    <div className="plot-key">两栏各有称谓，且要求栏另有能力短语</div>
+    <div className="scale-line" aria-hidden="true">
+        <i className="cloud" style={{"left": "48.5714%", "width": "8.5714%"}}></i>
+        <i className="centre" style={{"left": "52.3810%"}}></i>
+        <i className="given" style={{"left": "57.1429%"}}></i>
+        <span>0</span><span>35</span>
+        </div>
+    <div className="stats-ribbon"><span>原配 <b>20</b></span><span>重排均值 <b>18.33</b></span><span>参照范围 <b>17–20</b></span></div></figure></div>
+    <div data-panel="span" data-index="3" hidden={choice.span !== 3}>
+    <figure className="range-plot">
         <figcaption>图 3　两栏复现同一称谓的广告数<small>n = 163</small></figcaption>
-    <div className="plot-key">查整栏，两个词表都去掉“客户”</div>
+    <div className="plot-key">回到全部配对广告，从两栏词表中去掉“客户”</div>
     <div className="scale-line" aria-hidden="true">
         <i className="cloud" style={{"left": "8.5714%", "width": "20.0000%"}}></i>
         <i className="centre" style={{"left": "17.2007%"}}></i>
@@ -248,10 +288,10 @@ export function Chapters({choice, select}: ReadingProps) {
         <span>0</span><span>35</span>
         </div>
     <div className="stats-ribbon"><span>原配 <b>15</b></span><span>重排均值 <b>6.02</b></span><span>参照范围 <b>3–10</b></span></div></figure></div>
-    <div data-panel="span" data-index="2" hidden={choice.span !== 2}>
+    <div data-panel="span" data-index="4" hidden={choice.span !== 4}>
     <figure className="range-plot">
         <figcaption>图 3　两栏复现同一称谓的广告数<small>n = 163</small></figcaption>
-    <div className="plot-key">两栏都只看含“沟通”的整句</div>
+    <div className="plot-key">全部配对广告，两栏都只查含“沟通”的句子</div>
     <div className="scale-line" aria-hidden="true">
         <i className="cloud" style={{"left": "17.1429%", "width": "20.0000%"}}></i>
         <i className="centre" style={{"left": "27.0918%"}}></i>
@@ -259,10 +299,10 @@ export function Chapters({choice, select}: ReadingProps) {
         <span>0</span><span>35</span>
         </div>
     <div className="stats-ribbon"><span>原配 <b>18</b></span><span>重排均值 <b>9.48</b></span><span>参照范围 <b>6–13</b></span></div></figure></div>
-    <div data-panel="span" data-index="3" hidden={choice.span !== 3}>
+    <div data-panel="span" data-index="5" hidden={choice.span !== 5}>
     <figure className="range-plot">
         <figcaption>图 3　两栏复现同一称谓的广告数<small>n = 163</small></figcaption>
-    <div className="plot-key">两栏都只看含“沟通”的短分句</div>
+    <div className="plot-key">全部配对广告，两栏都只查含“沟通”的短分句</div>
     <div className="scale-line" aria-hidden="true">
         <i className="cloud" style={{"left": "2.8571%", "width": "11.4286%"}}></i>
         <i className="centre" style={{"left": "7.8912%"}}></i>
@@ -270,18 +310,26 @@ export function Chapters({choice, select}: ReadingProps) {
         <span>0</span><span>35</span>
         </div>
     <div className="stats-ribbon"><span>原配 <b>5</b></span><span>重排均值 <b>2.76</b></span><span>参照范围 <b>1–5</b></span></div></figure></div></div>
-    <p className="e-note">蓝点表示原配数，竖线表示重排均值，灰绿色带为重排的第 2.5 至 97.5 百分位范围。每份广告最多计一次。</p>
+    <p className="e-note">蓝点为原配数，竖线为重排均值，色带标出重排分布的第 2.5 至 97.5 百分位。每份广告至多计一次。</p>
+    <p>约 4 份的差距在这批材料中有多大？20 组里，13 组无论怎样调换，合计都贡献 14 份。其余 7 组共 27 份广告，每一组的原配数都达到了该组可能的最大值。因而 33 只比参照范围上沿多一份，也是这些条件下能达到的上限。</p>
+    <p>如果再限定要求栏须列出能力短语，就只剩 29 份。此时 20 份重合，均值为 18.33 份，参照范围为 17–20 份。仅 3 组、7 份广告容许计数变化。越接近关于沟通能力的问题，可供比较的材料越少。</p>
+    <div className="result-note"><b>H3</b>
+    <p>整栏比较支持称谓复现。缩到两栏各有称谓且要求栏列出能力短语的广告，重合数落在重排的参照范围内。单靠称谓复现，无法判断应聘者需要同谁沟通。</p></div>
+    <details className="study-more term-sensitivity">
+    <summary>去掉“客户”后重选样本，结果怎样？<ChevronDown aria-hidden="true" /></summary>
+    <div className="open-note">
+    <p>从词表删去“客户”，保留全部 163 份广告时，原配 15 份，均值 6.02 份。保留先前的 46 份时，原配仍为 15 份，均值 11.83 份。若删词后重新筛选，两栏各有其他称谓的只有 23 份，原配 15 份，均值 13.50 份，范围 12–15 份。此时只有 2 组、4 份广告能改变计数。</p>
+    <p>保留原词表，在 46 份中轮流去掉一个计数可变的组。余下各组的原配数始终高于各自合计的重排均值，差距为 3.04–3.75 份。该检查只问差距是否集中于某一组。</p></div></details>
     <h3 className="measure-h">这个称谓离“沟通能力”有多近？<span aria-hidden="true" className="slot illustration-scale-stone"><WloIllustration name="scale-stone" width={160} loading="lazy" /></span></h3>
-    <p><a target="_blank" rel="noopener noreferrer" href="https://doi.org/10.3167/choc.2019.140104">de Bolla 等（2019）</a>考察词语的关联怎样随距离变化。这里用标点划定范围。固定要求栏写有能力短语的 95 份广告，职责仍读整栏，只缩小要求栏的阅读范围。</p>
+    <p><a target="_blank" rel="noopener noreferrer" href="https://doi.org/10.3167/choc.2019.140104">de Bolla 等（2019）</a>考察词语的关联怎样随距离变化。这里用标点划定范围。回到要求栏写有能力短语的全部 95 份广告。职责读整栏，任一称谓都计入。要求栏先读整栏，再缩到写有能力短语的句子和短分句。</p>
     <table className="evidence windows"><caption>表 3　以能力短语为中心 · n = 95</caption><thead>
     <tr><th scope="col">要求栏范围</th><th scope="col">有称谓</th><th scope="col">两栏复现</th><th scope="col">重排均值</th></tr></thead><tbody>
     <tr><th scope="row">整栏</th><td>29</td><td>20</td><td>11.22</td></tr>
     <tr><th scope="row">短语所在句</th><td>11</td><td>11</td><td>5.87</td></tr>
     <tr><th scope="row">所在短分句</th><td>1</td><td>1</td><td>1.00</td></tr></tbody></table>
     <p className="e-note">“有称谓”指在要求栏的指定范围内出现词表中的任一称谓。“两栏复现”另要求职责中也有该称谓。短分句在逗号、顿号处再切分。</p>
-    <p>表 3 在广告之间调换要求栏。另一种比较保留原配。在每份广告的要求栏中，有几句写了沟通能力，就随机抽几句。这样平均有 6.44 份复现称谓，实测为 11 份。改按短分句抽取，平均为 2.37 份，实测仅 1 份。</p>
-    <div className="result-note"><b>H3</b>
-    <p>职责中的称谓在同一广告的要求栏更常复现。它们也集中在列出沟通能力的句子中，但常与能力短语分属不同分句。</p></div>
+    <p>表 3 首行仍是那 20 份重合。这次在 95 份中分组重排，没有称谓的栏目也参与交换，均值从 18.33 降至 11.22 份。换个问法，若保留原配，只在要求栏里随机抽取同样多的句子，平均有 6.44 份复现，实测为 11 份。按短分句抽取，平均为 2.37 份，实测为 1 份。</p>
+    <p>从整句缩到短分句，11 份中的 10 份不再重合。余下的一份值得单独读。要求栏以“与”并列两项条件，一项是沟通能力，另一项是客户服务意识。“客户”修饰后一项。回到职责栏，客户确实是沟通对象，但“清晰”插在称谓和“沟通”之间，超出了对象规则允许的修饰语。这同一份广告让宽松的规则多读出了一层关系，也让严格的规则漏掉了一个对象。</p>
     <details className="study-more screen-only">
     <summary>句子的位置与长度如何影响计数？<ChevronDown aria-hidden="true" /></summary>
     <div className="open-note">
@@ -293,25 +341,21 @@ export function Chapters({choice, select}: ReadingProps) {
     <tr><th scope="row">整句</th><td>按长短</td><td>11</td><td>5.84</td><td>3–9</td></tr>
     <tr><th scope="row">短分句</th><td>等概率</td><td>1</td><td>2.37</td><td>0–5</td></tr>
     <tr><th scope="row">短分句</th><td>按长短</td><td>1</td><td>3.03</td><td>0–6</td></tr></tbody></table>
-    <p className="e-note">95 份广告的要求栏有 568 句，含能力短语的有 99 句。按短分句计，1,535 段中有 100 段含短语。“按长短”先按每份要求中字数的中位数分成两组，再在各组抽取与实际相同的数量。范围为第 2.5 至 97.5 百分位，按整句等概率抽取时，仅 19 份广告的取法能够改变总数。两项比较各有参照，无法直接检验整句和分句之间的差异。</p></div></details>
-    <details className="study-more screen-only">
-    <summary>限制两栏都有称谓，或都紧邻“沟通”<ChevronDown aria-hidden="true" /></summary>
-    <div className="open-note">
-    <p>若先要求两栏各有角色词，只剩 46 份。原配为 33 份，重排均值升到 28.96 份，参照范围为 26–32 份。其中 27 份所在的组能改变重合数。这表明，原先的差距可能部分来自两栏是否都写了角色称谓。</p>
-    <p>另在 163 份中，同时缩小两栏的阅读范围。限含“沟通”的整句，两栏复现同一称谓的有 18 份，参照范围 6–13 份。缩至短分句有 5 份，正好在参照范围 1–5 份的上界。与表 3 的区别在于，此处查找的是“沟通”，不限于能力短语。</p></div></details></div>
+    <p className="e-note">95 份广告的要求栏有 568 句，含能力短语的有 99 句。按短分句计，1,535 段中有 100 段含短语。“按长短”先按每份要求中字数的中位数分成两组，再在各组抽取与实际相同的数量。范围为第 2.5 至 97.5 百分位，按整句等概率抽取时，仅 19 份广告的取法能够改变总数。两项比较各有参照，无法直接检验整句和分句之间的差异。</p></div></details></div>
         </section>
     <section className="sheet p7" tabIndex={-1} id="zh-7" aria-labelledby="hzh-7">
     <div className="pad">
     <div className="kicker"><b>07</b> 讨论<i></i></div>
     <h2 id="hzh-7">从一项交涉到一项资格</h2>
-    <p className="lead-study">任职要求把“沟通”归给应聘者个人。至于这一能力用在何种交涉中，线索往往留在短语之外。</p>
-    <p>回到交期的例子。向客户解释延期，要讲清一个已经作出的决定。同客户商定新的交期，则要参与决定。两个岗位都可以要求应聘者说得清楚，却可能只允许其中一个人作出承诺。</p>
-    <p><a target="_blank" rel="noopener noreferrer" href="https://doi.org/10.1111/j.1548-1425.2008.00031.x">Urciuoli（2008）</a>关于技能的论述引出一个问题。一项共同完成的活动被写成个人属性后，原来的工作关系还剩下多少？两栏用词的差异支持 H1。但职责写明交谈对象时，能力短语没有比重排预期更常出现（H2）。仅凭栏目差异，无法断言撰写者把某项职责改写成了选人标准。</p>
-    <p>同一份广告的两栏更常复现相同称谓（H3）。不过，在能力短语所在句复现称谓的 11 份广告中，10 份要跨过逗号或顿号才能建立这层联系。把整句当作一个单位，很容易把并列的要求读成对同一项工作的说明。</p>
+    <p className="lead-study">一份广告要求应聘者能同客户交谈，另一份要求应聘者有客户服务意识。前者交代了谁同谁说话。后者即使删去“沟通能力”这一并列项，仍然是一条完整的人选标准。两处“客户”相同，它们给“沟通”提供的信息却不同。</p>
+    <p>这一区别对技能研究有什么影响？<a target="_blank" rel="noopener noreferrer" href="https://nsd.pku.edu.cn/docs/2026-07/35bbe61dfd924c63a677e50c7f90f375.pdf#page=7">莫怡青、王安琪与李力行（2026，第 817–818 页）</a>用关键词和短语为招聘广告标记技能，表 1 在“社会能力”下区分社交能力、顾客服务能力和管理能力。将同一份广告同时归入社交能力和顾客服务能力，足以记录两项要求。若据此断定雇主要求同顾客沟通，就把这两项要求连成了一项任务。原句的“与”只说明两项都要。</p>
+    <p><a target="_blank" rel="noopener noreferrer" href="https://doi.org/10.1093/pan/mps028">Grimmer 与 Stewart（2013）</a>主张按照研究问题检验文本指标。要把“客户”标为交谈对象，至少须回到句子里，看哪个动词支配这个称谓。扩大词表能补足这种信息吗？</p>
     <h3>“团队”在句中指什么？</h3>
     <p>仍读这 95 份广告的短分句，将词表从 34 项扩大到 84 项。称谓与能力短语出现在同一短分句的广告从 1 份增至 25 份。新增的 24 份中，5 份写到“部门”，19 份写到“团队”。这 19 份都有“团队协作”“团队合作”“团队意识”或“团队精神”这样的搭配。“与团队沟通”把团队写成交谈对象。“团队协作”同“沟通能力”并列时，写下的往往是雇主对人选的又一项要求。</p>
-    <p><a target="_blank" rel="noopener noreferrer" href="https://doi.org/10.1016/j.labeco.2024.102661">Daly、Groes 与 Jensen（2025）</a>把丹麦招聘广告与劳动者报告的技能相匹配，发现广告有助于判断一类技能是否用于工作。本文追问的是，同一技能标签下的工作究竟有何不同。若只留下“沟通”这个标签，解释延期与协商改期就很难再区分。保留动词、对象和所在栏目，研究者才有可能重新比较这两种职责。</p>
-    <p>要区分按职责拟定要求和沿用模板两种解释，可以追踪同一岗位从“解释延期”改为“协商改期”时，任职要求是否随之修改。至于谁实际有权承诺改期，还须有劳动者一侧的记录。</p>
+    <h3>谁在接受评价？</h3>
+    <p>回到开篇。能否确认服务需求，既取决于应聘者怎样问，也取决于客户能说清多少。写成“沟通能力”，招聘者就可以只评价其中一方。<a target="_blank" rel="noopener noreferrer" href="https://doi.org/10.1111/j.1548-1425.2008.00031.x">Urciuoli（2008）</a>讨论了技能语言如何把工作中的关系写成个人品质。这里，广告可以清楚交代谁将接受评价，同时省去他将同谁交谈。</p>
+    <p>这种写法在要求栏里很常见（第 4 节）。但在这批广告里，职责点明对象时，要求栏并没有比重排预期更常列出能力短语（第 5 节）。两栏共用的称谓也可能来自相同的业务背景（第 6 节）。因此，栏目之间的措辞差异，仍不足以说明招聘者怎样从某项工作提炼出一项资格。</p>
+    <p><a target="_blank" rel="noopener noreferrer" href="https://doi.org/10.1016/j.labeco.2024.102661">Daly、Groes 与 Jensen（2025）</a>将丹麦招聘广告与劳动者自报的主要技能比较，发现广告中列出的技能有助于判断工作中会用到哪些技能。这里留下的问题更窄。即使知道一份工作用得到沟通能力，我们能否从要求推回具体交涉？要区分岗位特有的要求和沿用的模板，可以追踪同一岗位的历次广告，观察交涉对象改变时，要求栏中相应的措辞是否随之改变。</p>
     <details className="study-more screen-only">
     <summary>扩展词表后的逐项计数<ChevronDown aria-hidden="true" /></summary>
     <div className="open-note">
@@ -328,8 +372,8 @@ export function Chapters({choice, select}: ReadingProps) {
     <div className="kicker"><b>08</b> 复核与文献<i></i></div>
     <h2 id="hzh-8">资料范围与复核</h2>
     <p><a target="_blank" rel="noopener noreferrer" href="https://huggingface.co/datasets/Shifat2110724169/job-market-intel-corpus">Job Market Intel Corpus</a> 的 1,000 份前程无忧广告有发布日期，缺雇主名。<a target="_blank" rel="noopener noreferrer" href="https://github.com/zeitvex/JobResearchHub">JobResearchHub</a> 的 BOSS 直聘与猎聘广告各 500 份，有雇主名，缺发布日期，科技企业较集中。两份归档的取样方式不同，无法由此推断平台差异或劳动力市场的总体比例。</p>
-    <p>正文虽经去重，多份广告仍可能对应同一个职位空缺。职位按标题规则归类，配对样本中 20 份无法归类的广告按平台分别成组。H1 按雇主名整组重抽 10,000 次，61 份缺名记录各自成组，合计 126 组。H2 根据各组的超几何分布精确计算。H3 枚举组内可能配对计算均值，另重排 20,000 次估计分位数。每次重排都允许要求栏留在原位。</p>
-    <p>词表识别字样。同一称谓可能指不同的人，近义词可能漏计。两栏是否复现称谓，不能代替对语义的判断。复核材料提供规则、汇总数据和脚本，未收录原始广告。</p>
+    <p>正文虽经去重，多份广告仍可能对应同一个职位空缺。职位按标题规则归类，配对样本中 20 份无法归类的广告按平台分别成组。H1 按雇主名整组重抽 10,000 次，61 份缺名记录各自成组，合计 126 组。H2 根据各组的超几何分布精确计算。图 3 及条件比较按组计算所有排列下的重合数分布，再合成总数的精确分布。每次重排都允许要求栏留在原位。</p>
+    <p>尚未确认这两份二手归档所收录的广告可否再分发。公开包只提供规则、匿名汇总、复算程序和研究记录。细读以本地归档为据，结合上下文释义。公开计数可复算，释义未经独立人工编码验证。读者上传的招聘材料未用于本研究。</p>
     <details className="study-more screen-only">
     <summary>重抽区间与重排范围的区别<ChevronDown aria-hidden="true" /></summary>
     <div className="open-note">
@@ -347,6 +391,10 @@ export function Chapters({choice, select}: ReadingProps) {
     <li lang="en">de Bolla, Peter, Ewan Jones, Paul Nulty, Gabriel Recchia, and John Regan. 2019. <a target="_blank" rel="noopener noreferrer" href="https://doi.org/10.3167/choc.2019.140104">Distributional Concept Analysis: A Computational Model for History of Concepts.</a> <i>Contributions to the History of Concepts</i> 14 (1), 66–92.</li>
     <li lang="en">Deming, David, and Lisa B. Kahn. 2018. <a target="_blank" rel="noopener noreferrer" href="https://doi.org/10.1086/694106">Skill Requirements across Firms and Labor Markets: Evidence from Job Postings for Professionals.</a> <i>Journal of Labor Economics</i> 36 (S1), S337–S369.</li>
     <li lang="en">Gal, Susan, and Judith T. Irvine. 2019. <a target="_blank" rel="noopener noreferrer" href="https://doi.org/10.1017/9781108649209.001"><i>Signs of Difference: Language and Ideology in Social Life.</i></a> Cambridge University Press. Introduction, pp. 1–26.</li>
+    <li lang="en">Garzone, Giuliana Elena. 2018. <a target="_blank" rel="noopener noreferrer" href="https://doi.org/10.1285/i22390359v26p197">Job Advertisements on LinkedIn. Generic Integrity and Evolution.</a> <i>Lingue e Linguaggi</i> 26, 197–218.</li>
+    <li lang="en">Grimmer, Justin, and Brandon M. Stewart. 2013. <a target="_blank" rel="noopener noreferrer" href="https://doi.org/10.1093/pan/mps028">Text as Data: The Promise and Pitfalls of Automatic Content Analysis Methods for Political Texts.</a> <i>Political Analysis</i> 21 (3), 267–297.</li>
+    <li lang="en">Mo, Yiqing, Anqi Wang, and Lixing Li. 2026. <a target="_blank" rel="noopener noreferrer" href="https://nsd.pku.edu.cn/docs/2026-07/35bbe61dfd924c63a677e50c7f90f375.pdf#page=7">人工智能技术重塑劳动技能需求——基于在线招聘数据的发现.</a> <i>China Economic Quarterly</i> 26 (3), 811–830.</li>
+    <li lang="en">Nelson, Laura K. 2020. <a target="_blank" rel="noopener noreferrer" href="https://doi.org/10.1177/0049124117729703">Computational Grounded Theory: A Methodological Framework.</a> <i>Sociological Methods &amp; Research</i> 49 (1), 3–42.</li>
     <li lang="en">Urciuoli, Bonnie. 2008. <a target="_blank" rel="noopener noreferrer" href="https://doi.org/10.1111/j.1548-1425.2008.00031.x">Skills and Selves in the New Workplace.</a> <i>American Ethnologist</i> 35 (2), 211–228.</li>
     <li lang="en">Williams, Raymond. 1983. <a target="_blank" rel="noopener noreferrer" href="https://urbanpolicy.net/wp-content/uploads/2015/06/Williams_19831976_Keywords.pdf#page=12"><i>Keywords: A Vocabulary of Culture and Society.</i></a> Revised edition. Oxford University Press. Introduction.</li></ol>
     <div className="article-close"><Downloads lang="zh" /><a href="#zh-1">返回篇首<ArrowUp aria-hidden="true" /></a></div></div>

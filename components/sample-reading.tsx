@@ -7,7 +7,6 @@ import type {Analysis} from "@/lib/observatory-types";
 import {HandoffReading} from "./handoff-reading";
 import {SourceTranslationPanel} from "./source-translation";
 import {WloMark} from "./design-symbols";
-import "./home-handoff.css"; // shared illustration frames and reading layout
 import "./sample-reading.css";
 import {readingMarkdown} from "@/lib/reading-export";
 const sample=rawSample.analysis as Analysis;

@@ -6,7 +6,6 @@ import {publicPageForView,resolvePublicPage} from "@/lib/page-routes";
 import {displayTerm,localizeError} from "@/lib/localization";
 import {useEffect,useLayoutEffect,useRef,useState} from "react";
 import {ArrowRight,ArrowUpRight,BookOpen,Check,CheckCircle2,ChevronLeft,ChevronRight,Clock3,Database,Download,ExternalLink,FileText,LayoutDashboard,Search,Settings,ShieldCheck,X} from "lucide-react";
-import "./home-handoff.css";
 import {SiteFooter} from "./site-footer";
 import {HomeResearchNote} from "./home-research-note";
 import {HomeContexts} from "./home-contexts";

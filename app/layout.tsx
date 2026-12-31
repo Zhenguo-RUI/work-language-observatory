@@ -4,6 +4,20 @@ import "./globals.css";
 import "./reader-design.css";
 import "./type/interface.css";
 import "./handoff-design.css";
+// Keep reader styles in the document. WebKit can paint a lazy view without
+// its stylesheet when the CSS request drops during a tab change. Scripts,
+// article data, images and the fonts themselves remain on demand.
+import "../components/home-handoff.css";
+import "../components/handoff-reading.css";
+import "../components/source-translation.css";
+import "../components/reading-experience.css";
+import "../components/company-lookup.css";
+import "../components/history-handoff.css";
+import "../components/research-pages.css";
+import "../components/keyword-handoff.css";
+import "../components/report-handoff.css";
+import "../components/research-publication.css";
+import "../components/communication/issue.css";
 
 export const metadata:Metadata={title:"工作语言观察站 · Work Language Observatory",description:"让能力词回到具体工作：招聘语言的语境解释、比较档案与可复核交付。",icons:{icon:"/favicon.svg"}};
 

@@ -6,7 +6,6 @@ import {previousIssue} from "@/lib/communication-issue";
 import type {Choice, Language} from "./edition";
 import * as Chinese from "./zh";
 import * as English from "./en";
-import "./issue.css";
 
 function chapterHash() {
   // The reader footer and older citations use this stable methods anchor.
@@ -135,7 +134,7 @@ export default function CommunicationIssue({lang}: {lang: Language}) {
   const links = chapters.map((name, index) => (
     <a key={index} href={`#${lang}-${index + 1}`} onClick={jump}
        aria-current={active === index + 1 ? "location" : undefined}>
-      <svg aria-hidden="true" viewBox="0 0 32 16" className="pencil">
+      <svg aria-hidden="true" width="27" height="13.5" viewBox="0 0 32 16" className="pencil">
         <path d="M2 7Q14 10 28 8M22 2L29 8L21 14" stroke="currentColor" strokeWidth="2" strokeLinecap="round" fill="none"/>
       </svg>
       <b>{String(index + 1).padStart(2, "0")}</b><span>{name}</span>

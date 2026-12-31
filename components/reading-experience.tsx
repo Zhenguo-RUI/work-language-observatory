@@ -3,7 +3,6 @@ import {useEffect,useRef,useState} from "react";
 import {Check,Clock3,ExternalLink,MessageSquare,ThumbsDown,ThumbsUp} from "lucide-react";
 import type {Analysis,AnalysisResult,Bi} from "@/lib/observatory-types";
 import {feedbackIdentity,trackUsage} from "@/lib/usage-client";
-import "./reading-experience.css";
 type Lang="zh"|"en";
 const timingsKey="observatory-analysis-timings-v1";
 export function recordAnalysisTiming(duration:number,model:boolean){try{const previous=JSON.parse(localStorage.getItem(timingsKey)||"[]") as {duration:number;model:boolean}[];localStorage.setItem(timingsKey,JSON.stringify([...previous,{duration,model}].slice(-30)));}catch{}}

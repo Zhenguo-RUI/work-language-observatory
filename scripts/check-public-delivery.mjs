@@ -8,6 +8,9 @@ assert(Number.isInteger(port)&&port>0&&port<65536);
 const host="http://127.0.0.1:"+port;
 const {keywords}=JSON.parse(readFileSync("data/public-study.json","utf8"));
 let checked=0;
+const stylePaths=doc=>[...doc.matchAll(/<link\b[^>]*\bhref="(\/_next\/static\/css\/[^"]+\.css)"/g)].map(x=>x[1]);
+const mainStyles=stylePaths(readFileSync(".next/server/app/reader/zh-home.html","utf8"));
+assert(mainStyles.length>0,"Expected shared reader styles");
 async function check(path,entry,headers={}){
  const response=await fetch(host+path,{headers,redirect:"manual"});
  const text=await response.text(),policy=response.headers.get("cache-control")||"";
@@ -22,6 +25,12 @@ async function check(path,entry,headers={}){
   assert.match(policy,/s-maxage/,path);
   const expected=readFileSync(".next/server/app/reader/"+entry+".html","utf8");
   assert(text===expected,"Incorrect document for "+path+" (expected "+entry+")");
+  const css=stylePaths(text);
+  if(entry.startsWith("sample/")){
+   assert(mainStyles.every(url=>css.includes(url)),"Missing shared styles on sample "+entry);
+  }else{
+   assert.deepEqual(css,mainStyles,"Tab would require an extra stylesheet: "+entry);
+  }
   assert(text.includes("wlo-startup")&&!text.includes("SourceHanSansSC-Regular.woff2"));
  }
  checked++;

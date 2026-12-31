@@ -10,7 +10,6 @@ import {displayTerm} from "@/lib/localization";
 import {sociologyReference} from "@/lib/sociology-references";
 import {QuestionsPanel} from "./deep-reading";
 import {WloIllustration} from "./design-symbols";
-import "./handoff-reading.css";
 
 type Props={defaultExpanded?:boolean;analysis:Analysis;lang:"zh"|"en";title:string;selectedQuote:string;onEvidence:(quote:string)=>void;onTerm:(term:string)=>void;sourcePanel:ReactNode;companyPanel:ReactNode;feedbackPanel:ReactNode};
 export function HandoffReading({analysis:stored,lang,title,selectedQuote,onEvidence,onTerm,sourcePanel,companyPanel,feedbackPanel,defaultExpanded=false}:Props){

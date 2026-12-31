@@ -3,7 +3,6 @@ import {useEffect, useState, type CSSProperties} from "react";
 import {ArrowUpRight, MoreHorizontal, Plus, Search, Trash2} from "lucide-react";
 import type {Analysis} from "@/lib/observatory-types";
 import {WloIllustration} from "./design-symbols";
-import "./history-handoff.css";
 
 type Props={records:Analysis[];localIds:Set<string>;admin:boolean;authenticated:boolean;lang:"zh"|"en";titleFor:(a:Analysis)=>string;onRead:(a:Analysis)=>void;onNew:()=>void;onDelete:(a:Analysis)=>void;query:string;onQuery:(q:string)=>void;filter:string;onFilter:(f:string)=>void;onKeyword?:(term:string)=>void};
 const statusText={draft:{zh:"待复核",en:"Draft"},in_review:{zh:"复核中",en:"In review"},published:{zh:"已发布",en:"Published"},archived:{zh:"已归档",en:"Archived"}};

@@ -3,7 +3,6 @@ import {useEffect,useRef,useState} from "react";
 import {ExternalLink,Search} from "lucide-react";
 import {trackUsage} from "@/lib/usage-client";
 import type {CompanyContext} from "@/lib/observatory-types";
-import "./company-lookup.css";
 
 type CompanyLookupProps={company:string;lang:"zh"|"en";disabled?:boolean;compact?:boolean};
 export function CompanyLookupPreview(props:CompanyLookupProps){return <CompanyLookupContent key={props.company} {...props}/>;}

@@ -8,8 +8,6 @@ import type {PublicStudy, KeywordEntry} from "@/lib/public-study-types";
 import {comparisonQuestion, lookupEntry, matchesEntry, matchesLabel, orderMatches, searchKey} from "@/lib/keyword-directory";
 import {keywordContexts, keywordGroups, type KeywordGroup} from "@/lib/keyword-contexts";
 import {fillStats} from "@/lib/research-stats";
-import "./research-pages.css";
-import "./keyword-handoff.css";
 
 type Lang = "zh" | "en";
 // The directory can be painted before its click handler is connected.

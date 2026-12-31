@@ -44,6 +44,10 @@ async function check(browser,engine,scenario){
    }
    return route.fulfill({status:204});
   }
+  if(scenario==="navigation"&&switching&&path.endsWith(".css")){
+   failed++;
+   return route.abort("connectionclosed");
+  }
   const target=(scenario==="style"&&path.endsWith(".css"))||
    (scenario==="runtime"&&path.includes("/webpack-"))||
    (scenario==="startup"&&path.includes("/main-app-"))||
@@ -77,6 +81,19 @@ async function check(browser,engine,scenario){
    await page.locator(".view-read .handoff-reading").waitFor();
    await page.reload();
    await page.locator(".view-read .handoff-reading").waitFor();
+  }else if(scenario==="navigation"){
+   // Simulate losing access to the stylesheet CDN right after the first paint.
+   switching=true;
+   for(const [tab,selector] of [[1,".wlo-history"],[2,"#atlas-detail-title"],[3,".article-space"]]){
+    await page.locator(".site-nav button").nth(tab).click();
+    await page.locator(selector).first().waitFor();
+    assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth-document.documentElement.clientWidth),0);
+   }
+   assert(await page.locator(".article-space").evaluate(el=>getComputedStyle(el).getPropertyValue("--gutter").trim()));
+   assert.equal(failed,0,"tab changes should not need another stylesheet");
+   await page.locator(".site-nav button").first().click();
+   await text.waitFor();
+   assert.equal(await text.inputValue(),jd);
   }else if(scenario==="history"){
    switching=true;
    await page.locator(".site-nav button").nth(1).click();
@@ -90,7 +107,13 @@ async function check(browser,engine,scenario){
    assert.equal(await text.inputValue(),jd);
   }
   if(["style","runtime"].includes(scenario))assert.equal(failed,1);
-  if(scenario==="status")assert.equal(boot,2);
+  if(scenario==="status"){
+   // When a server-side model hint is present, the form is ready before
+   // the background retry. Wait for the read, not the enabled button.
+   if(boot<2)await page.waitForResponse(r=>r.url()===origin+"/api/bootstrap"&&r.ok());
+   assert.equal(boot,2);
+   assert.equal(await text.inputValue(),jd);
+  }
   assert.equal(docs,scenario==="legacy"?2:1);
   assert.equal(writes,scenario==="legacy"?1:0);
   assert.deepEqual(errors,[]);
@@ -101,7 +124,7 @@ async function check(browser,engine,scenario){
 for(const [engine,tool] of Object.entries({chromium,webkit})){
  const browser=await tool.launch({headless:true});
  try{
-  for(const scenario of ["status","style","runtime","startup","history","legacy"]){
+  for(const scenario of ["status","style","runtime","startup","history","navigation","legacy"]){
    await check(browser,engine,scenario);
   }
  }finally{await browser.close()}

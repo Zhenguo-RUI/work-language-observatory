@@ -1,7 +1,6 @@
 "use client";
 
 import {useEffect,useId,useMemo,useRef,useState} from "react";
-import "./source-translation.css";
 
 export type SourceTranslation={
  titleEn:string;

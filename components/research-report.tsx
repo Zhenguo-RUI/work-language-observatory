@@ -8,9 +8,6 @@ import {fillStats,researchStatValue} from "@/lib/research-stats";
 import {researchSourcePairs,researchSourceNames,researchDiagnostics,researchAlternativeReadings,researchFraming,researchHypotheses,researchLimitations,researchMarkdown,researchMethodReferences,researchObservations,researchPipeline,researchPlan,researchQuestions} from "@/lib/research-observations";
 import {researchPublicationCopy,researchPublicationMetadata,researchCitation} from "@/lib/research-publication";
 import {WloIllustration} from "./design-symbols";
-import "./research-pages.css";
-import "./report-handoff.css";
-import "./research-publication.css";
 
 function PencilArrow(){return <svg className="research-pencil-arrow" viewBox="0 0 72 24" fill="none" aria-hidden="true"><path d="M3 13C17 17 28 8 42 12S59 15 68 11M59 5l10 6-10 8" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"/></svg>}
 

@@ -1,3 +1,4 @@
+import {browserId,eitherSignal,timeLimit} from "./browser-compat";
 import type {Analysis} from "./observatory-types";
 export type AnalysisResponse={analysis:Analysis;modelError?:boolean;modelFailure?:string;reused?:boolean;ephemeral?:boolean};
 class AnalysisTransportError extends Error {}
@@ -33,12 +34,12 @@ function pause(ms:number,signal:AbortSignal){return new Promise<void>((resolve,r
  * Warm-instance recovery is best effort; the original total deadline still applies.
  */
 export async function requestAnalysis(body:unknown,onStage:(stage:string)=>void,signal?:AbortSignal,request:typeof fetch=fetch,options:AnalysisRequestOptions={}):Promise<AnalysisResponse>{
- const serialized=JSON.stringify(body),requestId=crypto.randomUUID(),totalMs=Math.max(1,Math.min(310000,options.totalTimeoutMs??310000)),started=Date.now(),deadline=AbortSignal.timeout(totalMs);
- const activeSignal=signal?AbortSignal.any([signal,deadline]):deadline;
+ const serialized=JSON.stringify(body),requestId=browserId(),totalMs=Math.max(1,Math.min(310000,options.totalTimeoutMs??310000)),started=Date.now(),deadline=timeLimit(totalMs);
+ const activeSignal=signal?eitherSignal(signal,deadline):deadline;
  let lastTransport:unknown=new AnalysisTransportError("analysis_connection_ended");
  for(let attempt=0;attempt<2;attempt++){
   if(deadline.aborted)throw new Error("analysis_deadline");
-  activeSignal.throwIfAborted();
+  if(activeSignal.aborted)throw activeSignal.reason??new DOMException("Aborted","AbortError");
   try{return await requestAnalysisOnce(serialized,onStage,activeSignal,request,requestId)}catch(error){
    if(signal?.aborted)throw error;
    if(deadline.aborted)throw new Error("analysis_deadline");
@@ -50,7 +51,7 @@ export async function requestAnalysis(body:unknown,onStage:(stage:string)=>void,
  const totalRemaining=totalMs-(Date.now()-started);if(totalRemaining<=0)throw new Error("analysis_deadline");
  const remaining=Math.min(totalRemaining,options.pollBudgetMs??totalMs),pollAttempts=Math.max(0,Math.min(80,options.maxPollAttempts??80));
  if(remaining<=0||!pollAttempts)throw lastTransport;
- const pollDeadline=AbortSignal.timeout(Math.max(1,remaining)),pollSignal=AbortSignal.any([activeSignal,pollDeadline]),until=Date.now()+remaining;
+ const pollDeadline=timeLimit(Math.max(1,remaining)),pollSignal=eitherSignal(activeSignal,pollDeadline),until=Date.now()+remaining;
  onStage("checking_result");
  for(let poll=0;poll<pollAttempts&&Date.now()<until;poll++){
   if(signal?.aborted)throw signal.reason;

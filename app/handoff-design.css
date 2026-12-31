@@ -1,8 +1,3 @@
-@font-face{font-family:"Source Han Sans SC";src:url("/fonts/SourceHanSansSC-Regular.woff2") format("woff2");font-weight:400;font-style:normal;font-display:swap;unicode-range:U+3000-303F,U+4E00-9FFF,U+FF00-FFEF}
-@font-face{font-family:"Source Han Serif CN";src:url("/fonts/SourceHanSerifSC-Regular.woff2") format("woff2");font-weight:400;font-style:normal;font-display:swap;unicode-range:U+3000-303F,U+4E00-9FFF,U+FF00-FFEF}
-@font-face{font-family:"Inter";src:url("/fonts/Inter.woff2") format("woff2");font-weight:100 900;font-display:swap}
-@font-face{font-family:"Source Serif 4";src:url("/fonts/SourceSerif4.woff2") format("woff2");font-weight:200 900;font-display:swap}
-@font-face{font-family:"Roboto Mono";src:url("/fonts/RobotoMono.woff2") format("woff2");font-weight:100 700;font-display:swap}
 /* Lovart v13. Real content and evidence stay in their original data sources. */
 .public-reader{
  --paper:#FCFCFA;--panel:#F7F7F5;--hover:#F2F2EE;--ink:#1A1A1A;--grey:#6B6B66;--placeholder:#9A9A92;--hairline:#EBEBE6;--slate:#4A6B7C;--sage:#899B8E;--sand:#D9C7A8;--chart-neutral:#C9C9C2;

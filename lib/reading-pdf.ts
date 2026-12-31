@@ -1,9 +1,10 @@
+import {timeLimit} from "./browser-compat";
 import type {Analysis} from "./observatory-types";
 import {readingBlocks,type ReadingBlock} from "./reading-export";
 
 let fontPromise:Promise<ArrayBuffer>|undefined;
 async function loadFont(){
- if(!fontPromise)fontPromise=fetch("/fonts/NotoSansSC-Regular.ttf",{signal:AbortSignal.timeout(45000)}).then(r=>{if(!r.ok)throw new Error("PDF_FONT_UNAVAILABLE");return r.arrayBuffer();}).catch(e=>{fontPromise=undefined;throw e;});
+ if(!fontPromise)fontPromise=fetch("/fonts/NotoSansSC-Regular.ttf",{signal:timeLimit(45000)}).then(r=>{if(!r.ok)throw new Error("PDF_FONT_UNAVAILABLE");return r.arrayBuffer();}).catch(e=>{fontPromise=undefined;throw e;});
  return fontPromise;
 }
 

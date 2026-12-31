@@ -40,7 +40,7 @@ async function session({blocked="none",language="zh",link=false,otherInput=false
   runInNewContext(storage,{exports:local,localStorage}); // IndexedDB unavailable by design.
   const location=new URL("https://example.invalid/"+(link?"?analysis="+reading.id:""));
   const events=new Map(),emit=(name,value)=>events.get(name)?.forEach(fn=>fn(value));
-  const window={scrollTo(){},addEventListener(name,fn){if(!events.has(name))events.set(name,new Set());events.get(name).add(fn)},removeEventListener:(name,fn)=>events.get(name)?.delete(fn)};
+  const window={dispatchEvent(event){emit(event.type,event)},scrollTo(){},addEventListener(name,fn){if(!events.has(name))events.set(name,new Set());events.get(name).add(fn)},removeEventListener:(name,fn)=>events.get(name)?.delete(fn)};
   const stack=[],history={
     get length(){return stack.length+1},
     state:{},replaceState(state,_,url){this.state=state;location.href=url.href},
@@ -68,8 +68,17 @@ async function session({blocked="none",language="zh",link=false,otherInput=false
     if(props.ref&&!props.ref.current)props.ref.current={value:props.id==="jd-text"&&!link&&!deferBootstrap?paste:"",focus(){}};
     return {type,props};
   };
+  const fetch=async path=>{
+      assert.equal(path,"/api/bootstrap");
+      if(deferBootstrap)await hold;
+      if(failBootstrap)throw new Error("timed out");
+      return {ok:true,json:async()=>({analyses:accountReadings,user:{authenticated},settings:{modelConnected:connected}})};
+    };
+  const network={};
+  runInNewContext(source("lib/client-load.ts"),{exports:network,fetch,setTimeout,clearTimeout,AbortController});
   const modules={
-    react,"react/jsx-runtime":{jsx,jsxs:jsx,Fragment:"Fragment"},"next/dynamic":()=>()=>null,
+    "@/lib/client-load":network,"@/lib/browser-compat":{browserId:()=>"synthetic-id"},
+    react,"react/jsx-runtime":{jsx,jsxs:jsx,Fragment:"Fragment"},"next/dynamic":loader=>loader.toString().match(/\bm\.([A-Z]\w+)\b/)?.[1]??"Dynamic",
     "@/lib/local-readings":local,"@/lib/communication-issue":{documentTitle:()=>"test"},
     "@/lib/page-routes":routes,
     "@/lib/browser-translation":{browserTranslationAvailable:async()=>false},
@@ -95,12 +104,7 @@ async function session({blocked="none",language="zh",link=false,otherInput=false
   runInNewContext(component,{
     exports,require:name=>modules[name]??child,window,document:{documentElement:{}},location,history,localStorage,
     URL,URLSearchParams,AbortController,DOMException,crypto:{randomUUID:()=>"synthetic-id"},queueMicrotask,requestAnimationFrame:queueMicrotask,cancelAnimationFrame(){},setTimeout,clearTimeout,
-    fetch:async path=>{
-      assert.equal(path,"/api/bootstrap");
-      if(deferBootstrap)await hold;
-      if(failBootstrap)throw new Error("timed out");
-      return {ok:true,json:async()=>({analyses:accountReadings,user:{authenticated},settings:{modelConnected:connected}})};
-    }
+    fetch,Event
   });
   function nodes(n){return Array.isArray(n)?n.flatMap(nodes):n?.props?[n,...nodes(n.props.children)]:[]}
   function text(n){return Array.isArray(n)?n.map(text).join(""):typeof n==="string"?n:n?.props?text(n.props.children):""}
